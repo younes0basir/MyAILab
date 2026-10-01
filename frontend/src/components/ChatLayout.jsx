@@ -9,6 +9,7 @@ import { ChatComposer } from './ChatComposer.jsx'
 import { ChatHeader } from './ChatHeader.jsx'
 import { ConfirmDialog } from './ConfirmDialog.jsx'
 import { EmptyState } from './EmptyState.jsx'
+import GradientWaves from './GradientWaves.jsx'
 import { Sidebar } from './Sidebar.jsx'
 
 export function ChatLayout() {
@@ -84,8 +85,8 @@ export function ChatLayout() {
     return ok
   }, [notify])
 
-  async function handleShare() {
-    const conversation = chat.activeConversation
+  async function handleShare(source) {
+    const conversation = source && Array.isArray(source.messages) ? source : chat.activeConversation
     if (!conversation || conversation.messages.length === 0) {
       notify('Nothing to share yet')
       return
@@ -118,8 +119,13 @@ export function ChatLayout() {
 
   const isEmpty = (chat.activeConversation?.messages.length ?? 0) === 0
 
+  function expandSidebar() {
+    if (isDesktop) setDesktopOpen(true)
+    else setMobileOpen(true)
+  }
+
   const sidebarLabel = isDesktop
-    ? (desktopOpen ? 'Hide sidebar' : 'Show sidebar')
+    ? (desktopOpen ? 'Collapse sidebar' : 'Expand sidebar')
     : (mobileOpen ? 'Close sidebar' : 'Open sidebar')
 
   return (
@@ -131,19 +137,48 @@ export function ChatLayout() {
         desktopOpen={desktopOpen}
         isDesktop={isDesktop}
         onClose={() => setMobileOpen(false)}
+        onExpand={expandSidebar}
+        onToggleCollapse={toggleSidebar}
         onNewChat={handleNewChat}
         onSelect={handleSelect}
         onRename={chat.renameConversation}
         onDelete={setPendingDelete}
         onTogglePin={chat.togglePin}
+        onShare={handleShare}
         isDark={isDark}
         onToggleTheme={toggleTheme}
       />
       <main className="relative flex min-w-0 flex-1 flex-col overflow-hidden">
-        <div className={`studio-glow ${isEmpty || launching ? 'is-live' : ''} ${launching ? 'is-pulse' : ''}`} aria-hidden="true">
-          <div className="studio-glow-orb" />
-          <div className="studio-glow-rings" />
-        </div>
+        {isEmpty ? (
+          <GradientWaves
+            horizonColor="#000000"
+            waveColor="#FF9FFC"
+            crestColor="#FFFFFF"
+            speed={0.65}
+            amplitude={3}
+            waveScale={0.6}
+            waveRatio={0.9}
+            swell={35}
+            turbulence={20}
+            tilt={1.11}
+            zoom={1.0}
+            height={5.5}
+            fogDepth={15}
+            detail="medium"
+            brightness={1.0}
+            opacity={1.0}
+            mouseInteraction={false}
+            parallaxStrength={0.5}
+            grain
+            grainIntensity={0.05}
+            className="pointer-events-none absolute inset-0 z-0"
+          />
+        ) : (
+          <div className={`studio-glow ${launching ? 'is-live is-pulse' : ''}`} aria-hidden="true">
+            <div className="studio-glow-orb" />
+            <div className="studio-glow-rings" />
+          </div>
+        )}
         <ChatHeader
           onToggleSidebar={toggleSidebar}
           sidebarLabel={sidebarLabel}

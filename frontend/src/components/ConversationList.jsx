@@ -1,42 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { MoreHorizontal, Pencil, Pin, PinOff, Trash2 } from 'lucide-react'
 import { groupConversations } from '../lib/groupConversations.js'
-import { Menu, MenuItem, placeMenu } from './Menu.jsx'
-
-function ConversationRow({ conversation, active, onSelect, onOpenMenu }) {
-  return (
-    <div className={`group flex items-center gap-1 rounded-lg px-2 py-2 text-sm transition-colors duration-150 ${active ? 'bg-surface panel-shadow' : 'hover:bg-hover'}`}>
-      {conversation.pinned ? <Pin className="h-3.5 w-3.5 shrink-0 text-muted" aria-hidden="true" /> : null}
-      <button
-        type="button"
-        onClick={() => onSelect(conversation.id)}
-        aria-current={active ? 'true' : undefined}
-        title={conversation.title}
-        className="min-w-0 flex-1 cursor-pointer truncate text-left"
-      >
-        {conversation.title}
-      </button>
-      <button
-        type="button"
-        aria-label={`Actions for ${conversation.title}`}
-        aria-haspopup="menu"
-        onClick={(event) => onOpenMenu(event, conversation.id)}
-        className={`inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted transition-opacity duration-150 hover:bg-hover hover:text-ink focus-visible:opacity-100 ${active ? 'opacity-100' : 'opacity-100 md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100'}`}
-      >
-        <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
-      </button>
-    </div>
-  )
-}
-
-function Section({ label, children }) {
-  return (
-    <section>
-      <h2 className="px-2 pt-4 pb-1 text-[11px] font-medium tracking-[0.08em] text-muted uppercase">{label}</h2>
-      <ul className="space-y-0.5">{children}</ul>
-    </section>
-  )
-}
+import { ConversationContextMenu } from './ConversationContextMenu.jsx'
+import { ConversationGroup } from './ConversationGroup.jsx'
+import { ConversationItem } from './ConversationItem.jsx'
+import { placeMenu } from './Menu.jsx'
+import { PinnedChats } from './PinnedChats.jsx'
 
 export function ConversationList({
   conversations,
@@ -46,6 +14,9 @@ export function ConversationList({
   onRename,
   onDelete,
   onTogglePin,
+  onShare,
+  canPin,
+  onPinCurrent,
 }) {
   const grouped = useMemo(() => groupConversations(conversations), [conversations])
   const [menu, setMenu] = useState(null)
@@ -68,7 +39,7 @@ export function ConversationList({
       return
     }
     const rect = event.currentTarget.getBoundingClientRect()
-    setMenu({ id, ...placeMenu(rect, 3) })
+    setMenu({ id, ...placeMenu(rect, 5) })
   }
 
   function startRename(conversation) {
@@ -87,89 +58,76 @@ export function ConversationList({
     if (draft.trim()) onRename(id, draft)
   }
 
+  function cancelRenameNow() {
+    cancelRename.current = true
+    setRenamingId(null)
+  }
+
+  function onListKeyDown(event) {
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
+    const items = [...event.currentTarget.querySelectorAll('[data-conversation]')]
+    const index = items.indexOf(document.activeElement)
+    if (index === -1) return
+    event.preventDefault()
+    const next = event.key === 'ArrowDown' ? items[index + 1] : items[index - 1]
+    next?.focus()
+  }
+
   const selected = conversations.find((conversation) => conversation.id === menu?.id)
+  const showPinned = !hasQuery || grouped.pinned.length > 0
+
+  function renderItem(conversation, showPin) {
+    return (
+      <ConversationItem
+        key={conversation.id}
+        conversation={conversation}
+        active={conversation.id === activeId}
+        showPin={showPin}
+        menuOpen={menu?.id === conversation.id}
+        renaming={renamingId === conversation.id}
+        draft={draft}
+        onDraft={setDraft}
+        onCommit={commitRename}
+        onCancel={cancelRenameNow}
+        onSelect={onSelect}
+        onOpenMenu={openMenu}
+      />
+    )
+  }
 
   if (conversations.length === 0) {
     return (
-      <p className="px-2 py-6 text-center text-sm text-muted">
+      <p className="px-3 py-6 text-center text-sm text-[var(--sidebar-muted)]">
         {hasQuery ? 'No conversations found' : 'No conversations yet'}
       </p>
     )
   }
 
-  function renderItem(conversation) {
-    const active = conversation.id === activeId
-    if (renamingId === conversation.id) {
-      return (
-        <li key={conversation.id}>
-          <form
-            onSubmit={(event) => {
-              event.preventDefault()
-              commitRename(conversation.id)
-            }}
-          >
-            <input
-              autoFocus
-              value={draft}
-              aria-label="Conversation title"
-              onChange={(event) => setDraft(event.target.value)}
-              onBlur={() => commitRename(conversation.id)}
-              onKeyDown={(event) => {
-                if (event.key === 'Escape') {
-                  event.stopPropagation()
-                  cancelRename.current = true
-                  setRenamingId(null)
-                }
-              }}
-              className="h-9 w-full rounded-lg border border-line bg-surface px-2 text-sm outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-            />
-          </form>
-        </li>
-      )
-    }
-
-    return (
-      <li key={conversation.id}>
-        <ConversationRow
-          conversation={conversation}
-          active={active}
-          onSelect={onSelect}
-          onOpenMenu={openMenu}
-        />
-      </li>
-    )
-  }
-
   return (
-    <div>
-      {grouped.pinned.length > 0 ? (
-        <Section label="Pinned">{grouped.pinned.map(renderItem)}</Section>
+    <div onKeyDown={onListKeyDown}>
+      {showPinned ? (
+        <PinnedChats
+          canPin={canPin}
+          onPinCurrent={onPinCurrent}
+        >
+          {grouped.pinned.map((conversation) => renderItem(conversation, true))}
+        </PinnedChats>
       ) : null}
       {grouped.groups.map((group) => (
-        <Section key={group.id} label={group.label}>
-          {group.items.map(renderItem)}
-        </Section>
+        <ConversationGroup key={group.id} label={group.label}>
+          {group.items.map((conversation) => renderItem(conversation, false))}
+        </ConversationGroup>
       ))}
-      <Menu
-        open={Boolean(selected)}
+      <ConversationContextMenu
+        conversation={selected}
+        position={menu}
         onClose={closeMenu}
-        x={menu?.left ?? 0}
-        y={menu?.top ?? 0}
         triggerRef={triggerRef}
-        label="Conversation actions"
-      >
-        {selected ? (
-          <>
-            <MenuItem icon={Pencil} onClick={() => startRename(selected)}>Rename</MenuItem>
-            <MenuItem icon={selected.pinned ? PinOff : Pin} onClick={() => { onTogglePin(selected.id); setMenu(null) }}>
-              {selected.pinned ? 'Unpin' : 'Pin'}
-            </MenuItem>
-            <MenuItem icon={Trash2} tone="danger" onClick={() => { onDelete(selected); setMenu(null) }}>
-              Delete
-            </MenuItem>
-          </>
-        ) : null}
-      </Menu>
+        onRename={startRename}
+        onTogglePin={onTogglePin}
+        onShare={onShare}
+        onDelete={onDelete}
+      />
     </div>
   )
 }

@@ -16,14 +16,28 @@ export function Menu({ open, onClose, x, y, triggerRef, label, children }) {
     }
 
     function onKeyDown(event) {
-      if (event.key !== 'Escape') return
+      if (event.key === 'Escape') {
+        event.stopPropagation()
+        onCloseRef.current()
+        return
+      }
+      const target = event.target
+      if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) return
+      const list = [...(ref.current?.querySelectorAll('[role="menuitem"]') ?? [])]
+      if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key) || list.length === 0) return
+      event.preventDefault()
       event.stopPropagation()
-      onCloseRef.current()
+      const current = list.indexOf(document.activeElement)
+      let next = 0
+      if (event.key === 'ArrowDown') next = current < 0 ? 0 : (current + 1) % list.length
+      if (event.key === 'ArrowUp') next = current <= 0 ? list.length - 1 : current - 1
+      if (event.key === 'End') next = list.length - 1
+      list[next]?.focus()
     }
 
     document.addEventListener('pointerdown', onPointerDown)
     document.addEventListener('keydown', onKeyDown)
-    ref.current?.focus()
+    ref.current?.querySelector('[role="menuitem"]')?.focus()
     return () => {
       document.removeEventListener('pointerdown', onPointerDown)
       document.removeEventListener('keydown', onKeyDown)
@@ -39,7 +53,7 @@ export function Menu({ open, onClose, x, y, triggerRef, label, children }) {
       tabIndex={-1}
       aria-label={label}
       style={{ top: y, left: x }}
-      className="panel-shadow fixed z-50 w-44 rounded-xl border border-line bg-surface p-1 outline-none"
+      className="menu-pop panel-shadow fixed z-50 w-44 rounded-xl border border-line bg-surface p-1 outline-none"
     >
       {children}
     </div>,
