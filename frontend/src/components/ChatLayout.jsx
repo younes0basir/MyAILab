@@ -3,7 +3,6 @@ import { flushSync } from 'react-dom'
 import { copyText } from '../lib/clipboard.js'
 import { useChat } from '../hooks/useChat.js'
 import { useMediaQuery } from '../hooks/useMediaQuery.js'
-import { useTheme } from '../hooks/useTheme.js'
 import { ChatArea } from './ChatArea.jsx'
 import { ChatComposer } from './ChatComposer.jsx'
 import { ChatHeader } from './ChatHeader.jsx'
@@ -14,7 +13,6 @@ import { Sidebar } from './Sidebar.jsx'
 
 export function ChatLayout() {
   const chat = useChat()
-  const { isDark, toggleTheme } = useTheme()
   const isDesktop = useMediaQuery('(min-width: 768px)')
   const [desktopOpen, setDesktopOpen] = useState(true)
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -145,8 +143,6 @@ export function ChatLayout() {
         onDelete={setPendingDelete}
         onTogglePin={chat.togglePin}
         onShare={handleShare}
-        isDark={isDark}
-        onToggleTheme={toggleTheme}
       />
       <main className="relative flex min-w-0 flex-1 flex-col overflow-hidden">
         {isEmpty ? (

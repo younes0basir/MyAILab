@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Moon, Settings, Sun } from 'lucide-react'
+import { Settings } from 'lucide-react'
 import { searchShortcutLabel } from '../lib/shortcut.js'
 import { SidebarTooltip } from './SidebarTooltip.jsx'
 import { UserProfile } from './UserProfile.jsx'
@@ -72,28 +72,16 @@ function SettingsButton({ collapsed }) {
   )
 }
 
-export function SidebarFooter({ collapsed, isDark, onToggleTheme }) {
-  const themeLabel = isDark ? 'Light mode' : 'Dark mode'
-  const ThemeIcon = isDark ? Sun : Moon
-
-  const themeButton = (
-    <button type="button" onClick={onToggleTheme} aria-label={themeLabel} className={collapsed ? iconClass : rowClass}>
-      <ThemeIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
-      {collapsed ? null : <span>{themeLabel}</span>}
-    </button>
-  )
-
+export function SidebarFooter({ collapsed }) {
   return (
     <div className="shrink-0 border-t border-[var(--sidebar-line)] p-2">
       {collapsed ? (
         <div className="flex flex-col items-center gap-1">
-          <SidebarTooltip label={themeLabel}>{themeButton}</SidebarTooltip>
           <SettingsButton collapsed />
           <UserProfile collapsed />
         </div>
       ) : (
         <div className="space-y-0.5">
-          {themeButton}
           <SettingsButton />
           <UserProfile />
         </div>

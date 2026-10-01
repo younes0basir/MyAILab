@@ -20,8 +20,6 @@ export function Sidebar({
   onDelete,
   onTogglePin,
   onShare,
-  isDark,
-  onToggleTheme,
 }) {
   const [query, setQuery] = useState('')
   const searchRef = useRef(null)
@@ -116,7 +114,7 @@ export function Sidebar({
             />
           )}
         </nav>
-        <SidebarFooter collapsed={collapsed} isDark={isDark} onToggleTheme={onToggleTheme} />
+        <SidebarFooter collapsed={collapsed} />
       </aside>
     </>
   )
