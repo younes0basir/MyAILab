@@ -1,5 +1,22 @@
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { AuthProvider } from './auth/AuthContext.jsx'
+import { RequireAuth } from './auth/RequireAuth.jsx'
 import { ChatLayout } from './components/ChatLayout.jsx'
+import { AuthPage } from './pages/AuthPage.jsx'
+import { LandingPage } from './pages/LandingPage.jsx'
 
 export default function App() {
-  return <ChatLayout />
+  return (
+    <BrowserRouter>
+      <AuthProvider>
+        <Routes>
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/login" element={<AuthPage mode="login" />} />
+          <Route path="/register" element={<AuthPage mode="register" />} />
+          <Route path="/app" element={<RequireAuth><ChatLayout /></RequireAuth>} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </AuthProvider>
+    </BrowserRouter>
+  )
 }

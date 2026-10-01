@@ -1,0 +1,62 @@
+import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import { apiFetch } from '../lib/api.js'
+
+const AuthContext = createContext(null)
+
+export function AuthProvider({ children }) {
+  const [user, setUser] = useState(null)
+  const [ready, setReady] = useState(false)
+
+  useEffect(() => {
+    let cancelled = false
+    apiFetch('/api/auth/me')
+      .then((data) => {
+        if (!cancelled) setUser(data.user ?? null)
+      })
+      .catch(() => {
+        if (!cancelled) setUser(null)
+      })
+      .finally(() => {
+        if (!cancelled) setReady(true)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  const value = useMemo(() => ({
+    user,
+    ready,
+    async register(email, password) {
+      const data = await apiFetch('/api/auth/register', {
+        method: 'POST',
+        body: JSON.stringify({ email, password }),
+      })
+      setUser(data.user)
+      return data.user
+    },
+    async login(email, password) {
+      const data = await apiFetch('/api/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ email, password }),
+      })
+      setUser(data.user)
+      return data.user
+    },
+    async logout() {
+      try {
+        await apiFetch('/api/auth/logout', { method: 'POST' })
+      } finally {
+        setUser(null)
+      }
+    },
+  }), [user, ready])
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+}
+
+export function useAuth() {
+  const value = useContext(AuthContext)
+  if (!value) throw new Error('useAuth must be used within AuthProvider')
+  return value
+}

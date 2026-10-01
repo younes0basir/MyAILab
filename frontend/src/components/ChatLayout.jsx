@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
+import { displayName } from '../auth/displayName.js'
+import { useAuth } from '../auth/AuthContext.jsx'
 import { copyText } from '../lib/clipboard.js'
 import { useChat } from '../hooks/useChat.js'
 import { useMediaQuery } from '../hooks/useMediaQuery.js'
@@ -12,6 +14,7 @@ import GradientWaves from './GradientWaves.jsx'
 import { Sidebar } from './Sidebar.jsx'
 
 export function ChatLayout() {
+  const { user } = useAuth()
   const chat = useChat()
   const isDesktop = useMediaQuery('(min-width: 768px)')
   const [desktopOpen, setDesktopOpen] = useState(true)
@@ -190,7 +193,7 @@ export function ChatLayout() {
         />
         {isEmpty ? (
           <div className="relative z-10 flex min-h-0 flex-1 flex-col items-center justify-center px-4 pb-16">
-            <EmptyState />
+            <EmptyState name={displayName(user)} />
             <div className="composer-shell mt-8 w-full max-w-[680px]">
               <ChatComposer
                 hero

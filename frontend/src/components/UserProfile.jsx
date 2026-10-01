@@ -1,12 +1,24 @@
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
+import { useNavigate } from 'react-router-dom'
+import { displayInitial, displayName } from '../auth/displayName.js'
+import { useAuth } from '../auth/AuthContext.jsx'
 import { useDismiss } from '../hooks/useDismiss.js'
 import { SidebarTooltip } from './SidebarTooltip.jsx'
 
 export function UserProfile({ collapsed }) {
+  const { user, logout } = useAuth()
+  const navigate = useNavigate()
+  const name = displayName(user) || 'Profil'
   const [open, setOpen] = useState(false)
   const [anchor, setAnchor] = useState(null)
   const { ref: rootRef, portalRef: dialogRef } = useDismiss(open, () => setOpen(false))
+
+  async function signOut() {
+    setOpen(false)
+    await logout()
+    navigate('/')
+  }
 
   function toggle(event) {
     const rect = event.currentTarget.getBoundingClientRect()
@@ -20,19 +32,19 @@ export function UserProfile({ collapsed }) {
   const button = (
     <button
       type="button"
-      aria-label="Profile, Adnane"
+      aria-label={`Profil, ${name}`}
       aria-expanded={open}
       onClick={toggle}
       className={`flex h-10 cursor-pointer items-center gap-2 rounded-xl text-sm text-[var(--sidebar-ink)] transition-colors duration-150 hover:bg-[var(--sidebar-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sidebar-ink)] ${collapsed ? 'w-11 justify-center' : 'w-full px-2'}`}
     >
-      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[var(--sidebar-active)] text-xs font-semibold" aria-hidden="true">A</span>
-      {collapsed ? null : <span className="truncate">Adnane</span>}
+      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[var(--sidebar-active)] text-xs font-semibold" aria-hidden="true">{displayInitial(user)}</span>
+      {collapsed ? null : <span className="truncate">{name}</span>}
     </button>
   )
 
   return (
     <div ref={rootRef} className={collapsed ? 'flex justify-center' : ''}>
-      {collapsed ? <SidebarTooltip label="Adnane">{button}</SidebarTooltip> : button}
+      {collapsed ? <SidebarTooltip label={name}>{button}</SidebarTooltip> : button}
       {open && anchor ? createPortal(
         <div
           ref={dialogRef}
@@ -41,8 +53,15 @@ export function UserProfile({ collapsed }) {
           style={{ left: anchor.left, bottom: anchor.bottom }}
           className="menu-pop panel-shadow fixed z-50 w-48 rounded-xl border border-line bg-surface p-3"
         >
-          <p className="text-sm font-medium">Adnane</p>
-          <p className="mt-0.5 text-xs text-muted">MyAILab</p>
+          <p className="truncate text-sm font-medium">{name}</p>
+          <p className="mt-0.5 truncate text-xs text-muted">{user?.email || 'MyAILab'}</p>
+          <button
+            type="button"
+            onClick={signOut}
+            className="mt-3 w-full cursor-pointer rounded-lg px-2 py-1.5 text-left text-sm text-[var(--ink)] hover:bg-[var(--hover)]"
+          >
+            Se déconnecter
+          </button>
         </div>,
         document.body,
       ) : null}

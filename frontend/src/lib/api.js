@@ -24,6 +24,7 @@ export async function apiFetch(path, init = {}) {
   const response = await fetch(apiUrl(path), {
     ...init,
     headers,
+    credentials: init.credentials ?? 'include',
   })
 
   const text = await response.text()

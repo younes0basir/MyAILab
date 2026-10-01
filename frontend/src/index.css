@@ -87,6 +87,12 @@ input {
   -webkit-tap-highlight-color: transparent;
 }
 
+.landing-input:-webkit-autofill {
+  -webkit-text-fill-color: #fff;
+  caret-color: #fff;
+  box-shadow: 0 0 0 1000px rgba(0, 0, 0, 0.55) inset;
+}
+
 ::selection {
   background: rgba(28, 27, 25, 0.14);
 }
