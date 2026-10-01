@@ -1,31 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { createPortal } from 'react-dom'
+import { useDismiss } from '../hooks/useDismiss.js'
 import { SidebarTooltip } from './SidebarTooltip.jsx'
 
 export function UserProfile({ collapsed }) {
   const [open, setOpen] = useState(false)
   const [anchor, setAnchor] = useState(null)
-  const rootRef = useRef(null)
-  const dialogRef = useRef(null)
-
-  useEffect(() => {
-    if (!open) return undefined
-    function onPointerDown(event) {
-      if (rootRef.current?.contains(event.target) || dialogRef.current?.contains(event.target)) return
-      setOpen(false)
-    }
-    function onKeyDown(event) {
-      if (event.key !== 'Escape') return
-      event.stopPropagation()
-      setOpen(false)
-    }
-    document.addEventListener('pointerdown', onPointerDown)
-    document.addEventListener('keydown', onKeyDown)
-    return () => {
-      document.removeEventListener('pointerdown', onPointerDown)
-      document.removeEventListener('keydown', onKeyDown)
-    }
-  }, [open])
+  const { ref: rootRef, portalRef: dialogRef } = useDismiss(open, () => setOpen(false))
 
   function toggle(event) {
     const rect = event.currentTarget.getBoundingClientRect()

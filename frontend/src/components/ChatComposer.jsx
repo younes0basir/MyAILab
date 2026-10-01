@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useRef, useState } from 'react'
 import { Paperclip, Square, X } from 'lucide-react'
 import { useSpeechInput } from '../hooks/useSpeechInput.js'
 import { readAttachment } from '../lib/files.js'
@@ -23,7 +23,7 @@ const HERO_PLACEHOLDER = {
   video: 'Décrire une vidéo',
 }
 
-export function ChatComposer({ hero = false, generating, mode = 'chat', onModeChange, onSend, onStop, onNotify, prefill, focusToken }) {
+export const ChatComposer = memo(function ChatComposer({ hero = false, generating, mode = 'chat', onModeChange, onSend, onStop, onNotify, prefill, focusToken }) {
   const [text, setText] = useState('')
   const [files, setFiles] = useState([])
   const [dragging, setDragging] = useState(false)
@@ -244,4 +244,4 @@ export function ChatComposer({ hero = false, generating, mode = 'chat', onModeCh
       </form>
     </div>
   )
-}
+})

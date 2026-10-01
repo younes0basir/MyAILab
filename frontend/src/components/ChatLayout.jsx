@@ -22,6 +22,8 @@ export function ChatLayout() {
   const [launching, setLaunching] = useState(false)
   const toastTimer = useRef(0)
   const launchTimer = useRef(0)
+  const chatRef = useRef(chat)
+  chatRef.current = chat
 
   const notify = useCallback((message) => {
     setToast(message)
@@ -61,21 +63,28 @@ export function ChatLayout() {
 
   const closeConfirm = useCallback(() => setPendingDelete(null), [])
 
-  function toggleSidebar() {
+  const closeMobile = useCallback(() => setMobileOpen(false), [])
+
+  const toggleSidebar = useCallback(() => {
     if (isDesktop) setDesktopOpen((open) => !open)
     else setMobileOpen((open) => !open)
-  }
+  }, [isDesktop])
 
-  function handleNewChat() {
-    chat.newChat()
+  const expandSidebar = useCallback(() => {
+    if (isDesktop) setDesktopOpen(true)
+    else setMobileOpen(true)
+  }, [isDesktop])
+
+  const handleNewChat = useCallback(() => {
+    chatRef.current.newChat()
     setMobileOpen(false)
     setFocusToken((token) => token + 1)
-  }
+  }, [])
 
-  function handleSelect(id) {
-    chat.selectConversation(id)
+  const handleSelect = useCallback((id) => {
+    chatRef.current.selectConversation(id)
     setMobileOpen(false)
-  }
+  }, [])
 
   const handleCopy = useCallback(async (text) => {
     const ok = await copyText(text)
@@ -83,8 +92,11 @@ export function ChatLayout() {
     return ok
   }, [notify])
 
-  async function handleShare(source) {
-    const conversation = source && Array.isArray(source.messages) ? source : chat.activeConversation
+  const handleShare = useCallback(async (source) => {
+    const current = chatRef.current
+    const conversation = source?.id
+      ? current.conversations.find((item) => item.id === source.id)
+      : current.activeConversation
     if (!conversation || conversation.messages.length === 0) {
       notify('Nothing to share yet')
       return
@@ -94,12 +106,13 @@ export function ChatLayout() {
       .join('\n\n')
     const ok = await copyText(transcript)
     notify(ok ? 'Conversation copied' : 'Could not copy')
-  }
+  }, [notify])
 
-  function handleSend(text, attachments) {
-    const empty = (chat.activeConversation?.messages.length ?? 0) === 0
+  const handleSend = useCallback((text, attachments) => {
+    const current = chatRef.current
+    const empty = (current.activeConversation?.messages.length ?? 0) === 0
     const publish = () => {
-      chat.sendMessage(text, attachments)
+      current.sendMessage(text, attachments)
       if (!empty) return
       setLaunching(true)
       window.clearTimeout(launchTimer.current)
@@ -113,14 +126,9 @@ export function ChatLayout() {
       return
     }
     publish()
-  }
+  }, [])
 
   const isEmpty = (chat.activeConversation?.messages.length ?? 0) === 0
-
-  function expandSidebar() {
-    if (isDesktop) setDesktopOpen(true)
-    else setMobileOpen(true)
-  }
 
   const sidebarLabel = isDesktop
     ? (desktopOpen ? 'Collapse sidebar' : 'Expand sidebar')
@@ -129,12 +137,12 @@ export function ChatLayout() {
   return (
     <div className="flex h-dvh overflow-hidden bg-canvas text-ink">
       <Sidebar
-        conversations={chat.conversations}
+        conversations={chat.sidebarConversations}
         activeId={chat.activeConversation?.id ?? null}
         mobileOpen={mobileOpen}
         desktopOpen={desktopOpen}
         isDesktop={isDesktop}
-        onClose={() => setMobileOpen(false)}
+        onClose={closeMobile}
         onExpand={expandSidebar}
         onToggleCollapse={toggleSidebar}
         onNewChat={handleNewChat}
@@ -160,7 +168,7 @@ export function ChatLayout() {
             zoom={1.0}
             height={5.5}
             fogDepth={15}
-            detail="medium"
+            detail="low"
             brightness={1.0}
             opacity={1.0}
             mouseInteraction={false}

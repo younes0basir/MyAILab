@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import { ConversationList } from './ConversationList.jsx'
 import { NewChatButton } from './NewChatButton.jsx'
 import { SearchChats } from './SearchChats.jsx'
 import { SidebarFooter } from './SidebarFooter.jsx'
 import { SidebarHeader } from './SidebarHeader.jsx'
 
-export function Sidebar({
+export const Sidebar = memo(function Sidebar({
   conversations,
   activeId,
   mobileOpen,
@@ -118,4 +118,4 @@ export function Sidebar({
       </aside>
     </>
   )
-}
+})

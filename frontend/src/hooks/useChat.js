@@ -119,6 +119,28 @@ function createInitial() {
   }
 }
 
+function sidebarList(conversations) {
+  return conversations.map(({ id, title, pinned, createdAt, updatedAt }) => ({
+    id,
+    title,
+    pinned,
+    createdAt,
+    updatedAt,
+  }))
+}
+
+function sameSidebar(current, next) {
+  if (current.length !== next.length) return false
+  for (let index = 0; index < current.length; index += 1) {
+    const item = current[index]
+    const other = next[index]
+    if (item.id !== other.id || item.title !== other.title || item.pinned !== other.pinned || item.updatedAt !== other.updatedAt) {
+      return false
+    }
+  }
+  return true
+}
+
 function persistable(state) {
   return {
     ...state,
@@ -148,6 +170,10 @@ export function useChat() {
   phaseRef.current = phase
 
   useEffect(() => {
+    const streaming = state.conversations.some((conversation) => (
+      conversation.messages.some((message) => message.status === 'streaming')
+    ))
+    if (streaming) return undefined
     const handle = window.setTimeout(() => {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(persistable(state)))
     }, 200)
@@ -200,7 +226,7 @@ export function useChat() {
     const flush = (status, nextMedia) => {
       patchConversation(conversationId, (conversation) => ({
         ...conversation,
-        updatedAt: Date.now(),
+        updatedAt: status === 'streaming' ? conversation.updatedAt : Date.now(),
         messages: conversation.messages.map((message) => (
           message.id === assistantId
             ? {
@@ -486,9 +512,15 @@ export function useChat() {
   }, [])
 
   const activeConversation = state.conversations.find((item) => item.id === state.activeId) ?? null
+  const nextSidebar = sidebarList(state.conversations)
+  const [sidebarConversations, setSidebarConversations] = useState(nextSidebar)
+  if (!sameSidebar(sidebarConversations, nextSidebar)) {
+    setSidebarConversations(nextSidebar)
+  }
 
   return {
     conversations: state.conversations,
+    sidebarConversations,
     activeConversation,
     modelId: state.modelId,
     mode: state.mode || 'chat',

@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 
 export function useDismiss(open, onClose) {
   const ref = useRef(null)
+  const portalRef = useRef(null)
   const onCloseRef = useRef(onClose)
   onCloseRef.current = onClose
 
@@ -9,7 +10,7 @@ export function useDismiss(open, onClose) {
     if (!open) return undefined
 
     function onPointerDown(event) {
-      if (ref.current?.contains(event.target)) return
+      if (ref.current?.contains(event.target) || portalRef.current?.contains(event.target)) return
       onCloseRef.current()
     }
 
@@ -27,5 +28,5 @@ export function useDismiss(open, onClose) {
     }
   }, [open])
 
-  return ref
+  return { ref, portalRef }
 }
