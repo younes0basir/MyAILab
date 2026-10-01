@@ -1,0 +1,14 @@
+{
+  "name": "myailab",
+  "private": true,
+  "description": "Monorepo root — Neon policy (neon.ts). Run the API from backend/.",
+  "scripts": {
+    "dev:backend": "npm run dev --prefix backend",
+    "dev:frontend": "npm run dev --prefix frontend",
+    "start:backend": "npm run start --prefix backend"
+  },
+  "dependencies": {
+    "@neon/config": "^1.8.3",
+    "@neon/env": "^1.4.8"
+  }
+}

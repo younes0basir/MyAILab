@@ -1,0 +1,4 @@
+# Backend-local overrides (root .gitignore covers most rules)
+.env
+.env.local
+.env.*.local

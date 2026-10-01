@@ -1,0 +1,2 @@
+# Frontend-local overrides (root .gitignore covers most rules)
+*.local
