@@ -1,9 +1,9 @@
 import { AssistantMessage } from './AssistantMessage.jsx'
 import { UserMessage } from './UserMessage.jsx'
 
-export function MessageList({ messages, busy, onEdit, onCopy, onRegenerate, onFeedback }) {
+export function MessageList({ messages, launch, busy, onEdit, onCopy, onRegenerate, onFeedback }) {
   return (
-    <div className="mx-auto flex w-full max-w-[760px] flex-col gap-8 px-4 py-6">
+    <div className={`mx-auto flex w-full max-w-[760px] flex-col gap-8 px-4 py-6 ${launch ? 'thread-launch' : ''}`}>
       {messages.map((message, index) => {
         const isLast = index === messages.length - 1
         if (message.role === 'user') {

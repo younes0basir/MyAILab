@@ -1,9 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowDown } from 'lucide-react'
-import { EmptyState } from './EmptyState.jsx'
 import { MessageList } from './MessageList.jsx'
 
-export function ChatArea({ conversation, onSuggest, busy, onEdit, onCopy, onRegenerate, onFeedback }) {
+export function ChatArea({ conversation, launch, busy, onEdit, onCopy, onRegenerate, onFeedback }) {
   const messages = conversation?.messages ?? []
   const conversationId = conversation?.id ?? 'none'
   const scrollerRef = useRef(null)
@@ -36,20 +35,13 @@ export function ChatArea({ conversation, onSuggest, busy, onEdit, onCopy, onRege
     })
   }
 
-  if (messages.length === 0) {
-    return (
-      <div className="min-h-0 flex-1 overflow-y-auto">
-        <EmptyState onSuggest={onSuggest} />
-      </div>
-    )
-  }
-
   return (
-    <div className="relative min-h-0 flex-1">
-      <h1 className="sr-only">{conversation.title}</h1>
+    <div className="relative z-10 min-h-0 flex-1">
+      <h1 className="sr-only">{conversation?.title || 'Conversation'}</h1>
       <div ref={scrollerRef} onScroll={onScroll} className="chat-scroll h-full overflow-y-auto">
         <MessageList
           messages={messages}
+          launch={launch}
           busy={busy}
           onEdit={onEdit}
           onCopy={onCopy}

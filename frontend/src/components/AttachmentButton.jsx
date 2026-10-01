@@ -1,6 +1,5 @@
 import { useRef } from 'react'
 import { Plus } from 'lucide-react'
-import { iconButtonClass } from '../lib/styles.js'
 
 export function AttachmentButton({ onFiles, disabled }) {
   const inputRef = useRef(null)
@@ -12,7 +11,7 @@ export function AttachmentButton({ onFiles, disabled }) {
         aria-label="Add files"
         disabled={disabled}
         onClick={() => inputRef.current?.click()}
-        className={`${iconButtonClass} h-10 w-10`}
+        className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted transition-colors duration-150 hover:bg-hover hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:pointer-events-none disabled:opacity-40"
       >
         <Plus className="h-4 w-4" aria-hidden="true" />
       </button>

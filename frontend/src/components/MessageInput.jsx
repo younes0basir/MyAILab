@@ -1,12 +1,14 @@
 import { useLayoutEffect } from 'react'
 
-export function MessageInput({ value, onChange, onSubmit, generating, inputRef, placeholder = 'Message AI...' }) {
+export function MessageInput({ value, onChange, onSubmit, onHeight, generating, inputRef, placeholder = 'Message AI...' }) {
   useLayoutEffect(() => {
     const element = inputRef.current
     if (!element) return
     element.style.height = '0px'
-    element.style.height = `${Math.min(element.scrollHeight, 200)}px`
-  }, [value, inputRef])
+    const next = Math.min(element.scrollHeight, 180)
+    element.style.height = `${next}px`
+    onHeight?.(next)
+  }, [value, inputRef, onHeight])
 
   return (
     <label className="block">
@@ -24,7 +26,7 @@ export function MessageInput({ value, onChange, onSubmit, generating, inputRef, 
             if (!generating) onSubmit()
           }
         }}
-        className="max-h-[200px] min-h-7 w-full resize-none bg-transparent py-1 text-[15px] leading-6 outline-none placeholder:text-muted"
+        className="composer-textarea"
       />
     </label>
   )

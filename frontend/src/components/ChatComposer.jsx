@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Paperclip, Square, X } from 'lucide-react'
 import { useSpeechInput } from '../hooks/useSpeechInput.js'
 import { readAttachment } from '../lib/files.js'
@@ -17,10 +17,20 @@ const PLACEHOLDER = {
   video: 'Describe the video...',
 }
 
-export function ChatComposer({ generating, mode = 'chat', onModeChange, onSend, onStop, onNotify, prefill, focusToken }) {
+const HERO_PLACEHOLDER = {
+  chat: 'Demander à MyAILab',
+  image: 'Décrire une image',
+  video: 'Décrire une vidéo',
+}
+
+export function ChatComposer({ hero = false, generating, mode = 'chat', onModeChange, onSend, onStop, onNotify, prefill, focusToken }) {
   const [text, setText] = useState('')
   const [files, setFiles] = useState([])
   const [dragging, setDragging] = useState(false)
+  const [inputHeight, setInputHeight] = useState(24)
+  const handleHeight = useCallback((next) => {
+    setInputHeight((current) => (current === next ? current : next))
+  }, [])
   const inputRef = useRef(null)
   const filesRef = useRef(files)
   filesRef.current = files
@@ -98,9 +108,14 @@ export function ChatComposer({ generating, mode = 'chat', onModeChange, onSend, 
     speech.stop()
   }
 
+  const placeholders = hero ? HERO_PLACEHOLDER : PLACEHOLDER
+  const tall = !hero || files.length > 0 || inputHeight > 32
+  const showSend = generating || Boolean(text.trim()) || files.length > 0
+  const placeholder = placeholders[mode] || placeholders.chat
+
   return (
-    <div className="shrink-0">
-      {generating ? (
+    <div className={hero ? '' : 'shrink-0 pb-3'}>
+      {generating && !hero ? (
         <div className="mb-2 flex justify-center">
           <button
             type="button"
@@ -127,9 +142,14 @@ export function ChatComposer({ generating, mode = 'chat', onModeChange, onSend, 
           setDragging(false)
           addFiles(Array.from(event.dataTransfer.files ?? []))
         }}
-        className="mx-auto w-full max-w-[760px] px-3 sm:px-4"
+        className={hero ? 'w-full' : 'mx-auto w-full max-w-[760px] px-3 sm:px-4'}
       >
-        <div className={`rounded-[28px] border bg-surface panel-shadow ${dragging ? 'border-ink' : 'border-line'}`}>
+        {hero ? (
+          <div className="mb-4 flex justify-center">
+            <CreationMode mode={mode} onChange={onModeChange} />
+          </div>
+        ) : null}
+        <div className={`composer-field ${tall ? 'is-tall' : ''} ${dragging ? 'is-drag' : ''}`}>
           {files.length > 0 ? (
             <ul className="flex flex-wrap gap-2 px-3 pt-3">
               {files.map((item) => (
@@ -152,36 +172,75 @@ export function ChatComposer({ generating, mode = 'chat', onModeChange, onSend, 
               ))}
             </ul>
           ) : null}
-          <div className="px-3 pt-2.5">
-            <CreationMode mode={mode} onChange={onModeChange} />
-          </div>
-          <div className="px-4 pt-2">
-            <MessageInput
-              value={text}
-              onChange={setText}
-              onSubmit={() => submit()}
-              generating={generating}
-              inputRef={inputRef}
-              placeholder={PLACEHOLDER[mode] || PLACEHOLDER.chat}
-            />
-          </div>
-          <div className="flex items-center justify-between px-2 pb-2">
-            <AttachmentButton onFiles={addFiles} />
-            <div className="flex items-center gap-1">
-              {speech.listening ? <span className="pr-1 text-xs text-muted">Listening…</span> : null}
-              <VoiceButton listening={speech.listening} onClick={() => speech.toggle(text)} />
-              <SendButton
-                disabled={!text.trim() && files.length === 0}
-                generating={generating}
-                onStop={onStop}
-              />
+          {hero ? null : (
+            <div className="px-3 pt-2.5">
+              <CreationMode mode={mode} onChange={onModeChange} />
             </div>
-          </div>
+          )}
+          {hero ? (
+            <div className={`flex gap-0.5 px-1.5 ${tall ? 'items-end py-1.5' : 'h-14 items-center'}`}>
+              <AttachmentButton onFiles={addFiles} />
+              <div className="min-w-0 flex-1 px-1.5">
+                <MessageInput
+                  value={text}
+                  onChange={setText}
+                  onSubmit={() => submit()}
+                  onHeight={handleHeight}
+                  generating={generating}
+                  inputRef={inputRef}
+                  placeholder={placeholder}
+                />
+              </div>
+              {speech.listening ? <span className="px-1 text-xs text-muted">Listening…</span> : null}
+              <VoiceButton listening={speech.listening} onClick={() => speech.toggle(text)} />
+              {showSend ? (
+                <span className="composer-send">
+                  <SendButton
+                    disabled={!text.trim() && files.length === 0}
+                    generating={generating}
+                    onStop={onStop}
+                  />
+                </span>
+              ) : null}
+            </div>
+          ) : (
+            <>
+              <div className="px-4 pt-3">
+                <MessageInput
+                  value={text}
+                  onChange={setText}
+                  onSubmit={() => submit()}
+                  onHeight={handleHeight}
+                  generating={generating}
+                  inputRef={inputRef}
+                  placeholder={placeholder}
+                />
+              </div>
+              <div className="flex items-center justify-between px-1.5 pt-1 pb-1.5">
+                <AttachmentButton onFiles={addFiles} />
+                <div className="flex items-center gap-0.5">
+                  {speech.listening ? <span className="pr-1 text-xs text-muted">Listening…</span> : null}
+                  <VoiceButton listening={speech.listening} onClick={() => speech.toggle(text)} />
+                  {showSend ? (
+                    <span className="composer-send">
+                      <SendButton
+                        disabled={!text.trim() && files.length === 0}
+                        generating={generating}
+                        onStop={onStop}
+                      />
+                    </span>
+                  ) : null}
+                </div>
+              </div>
+            </>
+          )}
         </div>
-        <p className="px-2 py-2 text-center text-[11px] leading-4 text-muted">
-          <span className="hidden sm:inline">Enter to send · Shift+Enter for a new line · </span>
-          Chat, images, and video. Check the results that matter.
-        </p>
+        {hero ? null : (
+          <p className="px-2 py-2 text-center text-[11px] leading-4 text-muted">
+            <span className="hidden sm:inline">Enter to send · Shift+Enter for a new line · </span>
+            Chat, images, and video. Check the results that matter.
+          </p>
+        )}
       </form>
     </div>
   )

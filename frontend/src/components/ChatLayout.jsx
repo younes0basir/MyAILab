@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { copyText } from '../lib/clipboard.js'
 import { useChat } from '../hooks/useChat.js'
 import { useMediaQuery } from '../hooks/useMediaQuery.js'
@@ -7,6 +8,7 @@ import { ChatArea } from './ChatArea.jsx'
 import { ChatComposer } from './ChatComposer.jsx'
 import { ChatHeader } from './ChatHeader.jsx'
 import { ConfirmDialog } from './ConfirmDialog.jsx'
+import { EmptyState } from './EmptyState.jsx'
 import { Sidebar } from './Sidebar.jsx'
 
 export function ChatLayout() {
@@ -16,11 +18,11 @@ export function ChatLayout() {
   const [desktopOpen, setDesktopOpen] = useState(true)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [pendingDelete, setPendingDelete] = useState(null)
-  const [prefill, setPrefill] = useState(null)
   const [focusToken, setFocusToken] = useState(0)
   const [toast, setToast] = useState('')
+  const [launching, setLaunching] = useState(false)
   const toastTimer = useRef(0)
-  const prefillToken = useRef(0)
+  const launchTimer = useRef(0)
 
   const notify = useCallback((message) => {
     setToast(message)
@@ -28,7 +30,10 @@ export function ChatLayout() {
     toastTimer.current = window.setTimeout(() => setToast(''), 1800)
   }, [])
 
-  useEffect(() => () => window.clearTimeout(toastTimer.current), [])
+  useEffect(() => () => {
+    window.clearTimeout(toastTimer.current)
+    window.clearTimeout(launchTimer.current)
+  }, [])
 
   useEffect(() => {
     if (isDesktop) setMobileOpen(false)
@@ -92,11 +97,26 @@ export function ChatLayout() {
     notify(ok ? 'Conversation copied' : 'Could not copy')
   }
 
-  function handleSuggest(prompt, mode) {
-    if (mode) chat.selectMode(mode)
-    prefillToken.current += 1
-    setPrefill({ text: prompt, token: prefillToken.current })
+  function handleSend(text, attachments) {
+    const empty = (chat.activeConversation?.messages.length ?? 0) === 0
+    const publish = () => {
+      chat.sendMessage(text, attachments)
+      if (!empty) return
+      setLaunching(true)
+      window.clearTimeout(launchTimer.current)
+      launchTimer.current = window.setTimeout(() => setLaunching(false), 700)
+    }
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (empty && !reduced && typeof document.startViewTransition === 'function') {
+      document.startViewTransition(() => {
+        flushSync(publish)
+      })
+      return
+    }
+    publish()
   }
+
+  const isEmpty = (chat.activeConversation?.messages.length ?? 0) === 0
 
   const sidebarLabel = isDesktop
     ? (desktopOpen ? 'Hide sidebar' : 'Show sidebar')
@@ -119,34 +139,56 @@ export function ChatLayout() {
         isDark={isDark}
         onToggleTheme={toggleTheme}
       />
-      <main className="flex min-w-0 flex-1 flex-col">
+      <main className="relative flex min-w-0 flex-1 flex-col overflow-hidden">
+        <div className={`studio-glow ${isEmpty || launching ? 'is-live' : ''} ${launching ? 'is-pulse' : ''}`} aria-hidden="true">
+          <div className="studio-glow-orb" />
+          <div className="studio-glow-rings" />
+        </div>
         <ChatHeader
-          modelId={chat.modelId}
-          models={chat.models}
-          onModelChange={chat.selectModel}
           onToggleSidebar={toggleSidebar}
           sidebarLabel={sidebarLabel}
           onShare={handleShare}
         />
-        <ChatArea
-          conversation={chat.activeConversation}
-          onSuggest={handleSuggest}
-          busy={chat.busy}
-          onEdit={chat.editMessage}
-          onCopy={handleCopy}
-          onRegenerate={chat.regenerate}
-          onFeedback={chat.toggleFeedback}
-        />
-        <ChatComposer
-          generating={chat.busy}
-          mode={chat.mode}
-          onModeChange={chat.selectMode}
-          onSend={chat.sendMessage}
-          onStop={chat.stop}
-          onNotify={notify}
-          prefill={prefill}
-          focusToken={focusToken}
-        />
+        {isEmpty ? (
+          <div className="relative z-10 flex min-h-0 flex-1 flex-col items-center justify-center px-4 pb-16">
+            <EmptyState />
+            <div className="composer-shell mt-8 w-full max-w-[680px]">
+              <ChatComposer
+                hero
+                generating={chat.busy}
+                mode={chat.mode}
+                onModeChange={chat.selectMode}
+                onSend={handleSend}
+                onStop={chat.stop}
+                onNotify={notify}
+                focusToken={focusToken}
+              />
+            </div>
+          </div>
+        ) : (
+          <>
+            <ChatArea
+              conversation={chat.activeConversation}
+              launch={launching}
+              busy={chat.busy}
+              onEdit={chat.editMessage}
+              onCopy={handleCopy}
+              onRegenerate={chat.regenerate}
+              onFeedback={chat.toggleFeedback}
+            />
+            <div className="composer-shell relative z-10">
+              <ChatComposer
+                generating={chat.busy}
+                mode={chat.mode}
+                onModeChange={chat.selectMode}
+                onSend={handleSend}
+                onStop={chat.stop}
+                onNotify={notify}
+                focusToken={focusToken}
+              />
+            </div>
+          </>
+        )}
       </main>
       {pendingDelete ? (
         <ConfirmDialog

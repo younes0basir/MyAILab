@@ -463,10 +463,6 @@ export function useChat() {
     }))
   }, [patchConversation])
 
-  const selectModel = useCallback((modelId) => {
-    setState((prev) => ({ ...prev, modelId }))
-  }, [])
-
   const selectMode = useCallback((mode) => {
     if (mode !== 'chat' && mode !== 'image' && mode !== 'video') return
     setState((prev) => ({ ...prev, mode }))
@@ -496,10 +492,8 @@ export function useChat() {
     activeConversation,
     modelId: state.modelId,
     mode: state.mode || 'chat',
-    models: MODELS,
     phase,
     busy: phase !== 'idle',
-    selectModel,
     selectMode,
     newChat,
     selectConversation,
