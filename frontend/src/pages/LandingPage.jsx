@@ -24,13 +24,13 @@ export function LandingPage() {
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <Link
             to={start}
-            className="inline-flex h-11 items-center rounded-full bg-white px-5 text-sm font-medium text-[#111] transition-transform hover:scale-[1.02]"
+            className="inline-flex h-11 items-center rounded-full bg-white px-5 text-sm font-medium text-[#111] transition-transform hover:scale-[1.02] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
             Commencer
           </Link>
           <a
             href="#exemples"
-            className="inline-flex h-11 items-center gap-2 rounded-full border border-white/15 bg-black/35 px-5 text-sm text-white backdrop-blur-sm transition-colors hover:bg-white/10"
+            className="inline-flex h-11 items-center gap-2 rounded-full border border-white/15 bg-black/40 px-5 text-sm text-white backdrop-blur-sm transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
             Voir un exemple
             <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden="true" />
@@ -38,20 +38,22 @@ export function LandingPage() {
         </div>
       </main>
 
-      <footer className="relative z-10 px-6 pb-8 text-center">
-        <p id="exemples" className="text-[13px] text-white/70">
-          Chat, image et vidéo dans le même fil.
-        </p>
-        <ul className="mt-5 flex flex-wrap items-center justify-center gap-x-10 gap-y-3">
-          {MODES.map((mode) => (
-            <li key={mode} className="font-serif text-lg tracking-tight text-white/90" style={{ fontWeight: 450 }}>
-              {mode}
-            </li>
-          ))}
-        </ul>
-        <p id="tarifs" className="mt-6 text-[12px] tracking-wide text-white/45">
-          Bêta ouverte — l’accès est gratuit pour l’instant.
-        </p>
+      <footer className="relative z-10 px-6 pb-10 text-center">
+        <div id="exemples" className="mx-auto max-w-lg rounded-3xl border border-white/10 bg-black/40 px-5 py-5 backdrop-blur-md">
+          <p className="text-[13px] text-white/80">
+            Chat, image et vidéo dans le même fil.
+          </p>
+          <ul className="mt-4 flex flex-wrap items-center justify-center gap-2">
+            {MODES.map((mode) => (
+              <li key={mode} className="rounded-full border border-white/10 bg-white/5 px-4 py-1.5 font-serif text-[15px] tracking-tight text-white" style={{ fontWeight: 450 }}>
+                {mode}
+              </li>
+            ))}
+          </ul>
+          <p id="tarifs" className="mt-4 text-[12px] tracking-wide text-white/55">
+            Bêta ouverte — l’accès est gratuit pour l’instant.
+          </p>
+        </div>
       </footer>
     </SiteFrame>
   )
