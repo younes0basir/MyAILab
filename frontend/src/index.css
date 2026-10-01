@@ -1,5 +1,370 @@
 @import "tailwindcss";
 
+:root {
+  color-scheme: light;
+  --canvas: #f7f6f3;
+  --sidebar: #f1f0eb;
+  --surface: #ffffff;
+  --ink: #1c1b19;
+  --muted: #6f6d67;
+  --line: #e6e4de;
+  --user: #eceae4;
+  --accent: #1c1b19;
+  --accent-ink: #f7f6f3;
+  --hover: rgba(28, 27, 25, 0.05);
+  --danger: #8c2f2c;
+  --shadow: 0 8px 30px rgba(28, 27, 25, 0.06);
+  --code-bg: #f3f1eb;
+  --code-bar: #ebe8e1;
+  --token-keyword: #8d3b2f;
+  --token-string: #2f6f4e;
+  --token-comment: #8a877c;
+  --token-number: #8a5a12;
+  --token-title: #2c4f7c;
+  --token-built-in: #6b4c7a;
+}
+
+.dark {
+  color-scheme: dark;
+  --canvas: #141413;
+  --sidebar: #1b1b19;
+  --surface: #21211f;
+  --ink: #f3f1ea;
+  --muted: #a6a39a;
+  --line: #2e2e2a;
+  --user: #2a2a27;
+  --accent: #f3f1ea;
+  --accent-ink: #171714;
+  --hover: rgba(243, 241, 234, 0.06);
+  --danger: #f0b4ae;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  --code-bg: #1a1a18;
+  --code-bar: #222220;
+  --token-keyword: #f0a898;
+  --token-string: #9dceb0;
+  --token-comment: #8f8c84;
+  --token-number: #e2c08d;
+  --token-title: #9ec3ef;
+  --token-built-in: #d7b4ea;
+}
+
+@theme inline {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --color-canvas: var(--canvas);
+  --color-sidebar: var(--sidebar);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-user: var(--user);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-hover: var(--hover);
+  --color-danger: var(--danger);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
 body {
   margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button,
+textarea,
+input {
+  font: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: rgba(28, 27, 25, 0.14);
+}
+
+.dark ::selection {
+  background: rgba(243, 241, 234, 0.22);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+.panel-shadow {
+  box-shadow: var(--shadow);
+}
+
+.chat-scroll {
+  overflow-anchor: none;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.message-in {
+  animation: rise 180ms ease-out;
+}
+
+@keyframes cursor-blink {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.stream-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  background: var(--ink);
+  animation: cursor-blink 1s steps(1) infinite;
+}
+
+@keyframes dot-pulse {
+  0%,
+  80%,
+  100% {
+    opacity: 0.25;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+.think-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: currentColor;
+  animation: dot-pulse 1.2s infinite;
+}
+
+.think-dot:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.think-dot:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .message-actions {
+    opacity: 0;
+  }
+
+  .group:hover .message-actions,
+  .group:focus-within .message-actions,
+  .message-actions[data-visible='true'] {
+    opacity: 1;
+  }
+}
+
+.markdown {
+  overflow-wrap: anywhere;
+}
+
+.markdown > :first-child {
+  margin-top: 0;
+}
+
+.markdown > :last-child {
+  margin-bottom: 0;
+}
+
+.markdown p {
+  margin: 0.65em 0;
+}
+
+.markdown h1,
+.markdown h2,
+.markdown h3 {
+  margin: 1em 0 0.4em;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.markdown h1 {
+  font-size: 1.15rem;
+}
+
+.markdown h2 {
+  font-size: 1.05rem;
+}
+
+.markdown h3 {
+  font-size: 1rem;
+}
+
+.markdown ul {
+  margin: 0.55em 0;
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+
+.markdown ol {
+  margin: 0.55em 0;
+  padding-left: 1.25rem;
+  list-style: decimal;
+}
+
+.markdown li {
+  margin: 0.2em 0;
+}
+
+.markdown li > p {
+  margin: 0.2em 0;
+}
+
+.markdown a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+.markdown blockquote {
+  margin: 0.8em 0;
+  padding-left: 0.85rem;
+  border-left: 2px solid var(--line);
+  color: var(--muted);
+}
+
+.markdown :not(pre) > code {
+  border-radius: 0.35rem;
+  background: var(--user);
+  padding: 0.1em 0.35em;
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+}
+
+.markdown-table {
+  margin: 0.8em 0;
+  overflow-x: auto;
+}
+
+.markdown table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92em;
+}
+
+.markdown th,
+.markdown td {
+  border-bottom: 1px solid var(--line);
+  padding: 0.45rem 0.6rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.markdown th {
+  color: var(--muted);
+  font-size: 0.78em;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.markdown .katex,
+.markdown .katex * {
+  color: inherit;
+}
+
+.markdown .katex-display {
+  margin: 0.8em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.code-block {
+  margin: 0.8em 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 0.85rem;
+  background: var(--code-bg);
+}
+
+.code-block-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  background: var(--code-bar);
+  padding: 0.35rem 0.7rem;
+  color: var(--muted);
+}
+
+.code-block pre {
+  margin: 0;
+  overflow-x: auto;
+  padding: 0.85rem 0.95rem;
+}
+
+.code-block code {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-literal {
+  color: var(--token-keyword);
+}
+
+.hljs-string,
+.hljs-attr {
+  color: var(--token-string);
+}
+
+.hljs-comment {
+  color: var(--token-comment);
+  font-style: italic;
+}
+
+.hljs-number {
+  color: var(--token-number);
+}
+
+.hljs-title,
+.hljs-function,
+.hljs-section {
+  color: var(--token-title);
+}
+
+.hljs-built_in,
+.hljs-type,
+.hljs-variable {
+  color: var(--token-built-in);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
