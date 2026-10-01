@@ -16,6 +16,8 @@ export default defineConfig(({ mode }) => {
         '/api': {
           target: devApiOrigin,
           changeOrigin: true,
+          timeout: 360_000,
+          proxyTimeout: 360_000,
         },
       },
     },

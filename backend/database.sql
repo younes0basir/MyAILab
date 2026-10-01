@@ -866,6 +866,113 @@ VALUES
 );
 
 -- ============================================================
+-- DEFAULT AI MODELS
+-- ============================================================
+
+INSERT INTO ai_models (
+    provider_id,
+    model_key,
+    display_name,
+    generation_type,
+    description,
+    credit_cost,
+    configuration,
+    is_default
+)
+SELECT
+    p.id,
+    'black-forest-labs/flux.2-klein-4b',
+    'FLUX.2 Klein 4B',
+    'IMAGE',
+    'Fast text-to-image via NVIDIA NIM (1024×1024).',
+    5,
+    '{"width":1024,"height":1024,"defaultSteps":4,"maxSteps":4,"credential":"direct"}'::jsonb,
+    TRUE
+FROM ai_providers p
+WHERE p.code = 'NVIDIA_NIM'
+ON CONFLICT (provider_id, model_key) DO NOTHING;
+
+INSERT INTO ai_models (
+    provider_id,
+    model_key,
+    display_name,
+    generation_type,
+    description,
+    credit_cost,
+    configuration,
+    is_default
+)
+SELECT
+    p.id,
+    'qwen-image',
+    'Qwen-Image',
+    'IMAGE',
+    'Text-to-image via NVIDIA NIM (direct API key, 1024×1024).',
+    6,
+    '{"width":1024,"height":1024,"defaultSteps":30,"credential":"direct"}'::jsonb,
+    FALSE
+FROM ai_providers p
+WHERE p.code = 'NVIDIA_NIM'
+ON CONFLICT (provider_id, model_key) DO NOTHING;
+
+INSERT INTO ai_models (
+    provider_id,
+    model_key,
+    display_name,
+    generation_type,
+    description,
+    credit_cost,
+    configuration,
+    is_default
+)
+SELECT
+    p.id,
+    'stabilityai/stable-diffusion-3.5-large',
+    'Stable Diffusion 3.5 Large',
+    'IMAGE',
+    'Text-to-image via NVIDIA NIM (base mode, 1024×1024).',
+    7,
+    '{"width":1024,"height":1024,"defaultSteps":30,"credential":"direct","mode":"base"}'::jsonb,
+    FALSE
+FROM ai_providers p
+WHERE p.code = 'NVIDIA_NIM'
+ON CONFLICT (provider_id, model_key) DO NOTHING;
+
+INSERT INTO ai_models (
+    provider_id,
+    model_key,
+    display_name,
+    generation_type,
+    description,
+    credit_cost,
+    configuration,
+    is_default
+)
+SELECT
+    p.id,
+    'agnes-video-2.5-flash',
+    'Agnes Video 2.5 Flash',
+    'VIDEO',
+    'Free text, keyframe, and image-reference video via Agnes AI. 720P only.',
+    0,
+    '{
+      "defaultMode":"text",
+      "defaultSeconds":"5",
+      "defaultSize":"720P",
+      "defaultAspectRatio":"16:9",
+      "minSeconds":4,
+      "maxSeconds":12,
+      "modes":["text","keyframe","reference"],
+      "sizes":["720P"],
+      "aspectRatios":["21:9","16:9","4:3","1:1","3:4","9:16"],
+      "creditsPerSecond":{"720P":0}
+    }'::jsonb,
+    TRUE
+FROM ai_providers p
+WHERE p.code = 'AGNES'
+ON CONFLICT (provider_id, model_key) DO NOTHING;
+
+-- ============================================================
 -- DEFAULT SYSTEM SETTINGS
 -- ============================================================
 

@@ -1,0 +1,11 @@
+const { Router } = require("express");
+
+const { generationsRouter } = require("./generations");
+const { modelsRouter } = require("./models");
+
+const aiRouter = Router();
+
+aiRouter.use("/models", modelsRouter);
+aiRouter.use("/generations", generationsRouter);
+
+module.exports = { aiRouter };

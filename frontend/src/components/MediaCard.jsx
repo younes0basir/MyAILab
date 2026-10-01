@@ -6,6 +6,9 @@ const FRAME = {
   '1:1': 'aspect-square w-full max-w-[420px]',
   '16:9': 'aspect-video w-full',
   '9:16': 'aspect-[9/16] w-full max-w-[280px]',
+  '21:9': 'aspect-[21/9] w-full',
+  '4:3': 'aspect-[4/3] w-full',
+  '3:4': 'aspect-[3/4] w-full max-w-[360px]',
 }
 
 function Scene({ prompt, seed }) {
@@ -49,6 +52,15 @@ function downloadScene(node, filename) {
   URL.revokeObjectURL(url)
 }
 
+function downloadImageUrl(url, filename) {
+  const link = document.createElement('a')
+  link.href = url
+  link.download = filename
+  link.rel = 'noopener'
+  link.target = '_blank'
+  link.click()
+}
+
 function clock(seconds) {
   const whole = Math.max(0, Math.floor(seconds))
   return `0:${String(whole).padStart(2, '0')}`
@@ -82,12 +94,45 @@ export function MediaCard({ media }) {
   }
 
   const fileBase = media.prompt.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'creation'
+  const hasRemoteVideo = isVideo && typeof media.url === 'string' && media.url.length > 0
+  const hasRemoteImage = !isVideo && typeof media.url === 'string' && media.url.length > 0
+
+  function handleDownload() {
+    if (hasRemoteVideo) {
+      downloadImageUrl(media.url, `${fileBase}.mp4`)
+      return
+    }
+    if (hasRemoteImage) {
+      downloadImageUrl(media.url, `${fileBase}.jpg`)
+      return
+    }
+    downloadScene(root, `${fileBase}.svg`)
+  }
 
   return (
     <figure className="mt-3 max-w-full">
       <div ref={setRoot} className={`relative overflow-hidden rounded-2xl border border-line bg-canvas ${frame}`}>
-        <Scene prompt={media.prompt} seed={media.seed} />
-        {isVideo ? (
+        {hasRemoteVideo ? (
+          <video
+            src={media.url}
+            className="h-full w-full bg-black object-contain"
+            controls
+            playsInline
+            preload="metadata"
+            aria-label={media.prompt || 'Generated video'}
+          />
+        ) : hasRemoteImage ? (
+          <img
+            src={media.url}
+            alt={media.prompt || 'Generated image'}
+            className="h-full w-full object-cover"
+            loading="lazy"
+            decoding="async"
+          />
+        ) : (
+          <Scene prompt={media.prompt} seed={media.seed} />
+        )}
+        {isVideo && !hasRemoteVideo ? (
           <button
             type="button"
             onClick={togglePlay}
@@ -103,17 +148,18 @@ export function MediaCard({ media }) {
       <figcaption className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
         <span>{isVideo ? 'Video' : 'Image'}</span>
         <span>{media.aspect}</span>
-        {isVideo ? <span>{clock(elapsed)} / {clock(duration)}</span> : null}
+        {isVideo && !hasRemoteVideo ? <span>{clock(elapsed)} / {clock(duration)}</span> : null}
+        {hasRemoteVideo ? <span>{clock(duration)}</span> : null}
         <button
           type="button"
-          onClick={() => downloadScene(root, `${fileBase}.svg`)}
+          onClick={handleDownload}
           className="inline-flex cursor-pointer items-center gap-1 rounded-md px-1.5 py-1 text-ink transition-colors duration-150 hover:bg-hover"
         >
           <Download className="h-3.5 w-3.5" aria-hidden="true" />
           Download
         </button>
       </figcaption>
-      {isVideo ? (
+      {isVideo && !hasRemoteVideo ? (
         <div className="mt-2 h-1 overflow-hidden rounded-full bg-user" aria-hidden="true">
           <div className="h-full bg-ink" style={{ width: `${Math.min(100, (elapsed / duration) * 100)}%` }} />
         </div>

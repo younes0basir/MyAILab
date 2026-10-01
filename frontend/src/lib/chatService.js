@@ -90,6 +90,31 @@ function imageReply(prompt, aspect, variant) {
 Say if you want it closer, wider, or in a different light. Regenerating makes a new variation.`
 }
 
+/** Caption for a real generated image (FLUX / backend). */
+export function imageResultCaption(prompt, variant = 0, modelName = 'Image') {
+  const pass = variant % 2 === 1 ? 'Another pass' : 'Here is your image'
+  const quoted = quote(prompt)
+  return `${pass} with **${modelName}**, 1024×1024.
+
+> ${quoted || 'From your description.'}
+
+Regenerate for a new variation, or refine the prompt and send again.`
+}
+
+/** Caption for a real Agnes video. */
+export function videoResultCaption(prompt, variant = 0, meta = {}) {
+  const pass = variant % 2 === 1 ? 'Another cut' : 'Here is your video'
+  const seconds = meta.seconds || '5'
+  const size = meta.size || '720P'
+  const aspect = meta.aspectRatio || '16:9'
+  const quoted = quote(prompt)
+  return `${pass} with **Agnes Video 2.5 Flash**, ${seconds}s ${size} ${aspect}.
+
+> ${quoted || 'From your description.'}
+
+Regenerate for a new variation, or refine the prompt and send again.`
+}
+
 function videoReply(prompt, duration, variant) {
   const pass = variant % 2 === 1 ? 'Another cut' : 'Here is a clip'
   return `${pass}, ${duration} seconds.

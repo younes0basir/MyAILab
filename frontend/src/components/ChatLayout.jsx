@@ -199,6 +199,8 @@ export function ChatLayout() {
                 hero
                 generating={chat.busy}
                 mode={chat.mode}
+                imageModelId={chat.imageModelId}
+                onImageModelChange={chat.selectImageModel}
                 onModeChange={chat.selectMode}
                 onSend={handleSend}
                 onStop={chat.stop}
@@ -222,6 +224,8 @@ export function ChatLayout() {
               <ChatComposer
                 generating={chat.busy}
                 mode={chat.mode}
+                imageModelId={chat.imageModelId}
+                onImageModelChange={chat.selectImageModel}
                 onModeChange={chat.selectMode}
                 onSend={handleSend}
                 onStop={chat.stop}

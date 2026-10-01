@@ -4,6 +4,7 @@ import { useSpeechInput } from '../hooks/useSpeechInput.js'
 import { readAttachment } from '../lib/files.js'
 import { AttachmentButton } from './AttachmentButton.jsx'
 import { CreationMode } from './CreationMode.jsx'
+import { ImageModelPicker } from './ImageModelPicker.jsx'
 import { MessageInput } from './MessageInput.jsx'
 import { SendButton } from './SendButton.jsx'
 import { VoiceButton } from './VoiceButton.jsx'
@@ -23,7 +24,19 @@ const HERO_PLACEHOLDER = {
   video: 'Décrire une vidéo',
 }
 
-export const ChatComposer = memo(function ChatComposer({ hero = false, generating, mode = 'chat', onModeChange, onSend, onStop, onNotify, prefill, focusToken }) {
+export const ChatComposer = memo(function ChatComposer({
+  hero = false,
+  generating,
+  mode = 'chat',
+  imageModelId,
+  onImageModelChange,
+  onModeChange,
+  onSend,
+  onStop,
+  onNotify,
+  prefill,
+  focusToken,
+}) {
   const [text, setText] = useState('')
   const [files, setFiles] = useState([])
   const [dragging, setDragging] = useState(false)
@@ -145,8 +158,15 @@ export const ChatComposer = memo(function ChatComposer({ hero = false, generatin
         className={hero ? 'w-full' : 'mx-auto w-full max-w-[760px] px-3 sm:px-4'}
       >
         {hero ? (
-          <div className="mb-4 flex justify-center">
+          <div className="mb-4 flex flex-wrap items-center justify-center gap-2">
             <CreationMode mode={mode} onChange={onModeChange} />
+            {mode === 'image' ? (
+              <ImageModelPicker
+                modelId={imageModelId}
+                onChange={onImageModelChange}
+                disabled={generating}
+              />
+            ) : null}
           </div>
         ) : null}
         <div className={`composer-field ${tall ? 'is-tall' : ''} ${dragging ? 'is-drag' : ''}`}>
@@ -173,8 +193,15 @@ export const ChatComposer = memo(function ChatComposer({ hero = false, generatin
             </ul>
           ) : null}
           {hero ? null : (
-            <div className="px-3 pt-2.5">
+            <div className="flex flex-wrap items-center gap-2 px-3 pt-2.5">
               <CreationMode mode={mode} onChange={onModeChange} />
+              {mode === 'image' ? (
+                <ImageModelPicker
+                  modelId={imageModelId}
+                  onChange={onImageModelChange}
+                  disabled={generating}
+                />
+              ) : null}
             </div>
           )}
           {hero ? (

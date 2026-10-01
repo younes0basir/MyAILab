@@ -121,6 +121,9 @@ function logStartup({ port, env, loadedEnvFiles = [] }) {
         ? styleText("green", "configured")
         : styleText("yellow", "missing — add CLOUDINARY_API_SECRET"),
     ),
+    ...section("Agnes Video"),
+    row("API key", mask(env.agnes.apiKey)),
+    row("Base URL", env.agnes.baseUrl),
     "",
     styleText("green", "  ● Server listening") +
       styleText("dim", `  ${baseUrl}`),
