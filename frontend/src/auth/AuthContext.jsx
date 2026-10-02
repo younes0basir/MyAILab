@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { apiFetch } from '../lib/api.js'
 
 const AuthContext = createContext(null)
@@ -24,9 +24,27 @@ export function AuthProvider({ children }) {
     }
   }, [])
 
+  const applySettingsUser = useCallback((settings) => {
+    setUser((prev) => {
+      if (!prev || !settings) return prev
+      return {
+        ...prev,
+        firstName: settings.firstName ?? null,
+        lastName: settings.lastName ?? null,
+        username: settings.username ?? null,
+      }
+    })
+  }, [])
+
   const value = useMemo(() => ({
     user,
     ready,
+    applySettingsUser,
+    async refreshUser() {
+      const data = await apiFetch('/api/auth/me')
+      setUser(data.user ?? null)
+      return data.user
+    },
     async register(email, password) {
       const data = await apiFetch('/api/auth/register', {
         method: 'POST',
@@ -50,7 +68,7 @@ export function AuthProvider({ children }) {
         setUser(null)
       }
     },
-  }), [user, ready])
+  }), [user, ready, applySettingsUser])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

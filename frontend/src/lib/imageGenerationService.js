@@ -1,4 +1,6 @@
 import { apiFetch } from './api.js'
+import { findImageModelByKey } from '../data/imageModels.js'
+import { createPuterImage } from './puterImage.js'
 
 /**
  * @typedef {object} GenerateImageResponse
@@ -17,10 +19,16 @@ import { apiFetch } from './api.js'
  * @returns {Promise<GenerateImageResponse>}
  */
 export async function generateImage({ prompt, modelKey, conversationId, seed, signal }) {
-  const body = { prompt: prompt.trim() }
+  const trimmed = prompt.trim()
+  const body = { prompt: trimmed }
   if (modelKey) body.modelKey = modelKey
   if (conversationId) body.conversationId = conversationId
   if (Number.isInteger(seed) && seed >= 0) body.seed = seed
+
+  if (modelKey && findImageModelByKey(modelKey).provider === 'puter') {
+    const puterImage = await createPuterImage(trimmed, signal)
+    body.imageBase64 = puterImage.imageBase64
+  }
 
   return apiFetch('/api/ai/generations/image', {
     method: 'POST',

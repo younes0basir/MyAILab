@@ -18,6 +18,7 @@ export function MessageInput({ value, onChange, onSubmit, onHeight, generating, 
         rows={1}
         value={value}
         placeholder={placeholder}
+        disabled={generating}
         enterKeyHint="send"
         onChange={(event) => onChange(event.target.value)}
         onKeyDown={(event) => {

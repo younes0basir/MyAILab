@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
-export function Menu({ open, onClose, x, y, triggerRef, label, children }) {
+export function Menu({ open, onClose, x, y, triggerRef, label, children, panelClassName = 'w-44' }) {
   const ref = useRef(null)
   const onCloseRef = useRef(onClose)
   onCloseRef.current = onClose
@@ -53,7 +53,7 @@ export function Menu({ open, onClose, x, y, triggerRef, label, children }) {
       tabIndex={-1}
       aria-label={label}
       style={{ top: y, left: x }}
-      className="menu-pop panel-shadow fixed z-50 w-44 rounded-xl border border-line bg-surface p-1 outline-none"
+      className={`menu-pop panel-shadow fixed z-50 rounded-xl border border-line bg-surface p-1 outline-none ${panelClassName}`}
     >
       {children}
     </div>,
@@ -75,9 +75,9 @@ export function MenuItem({ icon: Icon, children, onClick, tone = 'default' }) {
   )
 }
 
-export function placeMenu(rect, itemCount = 3) {
+export function placeMenu(rect, itemCount = 3, panelWidth = 176) {
   const height = itemCount * 40 + 12
-  const width = 176
+  const width = panelWidth
   const top = rect.bottom + 6 + height > window.innerHeight ? Math.max(8, rect.top - height - 6) : rect.bottom + 6
   const left = Math.max(8, Math.min(rect.right - width, window.innerWidth - width - 8))
   return { top, left }

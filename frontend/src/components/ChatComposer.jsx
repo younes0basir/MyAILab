@@ -192,18 +192,6 @@ export const ChatComposer = memo(function ChatComposer({
               ))}
             </ul>
           ) : null}
-          {hero ? null : (
-            <div className="flex flex-wrap items-center gap-2 px-3 pt-2.5">
-              <CreationMode mode={mode} onChange={onModeChange} />
-              {mode === 'image' ? (
-                <ImageModelPicker
-                  modelId={imageModelId}
-                  onChange={onImageModelChange}
-                  disabled={generating}
-                />
-              ) : null}
-            </div>
-          )}
           {hero ? (
             <div className={`flex gap-0.5 px-1.5 ${tall ? 'items-end py-1.5' : 'h-14 items-center'}`}>
               <AttachmentButton onFiles={addFiles} />
@@ -243,9 +231,19 @@ export const ChatComposer = memo(function ChatComposer({
                   placeholder={placeholder}
                 />
               </div>
-              <div className="flex items-center justify-between px-1.5 pt-1 pb-1.5">
-                <AttachmentButton onFiles={addFiles} />
-                <div className="flex items-center gap-0.5">
+              <div className="flex flex-wrap items-end justify-between gap-2 px-1.5 pt-1 pb-1.5">
+                <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1">
+                  <AttachmentButton onFiles={addFiles} disabled={generating} />
+                  <CreationMode mode={mode} onChange={onModeChange} />
+                  {mode === 'image' ? (
+                    <ImageModelPicker
+                      modelId={imageModelId}
+                      onChange={onImageModelChange}
+                      disabled={generating}
+                    />
+                  ) : null}
+                </div>
+                <div className="flex shrink-0 items-center gap-0.5">
                   {speech.listening ? <span className="pr-1 text-xs text-muted">Listening…</span> : null}
                   <VoiceButton listening={speech.listening} onClick={() => speech.toggle(text)} />
                   {showSend ? (

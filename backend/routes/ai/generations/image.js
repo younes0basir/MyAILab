@@ -47,6 +47,7 @@ imageGenerationsRouter.post(
 
     const conversationId = optionalUuid(body.conversationId);
     const projectId = optionalUuid(body.projectId);
+    const imageBase64 = typeof body.imageBase64 === "string" ? body.imageBase64 : undefined;
 
     const result = await generateImageFromText({
       userId: req.user.id,
@@ -56,6 +57,7 @@ imageGenerationsRouter.post(
       steps,
       conversationId,
       projectId,
+      imageBase64,
     });
 
     res.status(201).json(result);

@@ -64,6 +64,7 @@ CREATE TYPE generation_status AS ENUM (
 CREATE TYPE ai_provider_type AS ENUM (
     'NVIDIA_NIM',
     'AGNES',
+    'PUTER',
     'MOCK'
 );
 
@@ -120,6 +121,8 @@ CREATE TABLE users (
 
     timezone VARCHAR(100) DEFAULT 'UTC',
     locale VARCHAR(20) DEFAULT 'en',
+
+    preferences JSONB NOT NULL DEFAULT '{}'::jsonb,
 
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -860,6 +863,11 @@ VALUES
     'AGNES'
 ),
 (
+    'PUTER',
+    'Puter',
+    'PUTER'
+),
+(
     'MOCK',
     'Mock Provider',
     'MOCK'
@@ -936,6 +944,29 @@ SELECT
     FALSE
 FROM ai_providers p
 WHERE p.code = 'NVIDIA_NIM'
+ON CONFLICT (provider_id, model_key) DO NOTHING;
+
+INSERT INTO ai_models (
+    provider_id,
+    model_key,
+    display_name,
+    generation_type,
+    description,
+    credit_cost,
+    configuration,
+    is_default
+)
+SELECT
+    p.id,
+    'puter',
+    'Puter',
+    'IMAGE',
+    'Default Puter text-to-image. Generated in the browser, then stored here.',
+    0,
+    '{"client":"puter"}'::jsonb,
+    FALSE
+FROM ai_providers p
+WHERE p.code = 'PUTER'
 ON CONFLICT (provider_id, model_key) DO NOTHING;
 
 INSERT INTO ai_models (

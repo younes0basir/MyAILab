@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { displayInitial, displayName } from '../auth/displayName.js'
 import { useAuth } from '../auth/AuthContext.jsx'
 import { useDismiss } from '../hooks/useDismiss.js'
@@ -55,10 +55,17 @@ export function UserProfile({ collapsed }) {
         >
           <p className="truncate text-sm font-medium">{name}</p>
           <p className="mt-0.5 truncate text-xs text-muted">{user?.email || 'MyAILab'}</p>
+          <Link
+            to="/app/settings"
+            onClick={() => setOpen(false)}
+            className="mt-3 block w-full rounded-lg px-2 py-1.5 text-left text-sm text-[var(--ink)] hover:bg-[var(--hover)]"
+          >
+            Account settings
+          </Link>
           <button
             type="button"
             onClick={signOut}
-            className="mt-3 w-full cursor-pointer rounded-lg px-2 py-1.5 text-left text-sm text-[var(--ink)] hover:bg-[var(--hover)]"
+            className="mt-1 w-full cursor-pointer rounded-lg px-2 py-1.5 text-left text-sm text-[var(--ink)] hover:bg-[var(--hover)]"
           >
             Se déconnecter
           </button>

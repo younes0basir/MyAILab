@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { createSeedConversations } from '../data/seed.js'
 import {
   DEFAULT_IMAGE_MODEL_ID,
   findImageModel,
@@ -8,8 +7,10 @@ import {
 } from '../data/imageModels.js'
 import { findModel, MODELS } from '../data/models.js'
 import { ApiError } from '../lib/api.js'
+import { fetchAccountSettings } from '../lib/accountService.js'
 import { imageResultCaption, resolveKind, streamChat, videoResultCaption } from '../lib/chatService.js'
 import { generateImage } from '../lib/imageGenerationService.js'
+import { preloadPuterImage } from '../lib/puterImage.js'
 import { generateVideo } from '../lib/videoGenerationService.js'
 import { sleep } from '../lib/sleep.js'
 
@@ -85,9 +86,13 @@ function emptyConversation(id) {
   }
 }
 
+function isDemoConversation(conversation) {
+  return typeof conversation?.id === 'string' && conversation.id.startsWith('seed-')
+}
+
 function normalize(conversations) {
   return conversations
-    .filter((conversation) => conversation && typeof conversation.id === 'string' && Array.isArray(conversation.messages))
+    .filter((conversation) => conversation && typeof conversation.id === 'string' && !isDemoConversation(conversation) && Array.isArray(conversation.messages))
     .map((conversation) => ({
       id: conversation.id,
       title: typeof conversation.title === 'string' && conversation.title.trim() ? conversation.title : 'New chat',
@@ -141,7 +146,7 @@ function loadStored() {
 
 function createInitial() {
   return loadStored() ?? {
-    conversations: createSeedConversations(),
+    conversations: [],
     activeId: null,
     modelId: 'gpt',
     imageModelId: DEFAULT_IMAGE_MODEL_ID,
@@ -368,7 +373,9 @@ export function useChat() {
         } else if (task === 'video') {
           acc = 'Video generation failed. Try again in a moment.'
         } else if (task === 'image') {
-          acc = 'Image generation failed. Try again in a moment.'
+          acc = err instanceof Error && err.message
+            ? err.message
+            : 'Image generation failed. Try again in a moment.'
         }
       } finally {
         if (timer) window.clearTimeout(timer)
@@ -598,8 +605,39 @@ export function useChat() {
   }, [])
 
   const selectImageModel = useCallback((imageModelId) => {
-    const next = findImageModel(imageModelId).id
-    setState((prev) => ({ ...prev, imageModelId: next }))
+    const next = findImageModel(imageModelId)
+    if (next.provider === 'puter') preloadPuterImage()
+    setState((prev) => ({ ...prev, imageModelId: next.id }))
+  }, [])
+
+  useEffect(() => {
+    if (findImageModel(state.imageModelId).provider === 'puter') preloadPuterImage()
+  }, [state.imageModelId])
+
+  useEffect(() => {
+    let cancelled = false
+    if (localStorage.getItem(STORAGE_KEY)) return undefined
+    fetchAccountSettings()
+      .then((data) => {
+        if (cancelled) return
+        const prefs = data.settings?.preferences
+        if (!prefs) return
+        setState((prev) => {
+          const mode = prefs.defaultCreationMode
+          const imageModelId = prefs.defaultImageModelId
+          return {
+            ...prev,
+            mode: mode === 'image' || mode === 'video' || mode === 'chat' ? mode : prev.mode,
+            imageModelId: IMAGE_MODELS.some((model) => model.id === imageModelId)
+              ? imageModelId
+              : prev.imageModelId,
+          }
+        })
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
   }, [])
 
   const toggleFeedback = useCallback((messageId, value) => {

@@ -82,9 +82,15 @@ body {
 
 button,
 textarea,
-input {
+input,
+select {
   font: inherit;
   -webkit-tap-highlight-color: transparent;
+}
+
+select {
+  appearance: none;
+  -webkit-appearance: none;
 }
 
 .landing-input:-webkit-autofill {
@@ -301,6 +307,11 @@ input {
 
 .composer-textarea::placeholder {
   color: color-mix(in srgb, var(--muted) 78%, var(--ink));
+}
+
+.composer-textarea:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 .composer-send {

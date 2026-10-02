@@ -20,6 +20,14 @@ export const IMAGE_MODELS = [
     mark: 'S',
     blurb: 'Stability AI quality and prompt fidelity (Nvidia_API_KEY).',
   },
+  {
+    id: 'puter',
+    modelKey: 'puter',
+    name: 'Puter',
+    mark: 'P',
+    blurb: 'Default Puter text-to-image. Runs in the browser on your Puter account.',
+    provider: 'puter',
+  },
 ]
 
 export const DEFAULT_IMAGE_MODEL_ID = 'flux-klein-4b'

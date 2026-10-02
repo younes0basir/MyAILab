@@ -3,6 +3,7 @@ const express = require("express");
 
 const { clientUrl } = require("./config/env");
 const { HttpError } = require("./lib/errors");
+const { accountRouter } = require("./routes/account");
 const { authRouter } = require("./routes/auth");
 const { aiRouter } = require("./routes/ai");
 const { healthRouter } = require("./routes/health");
@@ -16,10 +17,11 @@ function createApp() {
       credentials: Boolean(clientUrl),
     }),
   );
-  app.use(express.json());
+  app.use(express.json({ limit: "12mb" }));
 
   app.use("/api/health", healthRouter);
   app.use("/api/auth", authRouter);
+  app.use("/api/account", accountRouter);
   app.use("/api/ai", aiRouter);
 
   app.use((_req, res) => {
@@ -29,6 +31,10 @@ function createApp() {
   app.use((err, _req, res, _next) => {
     if (err instanceof HttpError) {
       res.status(err.status).json({ error: err.message, code: err.code });
+      return;
+    }
+    if (err && typeof err === "object" && err.type === "entity.too.large") {
+      res.status(413).json({ error: "Generated image is too large.", code: "PAYLOAD_TOO_LARGE" });
       return;
     }
     if (err && typeof err === "object" && err.code === "23503") {

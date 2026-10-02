@@ -64,7 +64,8 @@ async function createSession(res, userId, req) {
   setSessionCookie(res, token);
 }
 
-async function userFromRequest(req) {
+async function userFromRequest(req, options = {}) {
+  const includeSessionId = Boolean(options.includeSessionId);
   const token = readCookie(req, COOKIE);
   if (!token) return null;
 
@@ -85,7 +86,17 @@ async function userFromRequest(req) {
     return null;
   }
 
-  return publicUser(row);
+  const user = publicUser(row);
+  if (includeSessionId) user.sessionId = row.session_id;
+  return user;
+}
+
+async function revokeUserSession(userId, sessionId) {
+  await pool.query("DELETE FROM sessions WHERE id = $1 AND user_id = $2", [sessionId, userId]);
+}
+
+async function revokeOtherSessions(userId, keepSessionId) {
+  await pool.query("DELETE FROM sessions WHERE user_id = $1 AND id <> $2", [userId, keepSessionId]);
 }
 
 async function destroySession(req, res) {
@@ -101,4 +112,6 @@ module.exports = {
   createSession,
   userFromRequest,
   destroySession,
+  revokeUserSession,
+  revokeOtherSessions,
 };
