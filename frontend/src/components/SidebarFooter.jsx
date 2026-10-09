@@ -1,10 +1,29 @@
-import { Settings } from 'lucide-react'
+import { Settings, Boxes } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { SidebarTooltip } from './SidebarTooltip.jsx'
 import { UserProfile } from './UserProfile.jsx'
 
 const rowClass = 'flex h-10 w-full cursor-pointer items-center gap-2 rounded-xl px-2 text-sm text-[var(--sidebar-ink)] transition-colors duration-150 hover:bg-[var(--sidebar-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sidebar-ink)]'
 const iconClass = 'inline-flex h-10 w-11 cursor-pointer items-center justify-center rounded-xl text-[var(--sidebar-muted)] transition-colors duration-150 hover:bg-[var(--sidebar-hover)] hover:text-[var(--sidebar-ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sidebar-ink)]'
+
+function AgentStudioButton({ collapsed }) {
+  const link = (
+    <Link
+      to="/app/agents"
+      aria-label="Agent Studio"
+      className={collapsed ? iconClass : rowClass}
+    >
+      <Boxes className="h-4 w-4 shrink-0" aria-hidden="true" />
+      {collapsed ? null : <span>Agent Studio</span>}
+    </Link>
+  )
+
+  return (
+    <div className={collapsed ? 'flex justify-center' : ''}>
+      {collapsed ? <SidebarTooltip label="Agent Studio">{link}</SidebarTooltip> : link}
+    </div>
+  )
+}
 
 function SettingsButton({ collapsed }) {
   const link = (
@@ -30,11 +49,13 @@ export function SidebarFooter({ collapsed }) {
     <div className="shrink-0 border-t border-[var(--sidebar-line)] p-2">
       {collapsed ? (
         <div className="flex flex-col items-center gap-1">
+          <AgentStudioButton collapsed />
           <SettingsButton collapsed />
           <UserProfile collapsed />
         </div>
       ) : (
         <div className="space-y-0.5">
+          <AgentStudioButton />
           <SettingsButton />
           <UserProfile />
         </div>

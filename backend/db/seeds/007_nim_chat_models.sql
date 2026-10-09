@@ -1,0 +1,3 @@
+-- CHAT models are NOT seeded here.
+-- Source of truth: NVIDIA integrate GET /v1/models (orchestrator key).
+-- See backend/services/ai/models/modelSelector.js → buildChatModelsFromNvidiaApi().

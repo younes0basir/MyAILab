@@ -2,6 +2,8 @@
 
 MyAILab is one studio for three kinds of work: talk through an idea, generate a still, and generate a short video. The same thread holds the conversation and the media. The product is in open beta; access is free until billing is turned on.
 
+**Architecture direction:** The product is moving toward a hybrid multi-agent workspace (`POST /api/ai/agent`, LLM router, orchestrator). Spec: [MYAILAB_HYBRID_AGENT_PLAN.md](MYAILAB_HYBRID_AGENT_PLAN.md). **Implementation order and checklists:** [ROADMAP.md](ROADMAP.md).
+
 Source of truth for the database is [`backend/database.sql`](backend/database.sql). Existing databases also need [`backend/db/patches/007_users_preferences.sql`](backend/db/patches/007_users_preferences.sql), which the API applies on startup.
 
 Status words used below:
@@ -214,15 +216,16 @@ To finish only after chat works: a code model row, a generation path, and a four
 
 ## Suggested order
 
-1. **Persist conversations and messages** so image and video rows attach to a real thread.
-2. **Replace mock chat** with the NVIDIA orchestrator and seed chat models.
-3. **Grant and spend credits** on register and on each generation, still on the Free plan.
-4. **Enforce plan caps** from the seeded Free plan.
-5. **Asset library** so stored media is reachable without scrolling the local thread.
-6. **Async video jobs** and composer controls for keyframe and reference.
-7. **Billing** for Pro and Pro+.
-8. **Code mode** after chat and credits are real.
-9. **Email verification, avatars, admin.**
+Use the milestone checklist in **[ROADMAP.md](ROADMAP.md)** (M1–M8). Summary:
+
+1. **M1 — Persist conversations + real NIM chat** (Stream A).
+2. **M2–M3 — Agent API, router, orchestrator** (Streams B–C; NVIDIA integrate for all text roles).
+3. **M4–M5 — SSE, activity UI, persisted agent runs** (Stream D).
+4. **M6 — Credits and plan caps** (Stream F).
+5. **M7 — Async video + model selector** (D4, Stream E).
+6. **M8 — Reliability, billing, advanced agents.**
+
+Also in ROADMAP: asset library, code mode via CodeAgent, email verification, avatars, admin (as later items under M6–M8).
 
 ---
 

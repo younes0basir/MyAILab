@@ -1,4 +1,5 @@
 import { formatBytes } from './format.js'
+import { streamChatCompletion } from './chatGenerationService.js'
 import { aspectFor, durationFor } from './scene.js'
 import { sleep } from './sleep.js'
 
@@ -8,16 +9,23 @@ import { sleep } from './sleep.js'
  * returns the finished media payload, and honors `signal`.
  */
 
-const IMAGE_RE = /image|photo|picture|illustration|portrait|poster|logo|render|affiche|dessin|visuel/i
-const VIDEO_RE = /video|vidéo|clip|film|animation|footage|teaser|motion/i
-
+/**
+ * Frontend routing decision.
+ *
+ * Explicit Image/Video composer modes go straight to the dedicated generation
+ * endpoints. In Chat mode the frontend no longer guesses image/video intent from
+ * keywords — it always streams through /api/ai/generations/chat and lets the
+ * backend router (routeStudioTurn) decide whether to invoke the image or video
+ * tool. This removes the "split brain" where the frontend and backend could
+ * disagree on the same prompt.
+ *
+ * @param {'chat' | 'image' | 'video' | undefined} mode
+ * @param {string} text
+ * @returns {'chat' | 'image' | 'video'}
+ */
 export function resolveKind(mode, text) {
-  if (mode === 'chat' || mode === 'image' || mode === 'video') return mode
-  const wantsVideo = VIDEO_RE.test(text)
-  const wantsImage = IMAGE_RE.test(text)
-  if (wantsVideo && !wantsImage) return 'video'
-  if (wantsImage && !wantsVideo) return 'image'
-  if (wantsVideo) return 'video'
+  if (mode === 'image') return 'image'
+  if (mode === 'video') return 'video'
   return 'chat'
 }
 
@@ -172,7 +180,40 @@ function delayFor(part) {
   return 12
 }
 
-export async function streamChat({ model, messages, variant = 0, mode = 'chat', signal, onDelta }) {
+export async function streamChat({
+  model,
+  messages,
+  variant = 0,
+  mode = 'chat',
+  signal,
+  onDelta,
+  onStatus,
+  conversationId,
+}) {
+  const message = lastUserMessage(messages)
+  const text = message?.content ?? ''
+  const kind = resolveKind(mode, text)
+
+  if (kind === 'chat') {
+    const history = messages
+      .filter((entry) => entry && (entry.role === 'user' || entry.role === 'assistant'))
+      .map((entry) => ({
+        role: entry.role,
+        content: typeof entry.content === 'string' ? entry.content : '',
+        attachments: entry.attachments,
+        mode: entry.mode,
+      }))
+
+    return streamChatCompletion({
+      modelKey: model?.modelKey || undefined,
+      messages: history,
+      conversationId,
+      signal,
+      onDelta,
+      onStatus,
+    })
+  }
+
   const result = composeReply({ model, messages, variant, mode })
   const parts = result.content.match(/\s+|\S+/g) ?? [result.content]
 

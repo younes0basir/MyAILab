@@ -15,17 +15,37 @@ export class ApiError extends Error {
  * @param {RequestInit} [init]
  * @returns {Promise<T>}
  */
+const GATEWAY_RETRY_STATUSES = new Set([502, 503, 504])
+
 export async function apiFetch(path, init = {}) {
   const headers = new Headers(init.headers)
   if (init.body && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json')
   }
 
-  const response = await fetch(apiUrl(path), {
+  const requestInit = {
     ...init,
     headers,
     credentials: init.credentials ?? 'include',
-  })
+  }
+
+  let response
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      response = await fetch(apiUrl(path), requestInit)
+    } catch (err) {
+      if (attempt === 0) {
+        await new Promise((resolve) => setTimeout(resolve, 300))
+        continue
+      }
+      throw err
+    }
+    if (attempt === 0 && GATEWAY_RETRY_STATUSES.has(response.status)) {
+      await new Promise((resolve) => setTimeout(resolve, 300))
+      continue
+    }
+    break
+  }
 
   const text = await response.text()
   let data = null

@@ -1,34 +1,38 @@
+/** @type {Array<{ id: string, modelKey: string, name: string, provider: string, mark: string, blurb: string }>} */
 export const MODELS = [
   {
-    id: 'gpt',
-    name: 'GPT',
-    provider: 'OpenAI',
-    mark: 'G',
-    blurb: 'Conversations, image direction, and tight video prompts.',
-  },
-  {
-    id: 'claude',
-    name: 'Claude',
-    provider: 'Anthropic',
-    mark: 'C',
-    blurb: 'Careful creative direction, from a chat to a shot list.',
-  },
-  {
-    id: 'gemini',
-    name: 'Gemini',
-    provider: 'Google',
-    mark: 'M',
-    blurb: 'Ideas that move between conversation, stills, and motion.',
-  },
-  {
-    id: 'local',
-    name: 'Local LLM',
-    provider: 'On-device',
-    mark: 'L',
-    blurb: 'Private chat, image, and video drafts that stay in the browser.',
+    id: 'chat-default',
+    modelKey: '',
+    name: 'NVIDIA Chat',
+    provider: 'NVIDIA NIM',
+    mark: 'N',
+    blurb: 'Loading chat models…',
   },
 ]
 
+/**
+ * @param {Array<{ id: string, modelKey: string, displayName: string, description?: string, provider?: { name?: string } }>} apiModels
+ */
+export function setChatModels(apiModels) {
+  if (!Array.isArray(apiModels) || apiModels.length === 0) return
+  MODELS.length = 0
+  for (const row of apiModels) {
+    const name = row.displayName || row.modelKey || 'Chat'
+    MODELS.push({
+      id: row.id,
+      modelKey: row.modelKey,
+      name,
+      provider: row.provider?.name ?? 'NVIDIA NIM',
+      mark: name.charAt(0).toUpperCase() || 'N',
+      blurb: row.description || 'Conversation via NVIDIA integrate.',
+    })
+  }
+}
+
 export function findModel(modelId) {
   return MODELS.find((model) => model.id === modelId) ?? MODELS[0]
+}
+
+export function findModelByKey(modelKey) {
+  return MODELS.find((model) => model.modelKey === modelKey) ?? MODELS[0]
 }

@@ -40,6 +40,7 @@ module.exports = {
         "NVIDIA_ORCHESTRATOR_API_KEY",
         "Nvidia_API_base",
         "NVIDIA_API_BASE_KEY",
+        "nvidia_orchestrator_api_key",
       ),
       chatBaseUrl: (
         process.env.NVIDIA_ORCHESTRATOR_BASE_URL || "https://integrate.api.nvidia.com/v1"

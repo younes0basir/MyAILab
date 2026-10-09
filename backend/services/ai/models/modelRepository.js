@@ -167,6 +167,35 @@ function defaultVideoModels() {
   return [defaultAgnesVideoModel()];
 }
 
+/**
+ * @param {string} modelKey
+ * @param {number} index
+ * @returns {AiModelRow}
+ */
+function defaultChatModelRow(modelKey, index) {
+  const suffix = String(index + 1).padStart(12, "0");
+  return {
+    id: `00000000-0000-4000-8001-${suffix}`,
+    model_key: modelKey,
+    display_name: modelKey.includes("/") ? modelKey.split("/").slice(1).join("/") : modelKey,
+    generation_type: "CHAT",
+    credit_cost: 1,
+    configuration: { credential: "orchestrator" },
+    provider_code: "NVIDIA_NIM",
+    provider_name: "NVIDIA NIM",
+  };
+}
+
+async function defaultChatModelsFromCatalog() {
+  const { listCatalogChatModels } = require("./modelSelector");
+  try {
+    const keys = await listCatalogChatModels();
+    return keys.map((modelKey, index) => defaultChatModelRow(modelKey, index));
+  } catch {
+    return [];
+  }
+}
+
 module.exports = {
   listActiveModelsByType,
   findActiveModel,
@@ -176,4 +205,6 @@ module.exports = {
   defaultImageModels,
   defaultAgnesVideoModel,
   defaultVideoModels,
+  defaultChatModelsFromCatalog,
+  defaultChatModelRow,
 };

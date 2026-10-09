@@ -5,16 +5,28 @@ import {
   findImageModelByKey,
   IMAGE_MODELS,
 } from '../data/imageModels.js'
-import { findModel, MODELS } from '../data/models.js'
+import { findModel, MODELS, setChatModels } from '../data/models.js'
+import { apiFetch } from '../lib/api.js'
 import { ApiError } from '../lib/api.js'
 import { fetchAccountSettings } from '../lib/accountService.js'
 import { imageResultCaption, resolveKind, streamChat, videoResultCaption } from '../lib/chatService.js'
+import {
+  appendConversationMessage,
+  conversationFromApi,
+  createConversation,
+  deleteConversationApi,
+  fetchConversation,
+  listConversations,
+  patchConversation as patchConversationApi,
+  patchConversationMessage,
+  truncateConversationMessages,
+} from '../lib/conversationService.js'
+import { loadUiPrefs, saveUiPrefs } from '../lib/conversationUiStorage.js'
 import { generateImage } from '../lib/imageGenerationService.js'
 import { preloadPuterImage } from '../lib/puterImage.js'
 import { generateVideo } from '../lib/videoGenerationService.js'
-import { sleep } from '../lib/sleep.js'
 
-const STORAGE_KEY = 'myailab.chat.v2'
+const LEGACY_STORAGE_KEY = 'myailab.chat.v2'
 
 const VIDEO_ASPECTS = new Set(['21:9', '16:9', '4:3', '1:1', '3:4', '9:16'])
 
@@ -122,35 +134,69 @@ function normalize(conversations) {
     }))
 }
 
-function loadStored() {
+function loadLegacyStored() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY)
+    const raw = localStorage.getItem(LEGACY_STORAGE_KEY)
     if (!raw) return null
     const data = JSON.parse(raw)
     if (!Array.isArray(data.conversations)) return null
-    const conversations = normalize(data.conversations)
-    const activeId = conversations.some((conversation) => conversation.id === data.activeId) ? data.activeId : null
     return {
-      conversations,
-      activeId,
-      modelId: MODELS.some((model) => model.id === data.modelId) ? data.modelId : 'gpt',
-      imageModelId: IMAGE_MODELS.some((model) => model.id === data.imageModelId)
-        ? data.imageModelId
-        : DEFAULT_IMAGE_MODEL_ID,
-      mode: data.mode === 'image' || data.mode === 'video' ? data.mode : 'chat',
+      conversations: normalize(data.conversations),
+      activeId: typeof data.activeId === 'string' ? data.activeId : null,
     }
   } catch {
     return null
   }
 }
 
+function messageMetadata(message) {
+  const metadata = {}
+  if (message.mode === 'chat' || message.mode === 'image' || message.mode === 'video') {
+    metadata.mode = message.mode
+  }
+  if (Array.isArray(message.attachments) && message.attachments.length > 0) {
+    metadata.attachments = message.attachments.map((file) => withoutPreview(file))
+  }
+  if (message.feedback === 'like' || message.feedback === 'dislike') {
+    metadata.feedback = message.feedback
+  }
+  if (message.media) metadata.media = message.media
+  if (typeof message.modelId === 'string') metadata.modelId = message.modelId
+  if (message.task === 'image' || message.task === 'video') metadata.task = message.task
+  if (typeof message.status === 'string') metadata.status = message.status
+  return metadata
+}
+
 function createInitial() {
-  return loadStored() ?? {
+  const ui = loadUiPrefs()
+  return {
     conversations: [],
-    activeId: null,
-    modelId: 'gpt',
-    imageModelId: DEFAULT_IMAGE_MODEL_ID,
-    mode: 'chat',
+    activeId: ui?.activeId ?? null,
+    modelId: MODELS.some((model) => model.id === ui?.modelId) ? ui.modelId : MODELS[0]?.id,
+    imageModelId: IMAGE_MODELS.some((model) => model.id === ui?.imageModelId)
+      ? ui.imageModelId
+      : DEFAULT_IMAGE_MODEL_ID,
+    mode: ui?.mode === 'image' || ui?.mode === 'video' ? ui.mode : 'chat',
+  }
+}
+
+async function importLegacyConversations(conversations) {
+  for (const conversation of conversations) {
+    if (!conversation.messages.length) continue
+    const { conversation: created } = await createConversation({
+      title: conversation.title,
+    })
+    if (conversation.pinned) {
+      await patchConversationApi(created.id, { pinned: true })
+    }
+    for (const message of conversation.messages) {
+      const status = message.status === 'streaming' ? 'complete' : message.status
+      await appendConversationMessage(created.id, {
+        role: message.role,
+        content: message.content,
+        metadata: messageMetadata({ ...message, status }),
+      })
+    }
   }
 }
 
@@ -176,44 +222,115 @@ function sameSidebar(current, next) {
   return true
 }
 
-function persistable(state) {
-  return {
-    ...state,
-    conversations: state.conversations.map((conversation) => ({
-      ...conversation,
-      messages: conversation.messages.map((message) => {
-        if (!message.attachments?.length) return message
-        return {
-          ...message,
-          attachments: message.attachments.map((file) => withoutPreview(file)),
-        }
-      }),
-    })),
-  }
-}
-
 export function useChat() {
   const [state, setState] = useState(createInitial)
   const [phase, setPhase] = useState('idle')
+  const [hydrated, setHydrated] = useState(false)
   const stateRef = useRef(state)
   const phaseRef = useRef(phase)
   const runRef = useRef(0)
   const abortRef = useRef(null)
   const variantRef = useRef({})
+  const loadedMessagesRef = useRef(new Set())
+  const serverConversationIdsRef = useRef(new Set())
 
   stateRef.current = state
   phaseRef.current = phase
 
   useEffect(() => {
-    const streaming = state.conversations.some((conversation) => (
-      conversation.messages.some((message) => message.status === 'streaming')
-    ))
-    if (streaming) return undefined
-    const handle = window.setTimeout(() => {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(persistable(state)))
-    }, 200)
-    return () => window.clearTimeout(handle)
-  }, [state])
+    saveUiPrefs({
+      activeId: state.activeId,
+      modelId: state.modelId,
+      imageModelId: state.imageModelId,
+      mode: state.mode,
+    })
+  }, [state.activeId, state.imageModelId, state.mode, state.modelId])
+
+  const mergeConversationDetail = useCallback((conversationId, detail) => {
+    loadedMessagesRef.current.add(conversationId)
+    setState((current) => ({
+      ...current,
+      conversations: current.conversations.map((conversation) => (
+        conversation.id === conversationId
+          ? conversationFromApi(detail.conversation, detail.messages)
+          : conversation
+      )),
+    }))
+  }, [])
+
+  const loadConversationMessages = useCallback(async (conversationId) => {
+    if (!conversationId || loadedMessagesRef.current.has(conversationId)) return
+    const detail = await fetchConversation(conversationId)
+    mergeConversationDetail(conversationId, detail)
+  }, [mergeConversationDetail])
+
+  useEffect(() => {
+    let cancelled = false
+
+    async function hydrate() {
+      try {
+        const modelsPayload = await apiFetch('/api/ai/models?type=CHAT')
+        if (!cancelled && Array.isArray(modelsPayload.models) && modelsPayload.models.length > 0) {
+          setChatModels(modelsPayload.models)
+          setState((prev) => {
+            const valid = modelsPayload.models.some((model) => model.id === prev.modelId)
+            return {
+              ...prev,
+              modelId: valid ? prev.modelId : modelsPayload.models[0].id,
+            }
+          })
+        }
+
+        let { conversations: rows } = await listConversations()
+        if (cancelled) return
+
+        const legacy = loadLegacyStored()
+        if (rows.length === 0 && legacy?.conversations?.length) {
+          await importLegacyConversations(legacy.conversations)
+          localStorage.removeItem(LEGACY_STORAGE_KEY)
+          const reload = await listConversations()
+          rows = reload.conversations
+          if (cancelled) return
+        }
+
+        let conversations = rows.map((row) => conversationFromApi(row, []))
+        serverConversationIdsRef.current = new Set(conversations.map((item) => item.id))
+        let activeId = stateRef.current.activeId
+        if (activeId && !conversations.some((item) => item.id === activeId)) {
+          activeId = null
+        }
+        if (!activeId && conversations.length > 0) {
+          activeId = conversations[0].id
+        }
+
+        if (activeId) {
+          const detail = await fetchConversation(activeId)
+          if (cancelled) return
+          loadedMessagesRef.current.add(activeId)
+          conversations = conversations.map((item) => (
+            item.id === activeId
+              ? conversationFromApi(detail.conversation, detail.messages)
+              : item
+          ))
+        }
+
+        setState((prev) => ({
+          ...prev,
+          activeId,
+          conversations,
+        }))
+      } catch {
+        // Keep empty state; user can still start a new chat when online again.
+      } finally {
+        if (!cancelled) setHydrated(true)
+      }
+    }
+
+    hydrate()
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   useEffect(() => () => {
     runRef.current += 1
@@ -279,7 +396,7 @@ export function useChat() {
 
     const finish = async () => {
       let media = null
-      const task = resolveKind(mode, lastUserPrompt(history))
+      let task = resolveKind(mode, lastUserPrompt(history))
       try {
         if (task === 'image') {
           const prompt = lastUserPrompt(history)
@@ -337,14 +454,13 @@ export function useChat() {
             flush('streaming')
           }
         } else {
-          await sleep(600, controller.signal)
-          if (runId !== runRef.current) return
           setPhase('streaming')
           media = await streamChat({
             model,
             messages: history,
             variant,
             mode,
+            conversationId,
             signal: controller.signal,
             onDelta(delta) {
               if (runId !== runRef.current) return
@@ -357,6 +473,17 @@ export function useChat() {
                 }, 40)
               }
             },
+            onStatus(status) {
+              if (runId !== runRef.current) return
+              if (status !== 'image' && status !== 'video') return
+              task = status
+              patchConversation(conversationId, (conversation) => ({
+                ...conversation,
+                messages: conversation.messages.map((message) => (
+                  message.id === assistantId ? { ...message, task: status } : message
+                )),
+              }))
+            },
           })
         }
       } catch (err) {
@@ -366,9 +493,17 @@ export function useChat() {
           if (err.status === 401) {
             acc = task === 'video'
               ? 'Sign in to create videos with Agnes.'
-              : 'Sign in to create images.'
+              : task === 'image'
+                ? 'Sign in to create images.'
+                : 'Sign in to use chat.'
           } else {
-            acc = err.message || (task === 'video' ? 'Video generation failed.' : 'Image generation failed.')
+            acc = err.message || (
+              task === 'video'
+                ? 'Video generation failed.'
+                : task === 'image'
+                  ? 'Image generation failed.'
+                  : 'Chat failed. Check NVIDIA orchestrator key (Nvidia_API_base).'
+            )
           }
         } else if (task === 'video') {
           acc = 'Video generation failed. Try again in a moment.'
@@ -376,6 +511,10 @@ export function useChat() {
           acc = err instanceof Error && err.message
             ? err.message
             : 'Image generation failed. Try again in a moment.'
+        } else if (err instanceof ApiError) {
+          acc = err.message || 'Chat failed. Check NVIDIA orchestrator key (Nvidia_API_base).'
+        } else {
+          acc = 'Chat failed. Try again in a moment.'
         }
       } finally {
         if (timer) window.clearTimeout(timer)
@@ -387,7 +526,19 @@ export function useChat() {
               messages: conversation.messages.filter((message) => message.id !== assistantId),
             }))
           } else {
+            if (media?.kind === 'image' || media?.kind === 'video') task = media.kind
             flush(stopped ? 'stopped' : 'complete', stopped ? null : media)
+            void patchConversationMessage(conversationId, assistantId, {
+              content: acc,
+              metadata: messageMetadata({
+                role: 'assistant',
+                modelId: model.id,
+                task,
+                mode,
+                status: stopped ? 'stopped' : 'complete',
+                media: stopped ? null : media,
+              }),
+            }).catch(() => {})
           }
           setPhase('idle')
           abortRef.current = null
@@ -400,20 +551,21 @@ export function useChat() {
 
   const sendMessage = useCallback((text, attachments = []) => {
     const trimmed = text.trim()
-    if (phaseRef.current !== 'idle') return
+    if (phaseRef.current !== 'idle' || !hydrated) return
     if (!trimmed && attachments.length === 0) return
 
     const current = stateRef.current
     let conversationId = current.activeId
-    let conversation = current.conversations.find((item) => item.id === conversationId)
-    if (!conversation) {
-      conversationId = uid()
-      conversation = emptyConversation(conversationId)
-    }
+    let conversation = conversationId
+      ? current.conversations.find((item) => item.id === conversationId)
+      : null
 
     const mode = current.mode || 'chat'
+    const modelId = current.modelId
+    const provisionalUserId = uid()
+    const provisionalAssistantId = uid()
     const userMessage = {
-      id: uid(),
+      id: provisionalUserId,
       role: 'user',
       content: trimmed,
       mode,
@@ -421,18 +573,23 @@ export function useChat() {
       createdAt: Date.now(),
     }
     const assistantMessage = {
-      id: uid(),
+      id: provisionalAssistantId,
       role: 'assistant',
       content: '',
       createdAt: Date.now(),
       status: 'streaming',
       feedback: null,
-      modelId: current.modelId,
+      modelId,
       task: resolveKind(mode, trimmed),
       media: null,
     }
+
+    if (!conversation) {
+      conversationId = uid()
+      conversation = emptyConversation(conversationId)
+    }
+
     const history = [...conversation.messages, userMessage]
-    const modelId = current.modelId
 
     setState((prev) => {
       const base = prev.conversations.filter((item) => item.messages.length > 0 || item.id === conversationId)
@@ -453,8 +610,80 @@ export function useChat() {
       }
     })
 
-    runGeneration(conversationId, assistantMessage.id, history, modelId, current.imageModelId, mode)
-  }, [runGeneration])
+    void (async () => {
+      try {
+        let serverConversationId = conversationId
+        const existing = stateRef.current.conversations.find((item) => item.id === conversationId)
+        const firstMessage = (existing?.messages.length ?? 0) === 0
+
+        if (!serverConversationIdsRef.current.has(conversationId)) {
+          const { conversation: created } = await createConversation({
+            title: makeTitle(trimmed, attachments),
+          })
+          serverConversationId = created.id
+          serverConversationIdsRef.current.add(serverConversationId)
+          loadedMessagesRef.current.add(serverConversationId)
+          setState((prev) => ({
+            ...prev,
+            activeId: serverConversationId,
+            conversations: prev.conversations.map((item) => {
+              if (item.id !== conversationId) return item
+              return {
+                ...item,
+                id: serverConversationId,
+                title: created.title || item.title,
+              }
+            }),
+          }))
+        } else if (firstMessage) {
+          void patchConversationApi(serverConversationId, { title: makeTitle(trimmed, attachments) }).catch(() => {})
+        }
+
+        const userPersisted = await appendConversationMessage(serverConversationId, {
+          role: 'user',
+          content: trimmed,
+          metadata: messageMetadata(userMessage),
+        })
+        const assistantPersisted = await appendConversationMessage(serverConversationId, {
+          role: 'assistant',
+          content: '',
+          metadata: messageMetadata({ ...assistantMessage, status: 'streaming' }),
+        })
+
+        setState((prev) => ({
+          ...prev,
+          conversations: prev.conversations.map((item) => {
+            if (item.id !== serverConversationId) return item
+            return {
+              ...item,
+              messages: item.messages.map((message) => {
+                if (message.id === provisionalUserId) return { ...message, id: userPersisted.message.id }
+                if (message.id === provisionalAssistantId) return { ...message, id: assistantPersisted.message.id }
+                return message
+              }),
+            }
+          }),
+        }))
+
+        runGeneration(
+          serverConversationId,
+          assistantPersisted.message.id,
+          history,
+          modelId,
+          current.imageModelId,
+          mode,
+        )
+      } catch {
+        setPhase('idle')
+        patchConversation(conversationId, (conv) => ({
+          ...conv,
+          messages: conv.messages.filter(
+            (message) => message.id !== provisionalUserId && message.id !== provisionalAssistantId,
+          ),
+        }))
+      }
+    })()
+  }, [hydrated, patchConversation, runGeneration])
 
   const regenerate = useCallback((assistantId) => {
     if (phaseRef.current !== 'idle') return
@@ -493,7 +722,51 @@ export function useChat() {
       }),
     }))
 
-    runGeneration(conversation.id, assistantId, history, current.modelId, current.imageModelId, mode)
+    void (async () => {
+      if (!serverConversationIdsRef.current.has(conversation.id)) {
+        runGeneration(conversation.id, assistantId, history, current.modelId, current.imageModelId, mode)
+        return
+      }
+      try {
+        await truncateConversationMessages(conversation.id, assistantId)
+        const assistantPersisted = await appendConversationMessage(conversation.id, {
+          role: 'assistant',
+          content: '',
+          metadata: messageMetadata({
+            role: 'assistant',
+            modelId: current.modelId,
+            task: resolveKind(mode, source?.content || ''),
+            mode,
+            status: 'streaming',
+            media: null,
+          }),
+        })
+        setState((prev) => ({
+          ...prev,
+          conversations: prev.conversations.map((item) => {
+            if (item.id !== conversation.id) return item
+            return {
+              ...item,
+              messages: item.messages.map((message) => (
+                message.id === assistantId
+                  ? { ...message, id: assistantPersisted.message.id }
+                  : message
+              )),
+            }
+          }),
+        }))
+        runGeneration(
+          conversation.id,
+          assistantPersisted.message.id,
+          history,
+          current.modelId,
+          current.imageModelId,
+          mode,
+        )
+      } catch {
+        runGeneration(conversation.id, assistantId, history, current.modelId, current.imageModelId, mode)
+      }
+    })()
   }, [runGeneration])
 
   const editMessage = useCallback((messageId, nextText) => {
@@ -539,7 +812,63 @@ export function useChat() {
       }),
     }))
 
-    runGeneration(conversation.id, assistantMessage.id, [...kept, userMessage], current.modelId, current.imageModelId, mode)
+    void (async () => {
+      if (!serverConversationIdsRef.current.has(conversation.id)) {
+        runGeneration(
+          conversation.id,
+          assistantMessage.id,
+          [...kept, userMessage],
+          current.modelId,
+          current.imageModelId,
+          mode,
+        )
+        return
+      }
+      try {
+        await truncateConversationMessages(conversation.id, messageId)
+        const userPersisted = await appendConversationMessage(conversation.id, {
+          role: 'user',
+          content: trimmed,
+          metadata: messageMetadata(userMessage),
+        })
+        const assistantPersisted = await appendConversationMessage(conversation.id, {
+          role: 'assistant',
+          content: '',
+          metadata: messageMetadata({ ...assistantMessage, status: 'streaming' }),
+        })
+        setState((prev) => ({
+          ...prev,
+          conversations: prev.conversations.map((item) => {
+            if (item.id !== conversation.id) return item
+            return {
+              ...item,
+              messages: item.messages.map((message) => {
+                if (message.id === userMessage.id) return { ...message, id: userPersisted.message.id }
+                if (message.id === assistantMessage.id) return { ...message, id: assistantPersisted.message.id }
+                return message
+              }),
+            }
+          }),
+        }))
+        runGeneration(
+          conversation.id,
+          assistantPersisted.message.id,
+          [...kept, { ...userMessage, id: userPersisted.message.id }],
+          current.modelId,
+          current.imageModelId,
+          mode,
+        )
+      } catch {
+        runGeneration(
+          conversation.id,
+          assistantMessage.id,
+          [...kept, userMessage],
+          current.modelId,
+          current.imageModelId,
+          mode,
+        )
+      }
+    })()
   }, [runGeneration])
 
   const newChat = useCallback(() => {
@@ -556,13 +885,28 @@ export function useChat() {
       return
     }
 
-    const id = uid()
-    setState((prev) => ({
-      ...prev,
-      mode: 'chat',
-      activeId: id,
-      conversations: [emptyConversation(id), ...prev.conversations.filter((item) => item.messages.length > 0)],
-    }))
+    void (async () => {
+      try {
+        const { conversation } = await createConversation({ title: 'New chat' })
+        serverConversationIdsRef.current.add(conversation.id)
+        loadedMessagesRef.current.add(conversation.id)
+        const next = conversationFromApi(conversation, [])
+        setState((prev) => ({
+          ...prev,
+          mode: 'chat',
+          activeId: next.id,
+          conversations: [next, ...prev.conversations.filter((item) => item.messages.length > 0)],
+        }))
+      } catch {
+        const id = uid()
+        setState((prev) => ({
+          ...prev,
+          mode: 'chat',
+          activeId: id,
+          conversations: [emptyConversation(id), ...prev.conversations.filter((item) => item.messages.length > 0)],
+        }))
+      }
+    })()
   }, [cancelInFlight])
 
   const selectConversation = useCallback((id) => {
@@ -575,28 +919,40 @@ export function useChat() {
       activeId: id,
       conversations: prev.conversations.filter((item) => item.messages.length > 0 || item.id === id),
     }))
-  }, [cancelInFlight])
+    void loadConversationMessages(id).catch(() => {})
+  }, [cancelInFlight, loadConversationMessages])
 
   const deleteConversation = useCallback((id) => {
     if (stateRef.current.activeId === id && phaseRef.current !== 'idle') cancelInFlight()
+    const onServer = serverConversationIdsRef.current.has(id)
+    serverConversationIdsRef.current.delete(id)
+    loadedMessagesRef.current.delete(id)
     setState((prev) => ({
       ...prev,
       activeId: prev.activeId === id ? null : prev.activeId,
       conversations: prev.conversations.filter((item) => item.id !== id),
     }))
+    if (onServer) {
+      void deleteConversationApi(id).catch(() => {})
+    }
   }, [cancelInFlight])
 
   const renameConversation = useCallback((id, title) => {
     const next = title.trim()
     if (!next) return
     patchConversation(id, (conversation) => ({ ...conversation, title: next }))
+    if (serverConversationIdsRef.current.has(id)) {
+      void patchConversationApi(id, { title: next }).catch(() => {})
+    }
   }, [patchConversation])
 
   const togglePin = useCallback((id) => {
-    patchConversation(id, (conversation) => ({
-      ...conversation,
-      pinned: !conversation.pinned,
-    }))
+    const conversation = stateRef.current.conversations.find((item) => item.id === id)
+    const pinned = !conversation?.pinned
+    patchConversation(id, (item) => ({ ...item, pinned }))
+    if (serverConversationIdsRef.current.has(id)) {
+      void patchConversationApi(id, { pinned }).catch(() => {})
+    }
   }, [patchConversation])
 
   const selectMode = useCallback((mode) => {
@@ -616,7 +972,6 @@ export function useChat() {
 
   useEffect(() => {
     let cancelled = false
-    if (localStorage.getItem(STORAGE_KEY)) return undefined
     fetchAccountSettings()
       .then((data) => {
         if (cancelled) return
@@ -643,14 +998,20 @@ export function useChat() {
   const toggleFeedback = useCallback((messageId, value) => {
     const conversationId = stateRef.current.activeId
     if (!conversationId) return
-    patchConversation(conversationId, (conversation) => ({
-      ...conversation,
-      messages: conversation.messages.map((message) => (
-        message.id === messageId
-          ? { ...message, feedback: message.feedback === value ? null : value }
-          : message
+    const conversation = stateRef.current.conversations.find((item) => item.id === conversationId)
+    const message = conversation?.messages.find((item) => item.id === messageId)
+    const feedback = message?.feedback === value ? null : value
+    patchConversation(conversationId, (item) => ({
+      ...item,
+      messages: item.messages.map((entry) => (
+        entry.id === messageId ? { ...entry, feedback } : entry
       )),
     }))
+    if (message && serverConversationIdsRef.current.has(conversationId)) {
+      void patchConversationMessage(conversationId, messageId, {
+        metadata: messageMetadata({ ...message, feedback }),
+      }).catch(() => {})
+    }
   }, [patchConversation])
 
   const stop = useCallback(() => {
@@ -673,7 +1034,8 @@ export function useChat() {
     selectImageModel,
     mode: state.mode || 'chat',
     phase,
-    busy: phase !== 'idle',
+    busy: phase !== 'idle' || !hydrated,
+    ready: hydrated,
     selectMode,
     newChat,
     selectConversation,

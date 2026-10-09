@@ -6,6 +6,10 @@ const {
   defaultImageModels,
   defaultVideoModels,
 } = require("../../services/ai/models/modelRepository");
+const {
+  buildChatModelsFromNvidiaApi,
+  getAgentModelBindings,
+} = require("../../services/ai/models/modelSelector");
 
 const modelsRouter = Router();
 
@@ -33,6 +37,15 @@ modelsRouter.get(
       return;
     }
 
+    if (type === "CHAT") {
+      const rows = await buildChatModelsFromNvidiaApi();
+      res.json({
+        models: rows.map(serializeModel),
+        source: "nvidia_get_v1_models",
+      });
+      return;
+    }
+
     let rows = await listActiveModelsByType(type);
     if (rows.length === 0 && type === "IMAGE") {
       rows = defaultImageModels();
@@ -42,6 +55,14 @@ modelsRouter.get(
     }
 
     res.json({ models: rows.map(serializeModel) });
+  }),
+);
+
+modelsRouter.get(
+  "/agent-bindings",
+  asyncRoute(async (_req, res) => {
+    const bindings = await getAgentModelBindings();
+    res.json({ bindings });
   }),
 );
 
