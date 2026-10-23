@@ -11,17 +11,35 @@ const ROBOT_SCALE = 1.55
 const LABEL_ANCHOR = { transform: 'translate(-50%, calc(-100% - 4px))', pointerEvents: 'none' }
 
 /**
- * Procedural robot for one real agent record. Appearance follows
- * `robotStateOf(agent)`; there is no idle animation, so an agent whose status
- * is unknown or offline never looks like it is working.
+ * One real agent record. Without `figure`, this is the procedural robot:
+ * appearance follows `robotStateOf(agent)` and there is no idle animation, so
+ * an unknown, offline, or configured agent never looks like it is working.
+ *
+ * `figure` is a cloned office worker (shared materials, baked pose). The pose
+ * is not moved or recolored. A configured agent never uses that pose — the
+ * procedural dormant robot is drawn instead. Status is a floor ring and a
+ * small lamp, plus the label.
  *
  * variant "room": agent at its own workstation. variant "bench": agent with
  * no room (configured-only roles or unplaced agents).
  */
-export function Robot({ agent, position, rotationY = 0, accent, selected, onSelect, labelTier, variant = 'room' }) {
+export function Robot({
+  agent,
+  position,
+  rotationY = 0,
+  scale = ROBOT_SCALE,
+  accent,
+  selected,
+  onSelect,
+  labelTier,
+  variant = 'room',
+  figure = null,
+  figureHeight = 1.62,
+}) {
   const [hovered, setHovered] = useState(false)
   const portal = useLabelPortal()
   const state = robotStateOf(agent)
+  const employee = figure?.isObject3D && agent.runtime !== 'configured' ? figure : null
 
   useEffect(() => {
     if (!hovered) return undefined
@@ -32,15 +50,32 @@ export function Robot({ agent, position, rotationY = 0, accent, selected, onSele
   }, [hovered])
 
   const emphasized = hovered || selected
+  const hitHeight = employee ? figureHeight + 0.22 : 1.7
+  const labelY = employee ? figureHeight + 0.14 : 1.62 * scale
 
   return (
     <group position={position}>
-      <group rotation={[0, rotationY, 0]} scale={ROBOT_SCALE}>
-        <RobotBody state={state} accent={accent} hovered={hovered} selected={selected} />
-        <RobotHitArea onSelect={() => onSelect(agent.id)} onHover={setHovered} />
+      <group rotation={[0, rotationY, 0]} scale={employee ? 1 : scale}>
+        {employee ? (
+          <WorkerFigure
+            object={employee}
+            state={state}
+            accent={accent}
+            hovered={hovered}
+            selected={selected}
+            height={figureHeight}
+          />
+        ) : (
+          <RobotBody state={state} accent={accent} hovered={hovered} selected={selected} />
+        )}
+        <RobotHitArea
+          onSelect={() => onSelect(agent.id)}
+          onHover={setHovered}
+          height={hitHeight}
+        />
       </group>
       <Html
-        position={[0, 1.62 * ROBOT_SCALE, 0]}
+        position={[0, labelY, 0]}
         portal={portal}
         occlude={false}
         style={LABEL_ANCHOR}
@@ -62,14 +97,14 @@ export function Robot({ agent, position, rotationY = 0, accent, selected, onSele
   )
 }
 
-function RobotHitArea({ onSelect, onHover }) {
+function RobotHitArea({ onSelect, onHover, height = 1.7 }) {
   const kit = useLabKit()
   return (
     <mesh
       geometry={kit.geometries.cylinder}
       material={kit.hitArea()}
-      scale={[1, 1.7, 1]}
-      position={[0, 0.85, 0]}
+      scale={[1, height, 1]}
+      position={[0, height / 2, 0]}
       onClick={(e) => {
         e.stopPropagation()
         onSelect()
@@ -80,6 +115,40 @@ function RobotHitArea({ onSelect, onHover }) {
       }}
       onPointerOut={() => onHover(false)}
     />
+  )
+}
+
+/**
+ * Baked worker plus status marks. The cloned group is not translated, scaled,
+ * or recolored — its materials stay the shared GLTF materials.
+ */
+function WorkerFigure({ object, state, accent, hovered, selected, height }) {
+  const kit = useLabKit()
+  const g = kit.geometries
+  const lamp = kit.std(state.lamp, { emissive: state.lamp, emissiveIntensity: state.lampGlow, roughness: 0.35 })
+  const showSelection = selected || hovered
+
+  return (
+    <group>
+      <mesh
+        geometry={g.ring}
+        material={kit.basic(state.lamp, { opacity: state.kind === 'dormant' ? 0.35 : 0.85 })}
+        rotation={FLAT}
+        position={[0, 0.015, 0]}
+        scale={[1.55, 1.55, 1]}
+      />
+      {showSelection ? (
+        <mesh
+          geometry={g.ring}
+          material={selected ? kit.basic(accent) : kit.basic(accent, { opacity: 0.45 })}
+          rotation={FLAT}
+          position={[0, 0.03, 0]}
+          scale={[2.05, 2.05, 1]}
+        />
+      ) : null}
+      <primitive object={object} />
+      <mesh geometry={g.sphere} material={lamp} position={[0, height + 0.08, 0]} scale={[0.07, 0.07, 0.07]} />
+    </group>
   )
 }
 

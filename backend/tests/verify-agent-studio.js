@@ -72,10 +72,24 @@ async function main() {
 
   // Agents
   check("agents is an array", Array.isArray(agents));
-  check("agents has 8 entries (4 runtime + 4 configured)", agents.length === 8, `got ${agents.length}`);
+  check(
+    "agents has 9 entries (4 runtime + 1 NIM sub-agent + 4 configured)",
+    agents.length === 9,
+    `got ${agents.length}`,
+  );
 
   const ids = agents.map((a) => a.id);
-  for (const id of ["router", "chat", "image", "video", "planner", "code", "synthesis", "context"]) {
+  for (const id of [
+    "router",
+    "chat",
+    "image",
+    "video",
+    "nim-qwen-image-edit-nvpcb",
+    "planner",
+    "code",
+    "synthesis",
+    "context",
+  ]) {
     check(`agent ${id} present`, ids.includes(id));
   }
 
@@ -103,6 +117,14 @@ async function main() {
     check(`${id}.parentId is router`, agent.parentId === "router");
     check(`${id}.runtime is active`, agent.runtime === "active");
   }
+
+  const nvpcbSub = agents.find((a) => a.id === "nim-qwen-image-edit-nvpcb");
+  check("nim-qwen-image-edit-nvpcb.parentId is image", nvpcbSub?.parentId === "image");
+  check("nim-qwen-image-edit-nvpcb.runtime is active", nvpcbSub?.runtime === "active");
+  check(
+    "image.children includes nim-qwen-image-edit-nvpcb",
+    agents.find((a) => a.id === "image")?.children?.includes("nim-qwen-image-edit-nvpcb"),
+  );
 
   // Configured roles are not invoked
   for (const id of ["planner", "code", "synthesis", "context"]) {

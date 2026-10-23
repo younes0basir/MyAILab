@@ -15,17 +15,40 @@ import { createPuterImage } from './puterImage.js'
  * @param {string} [input.modelKey]
  * @param {string} [input.conversationId]
  * @param {number} [input.seed]
+ * @param {number} [input.steps]
+ * @param {number} [input.cfgScale]
+ * @param {string} [input.sourceImageBase64]
  * @param {AbortSignal} [input.signal]
  * @returns {Promise<GenerateImageResponse>}
  */
-export async function generateImage({ prompt, modelKey, conversationId, seed, signal }) {
-  const trimmed = prompt.trim()
-  const body = { prompt: trimmed }
+export async function generateImage({
+  prompt,
+  modelKey,
+  conversationId,
+  seed,
+  steps,
+  cfgScale,
+  sourceImageBase64,
+  signal,
+}) {
+  const model = modelKey ? findImageModelByKey(modelKey) : null
+  const trimmed = (prompt ?? '').trim()
+  /** @type {Record<string, unknown>} */
+  const body = {}
+  if (trimmed) body.prompt = trimmed
   if (modelKey) body.modelKey = modelKey
   if (conversationId) body.conversationId = conversationId
   if (Number.isInteger(seed) && seed >= 0) body.seed = seed
+  if (Number.isInteger(steps) && steps >= 1) body.steps = steps
+  if (typeof cfgScale === 'number' && !Number.isNaN(cfgScale)) body.cfgScale = cfgScale
+  if (typeof sourceImageBase64 === 'string' && sourceImageBase64.trim()) {
+    body.sourceImageBase64 = sourceImageBase64.trim()
+  }
 
-  if (modelKey && findImageModelByKey(modelKey).provider === 'puter') {
+  if (modelKey && model?.provider === 'puter') {
+    if (!trimmed) {
+      throw new Error('Prompt is required for Puter image generation.')
+    }
     const puterImage = await createPuterImage(trimmed, signal)
     body.imageBase64 = puterImage.imageBase64
   }

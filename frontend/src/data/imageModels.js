@@ -14,6 +14,17 @@ export const IMAGE_MODELS = [
     blurb: 'Rich detail and typography (same Nvidia_API_KEY as FLUX).',
   },
   {
+    id: 'qwen-image-edit-nvpcb',
+    modelKey: 'qwen-image-edit-nvpcb-ovsl2sl',
+    name: 'Qwen Image Edit (NVPCB)',
+    mark: 'E',
+    blurb:
+      'PCB solder-light sim-to-real: upload an Omniverse crop (PNG/JPEG). Uses NVIDIA NIM with your existing Nvidia_API_KEY.',
+    requiresSourceImage: true,
+    defaultSteps: 30,
+    defaultCfgScale: 4,
+  },
+  {
     id: 'sd35-large',
     modelKey: 'stabilityai/stable-diffusion-3.5-large',
     name: 'SD 3.5 Large',

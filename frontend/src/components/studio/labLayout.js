@@ -10,10 +10,12 @@ export const WALKWAY_TOP = 0.14
 /** Highest point the camera fit must keep in frame (robot lamps + label anchor). */
 export const SCENE_TOP = 2.9
 
-// Fixed isometric view basis. Only zoom and pan change; the camera never rotates.
+// Default isometric view. The studio camera starts here and can orbit away from it.
 export const VIEW_FORWARD = [-0.23581282357588887, -0.9314606531247605, -0.2770800677016694]
 export const VIEW_RIGHT = [0.7615393896958207, 0, -0.6481186295283581]
 export const VIEW_UP = [-0.603697001962809, 0.3638420696956235, -0.7093439773063006]
+/** Y rotation that turns a robot toward the camera's horizontal direction. */
+export const FACE_CAMERA = Math.atan2(-VIEW_FORWARD[0], -VIEW_FORWARD[2])
 
 /** Floor (x, z) offset that appears `right`, `up` units away on screen. */
 function floorOffsetForScreen(right, up) {

@@ -1,11 +1,15 @@
 import { Component, Suspense, lazy, useEffect, useMemo, useState } from 'react'
 import { useAgentStudio } from '../../studio/AgentStudioContext.jsx'
 import { buildLabLayout } from './labLayout.js'
+import { buildOfficeLayout } from './officeLayout.js'
 import { robotStateOf } from './robotStatus.js'
 
-// Lazy-load the 3D scene so three/r3f/drei only load when Agent World is open.
+// Lazy-load the 3D scenes so three/r3f/drei only load when Agent World is open.
 const LabScene = lazy(() =>
   import('./LabScene.jsx').then((mod) => ({ default: mod.LabScene })),
+)
+const OfficeScene = lazy(() =>
+  import('./OfficeScene.jsx').then((mod) => ({ default: mod.OfficeScene })),
 )
 
 /** Keeps WebGL/scene failures inside Agent World instead of unmounting the Studio. */
@@ -30,18 +34,21 @@ class SceneErrorBoundary extends Component {
 }
 
 /**
- * Agent World: isometric 3D laboratory.
+ * Agent World: isometric 3D office (public/models/open-plan-office.glb).
  *
- * Robots represent only agents confirmed by the codebase. The scene is
- * mounted only when Agent World is selected. WebGL initialization failures
- * fall back to a readable panel that still exposes the agent list + inspector
- * (handled by the parent layout, which always renders them).
+ * Employees are the runtime agents from the inventory. The scene is
+ * mounted only when Agent World is selected. If the office model cannot load,
+ * the procedural lab is shown instead; if WebGL itself fails, a readable
+ * panel remains while the agent list + inspector keep working (the parent
+ * layout always renders them).
  */
 export function AgentWorld() {
   const { agents, services, execution, selectedAgentId, selectAgent, loading, error } = useAgentStudio()
   const [webglFailed, setWebglFailed] = useState(false)
+  const [officeError, setOfficeError] = useState('')
   const [tabHidden, setTabHidden] = useState(false)
   const [resetToken, setResetToken] = useState(0)
+  const officeMode = !officeError
 
   useEffect(() => {
     function onVisibility() {
@@ -52,6 +59,7 @@ export function AgentWorld() {
   }, [])
 
   const layout = useMemo(() => buildLabLayout(agents, services), [agents, services])
+  const officeLayout = useMemo(() => buildOfficeLayout(agents), [agents])
   const legend = useMemo(() => {
     const states = new Map()
     for (const agent of agents) {
@@ -72,7 +80,10 @@ export function AgentWorld() {
           </p>
           <button
             type="button"
-            onClick={() => setWebglFailed(false)}
+            onClick={() => {
+              setOfficeError('')
+              setWebglFailed(false)
+            }}
             className="mt-3 inline-flex h-8 cursor-pointer items-center rounded-lg border border-line bg-canvas px-3 text-xs font-medium transition-colors hover:bg-hover"
           >
             Try again
@@ -118,7 +129,7 @@ export function AgentWorld() {
 
   return (
     <div className="relative h-full w-full overflow-hidden bg-[#070b16]">
-      <SceneErrorBoundary onError={() => setWebglFailed(true)}>
+      <SceneErrorBoundary key={officeMode ? 'office' : 'lab'} onError={() => setWebglFailed(true)}>
         <Suspense
           fallback={
             <div className="flex h-full items-center justify-center text-sm text-white/70">
@@ -126,19 +137,46 @@ export function AgentWorld() {
             </div>
           }
         >
-          <LabScene
-            layout={layout}
-            selectedAgentId={selectedAgentId}
-            onSelect={selectAgent}
-            tabHidden={tabHidden}
-            resetToken={resetToken}
-          />
+          {officeMode ? (
+            <OfficeScene
+              layout={officeLayout}
+              services={services}
+              selectedAgentId={selectedAgentId}
+              onSelect={selectAgent}
+              tabHidden={tabHidden}
+              resetToken={resetToken}
+              onError={(err) => setOfficeError(err instanceof Error ? err.message : 'Unknown error')}
+            />
+          ) : (
+            <LabScene
+              layout={layout}
+              selectedAgentId={selectedAgentId}
+              onSelect={selectAgent}
+              tabHidden={tabHidden}
+              resetToken={resetToken}
+            />
+          )}
         </Suspense>
       </SceneErrorBoundary>
       <div className="pointer-events-none absolute top-2 left-2 rounded-lg bg-black/45 px-2.5 py-1 text-[11px] text-white/75 backdrop-blur-sm">
-        Isometric lab · click a robot to inspect
-        <span className="hidden sm:inline"> · drag to pan · scroll to zoom</span>
+        {officeMode ? 'Isometric office' : 'Isometric lab'} · click an agent to inspect
+        <span className="hidden sm:inline"> · drag to orbit · right-drag to pan · scroll to zoom</span>
       </div>
+      {officeMode ? null : (
+        <div
+          role="status"
+          className="absolute top-2 right-2 flex max-w-xs items-start gap-2 rounded-lg bg-black/60 px-2.5 py-1.5 text-[11px] text-white/80 backdrop-blur-sm"
+        >
+          <span title={officeError}>Office model unavailable — showing the procedural lab.</span>
+          <button
+            type="button"
+            onClick={() => setOfficeError('')}
+            className="shrink-0 cursor-pointer rounded border border-white/20 px-1.5 hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+          >
+            Retry
+          </button>
+        </div>
+      )}
       <div className="pointer-events-none absolute bottom-2 left-2 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-black/45 px-2.5 py-1.5 text-[11px] text-white/75 backdrop-blur-sm">
         {legend.map((state) => (
           <span key={state.kind} className="inline-flex items-center gap-1.5">

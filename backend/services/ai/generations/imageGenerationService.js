@@ -1,10 +1,12 @@
 const { HttpError } = require("../../../lib/errors");
+const { decodeProvidedImage } = require("../../../lib/imagePayload");
 const { PUTER_IMAGE } = require("../../../config/puter");
 const { getImageModelDefinition } = require("../../../config/nvidia");
 const {
   generateImageWithModel,
   FLUX_KLEIN_4B,
   QWEN_IMAGE,
+  QWEN_IMAGE_EDIT_NVPCB,
   STABLE_DIFFUSION_35_LARGE,
 } = require("../../../providers/nvidia-nim");
 const { uploadGeneratedImage } = require("../../storage/cloudinaryAssetService");
@@ -30,18 +32,23 @@ const {
  * @property {string | null} [conversationId]
  * @property {string | null} [projectId]
  * @property {string} [imageBase64]
+ * @property {number} [cfgScale]
  */
 
 /**
  * @param {GenerateImageRequest} input
  */
 async function generateImageFromText(input) {
-  const prompt = typeof input.prompt === "string" ? input.prompt.trim() : "";
+  const modelKey = input.modelKey?.trim() || FLUX_KLEIN_4B.modelKey;
+  const definitionEarly = getImageModelDefinition(modelKey);
+  let prompt = typeof input.prompt === "string" ? input.prompt.trim() : "";
+  if (!prompt && definitionEarly?.defaultPrompt) {
+    prompt = definitionEarly.defaultPrompt;
+  }
   if (!prompt) {
     throw new HttpError(400, "Prompt is required.", "VALIDATION_ERROR");
   }
 
-  const modelKey = input.modelKey?.trim() || FLUX_KLEIN_4B.modelKey;
   if (modelKey === PUTER_IMAGE.modelKey) {
     return storePuterImage({ ...input, prompt });
   }
@@ -51,11 +58,13 @@ async function generateImageFromText(input) {
   const fallbackIds = {
     [FLUX_KLEIN_4B.modelKey]: "00000000-0000-4000-8000-000000000001",
     [QWEN_IMAGE.modelKey]: "00000000-0000-4000-8000-000000000002",
+    [QWEN_IMAGE_EDIT_NVPCB.modelKey]: "00000000-0000-4000-8000-000000000004",
     [STABLE_DIFFUSION_35_LARGE.modelKey]: "00000000-0000-4000-8000-000000000003",
   };
   const fallbackCredits = {
     [FLUX_KLEIN_4B.modelKey]: 5,
     [QWEN_IMAGE.modelKey]: 6,
+    [QWEN_IMAGE_EDIT_NVPCB.modelKey]: 8,
     [STABLE_DIFFUSION_35_LARGE.modelKey]: 7,
   };
 
@@ -105,16 +114,27 @@ async function generateImageFromText(input) {
       modelKey: model.model_key,
       seed: input.seed ?? 0,
       steps: input.steps ?? definition?.defaultSteps ?? FLUX_KLEIN_4B.defaultSteps,
+      cfgScale: input.cfgScale ?? definition?.defaultCfgScale,
       credential: definition?.credential ?? "direct",
+      requiresSourceImage: Boolean(definition?.requiresSourceImage),
     },
   });
 
   try {
-    const nimResult = await generateImageWithModel(modelKey, {
+    /** @type {Record<string, unknown>} */
+    const nimInput = {
       prompt,
       seed: input.seed,
       steps: input.steps,
-    });
+      cfgScale: input.cfgScale,
+    };
+    if (definition?.requiresSourceImage) {
+      nimInput.sourceImage = decodeProvidedImage(
+        typeof input.imageBase64 === "string" ? input.imageBase64 : "",
+      );
+    }
+
+    const nimResult = await generateImageWithModel(modelKey, nimInput);
 
     const upload = await uploadGeneratedImage(nimResult.buffer, {
       userId: input.userId,
@@ -138,6 +158,7 @@ async function generateImageFromText(input) {
       metadata: {
         seed: nimResult.seed,
         steps: nimResult.steps,
+        cfgScale: nimResult.cfgScale,
         modelKey: model.model_key,
       },
     });
@@ -149,6 +170,7 @@ async function generateImageFromText(input) {
       responseMetadata: {
         seed: nimResult.seed,
         steps: nimResult.steps,
+        cfgScale: nimResult.cfgScale,
         assetId: asset.id,
         durationMs,
       },
@@ -190,6 +212,7 @@ async function generateImageFromText(input) {
         height: asset.height,
         seed: nimResult.seed,
         steps: nimResult.steps,
+        cfgScale: nimResult.cfgScale,
         prompt,
       },
     };
@@ -201,61 +224,16 @@ async function generateImageFromText(input) {
   }
 }
 
-const MAX_IMAGE_CHARS = 8 * 1024 * 1024;
-const MAX_IMAGE_BYTES = 6 * 1024 * 1024;
-
-/**
- * @param {Buffer} buffer
- * @returns {string | null}
- */
-function detectImageMime(buffer) {
-  if (buffer.length >= 8 && buffer[0] === 0x89 && buffer[1] === 0x50 && buffer[2] === 0x4e && buffer[3] === 0x47) {
-    return "image/png";
-  }
-  if (buffer.length >= 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) {
-    return "image/jpeg";
-  }
-  if (
-    buffer.length >= 12
-    && buffer.toString("ascii", 0, 4) === "RIFF"
-    && buffer.toString("ascii", 8, 12) === "WEBP"
-  ) {
-    return "image/webp";
-  }
-  return null;
-}
-
-/**
- * @param {string} imageBase64
- */
-function decodeProvidedImage(imageBase64) {
-  const cleaned = imageBase64.trim().replace(/\s/g, "");
-  if (!cleaned) {
-    throw new HttpError(400, "Generated image data is required.", "VALIDATION_ERROR");
-  }
-  if (cleaned.length > MAX_IMAGE_CHARS || !/^[A-Za-z0-9+/]+={0,2}$/.test(cleaned)) {
-    throw new HttpError(400, "Generated image data is invalid.", "VALIDATION_ERROR");
-  }
-
-  const buffer = Buffer.from(cleaned, "base64");
-  if (!buffer.length || buffer.length > MAX_IMAGE_BYTES) {
-    throw new HttpError(413, "Generated image is too large.", "PAYLOAD_TOO_LARGE");
-  }
-
-  const mimeType = detectImageMime(buffer);
-  if (!mimeType) {
-    throw new HttpError(400, "Generated image must be a PNG, JPEG, or WebP file.", "VALIDATION_ERROR");
-  }
-
-  return { buffer, mimeType };
-}
-
 /**
  * Puter generates in the browser. This stores that file the same way as server-side models.
  * @param {GenerateImageRequest} input
  */
 async function storePuterImage(input) {
-  const decoded = decodeProvidedImage(typeof input.imageBase64 === "string" ? input.imageBase64 : "");
+  const cleaned = typeof input.imageBase64 === "string" ? input.imageBase64.trim().replace(/\s/g, "") : "";
+  if (!cleaned) {
+    throw new HttpError(400, "Generated image data is required.", "VALIDATION_ERROR");
+  }
+  const decoded = decodeProvidedImage(cleaned);
   let model = await findActiveModel(PUTER_IMAGE.modelKey, "IMAGE");
   if (!model) {
     model = {

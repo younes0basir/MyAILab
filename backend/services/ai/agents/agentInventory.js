@@ -17,7 +17,12 @@
  *  - GET /api/ai/models/agent-bindings                  (resolved role -> model map)
  */
 
-const { FLUX_KLEIN_4B, QWEN_IMAGE, STABLE_DIFFUSION_35_LARGE } = require("../../../config/nvidia");
+const {
+  FLUX_KLEIN_4B,
+  QWEN_IMAGE,
+  QWEN_IMAGE_EDIT_NVPCB,
+  STABLE_DIFFUSION_35_LARGE,
+} = require("../../../config/nvidia");
 const { AGNES_VIDEO_25 } = require("../../../config/agnes");
 const { PUTER_IMAGE } = require("../../../config/puter");
 const { listActiveModelsByType, defaultImageModels, defaultVideoModels } = require("../models/modelRepository");
@@ -53,9 +58,9 @@ const RUNTIME_AGENTS = [
     name: "Image Agent",
     type: "image",
     description:
-      "Generates still images. Delegates to the image generation service, which calls NVIDIA NIM (FLUX, Qwen, SD 3.5) or stores a Puter browser image.",
-    capabilities: ["text-to-image", "image-storage"],
-    children: [],
+      "Generates still images. Delegates to the image generation service, which calls NVIDIA NIM (FLUX, Qwen, Qwen Image Edit NVPCB, SD 3.5) or stores a Puter browser image.",
+    capabilities: ["text-to-image", "image-to-image", "image-storage"],
+    children: ["nim-qwen-image-edit-nvpcb"],
   },
   {
     id: "video",
@@ -75,6 +80,22 @@ const RUNTIME_AGENTS = [
  * `runtime: "configured"`.
  * @type {Array<{ id: AgentId, name: string, type: string, description: string, capabilities: string[] }>}
  */
+/**
+ * NIM model handlers invoked by the Image agent (one provider module per model).
+ * @type {Array<{ id: string, name: string, type: string, description: string, capabilities: string[], modelKey: string }>}
+ */
+const IMAGE_NIM_SUB_AGENTS = [
+  {
+    id: "nim-qwen-image-edit-nvpcb",
+    name: "Qwen Image Edit (NVPCB OVSL2SL)",
+    type: "image-edit",
+    description:
+      "NVIDIA NIM sub-agent: Omniverse synthetic PCB solder-light crops → photographic NVPCB inspection-station style. Requires a source PNG/JPEG; uses the model's fixed training prompt on the wire.",
+    capabilities: ["image-to-image", "pcb-style-transfer", "synthetic-to-real"],
+    modelKey: QWEN_IMAGE_EDIT_NVPCB.modelKey,
+  },
+];
+
 const CONFIGURED_ROLES = [
   {
     id: "planner",
@@ -117,7 +138,7 @@ const SERVICES = [
     name: "NVIDIA NIM",
     type: "provider",
     description:
-      "Hosts image models (FLUX.2 Klein 4B, Qwen-Image, Stable Diffusion 3.5 Large) on the direct visual API, and chat models on the integrate orchestrator.",
+      "Hosts image models (FLUX.2 Klein 4B, Qwen-Image, Qwen Image Edit NVPCB, Stable Diffusion 3.5 Large) on the direct visual API, and chat models on the integrate orchestrator.",
     providerCode: "NVIDIA_NIM",
     models: [
       {
@@ -128,6 +149,11 @@ const SERVICES = [
       {
         modelKey: QWEN_IMAGE.modelKey,
         displayName: QWEN_IMAGE.displayName,
+        generationType: "IMAGE",
+      },
+      {
+        modelKey: QWEN_IMAGE_EDIT_NVPCB.modelKey,
+        displayName: QWEN_IMAGE_EDIT_NVPCB.displayName,
         generationType: "IMAGE",
       },
       {
@@ -228,6 +254,21 @@ async function buildAgentInventory() {
       currentTask: null,
       lastActivity: null,
       children: agent.children,
+      runtime: "active",
+    })),
+    ...IMAGE_NIM_SUB_AGENTS.map((sub) => ({
+      id: sub.id,
+      name: sub.name,
+      type: sub.type,
+      description: sub.description,
+      parentId: "image",
+      capabilities: sub.capabilities,
+      provider: "NVIDIA_NIM",
+      model: sub.modelKey,
+      status: "unknown",
+      currentTask: null,
+      lastActivity: null,
+      children: [],
       runtime: "active",
     })),
     ...CONFIGURED_ROLES.map((role) => ({
