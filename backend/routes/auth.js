@@ -1,6 +1,7 @@
 const { Router } = require("express");
 
 const { pool } = require("../lib/db");
+const { bootstrapNewUser } = require("../services/account/billingService");
 const { hashPassword, verifyPassword } = require("../lib/password");
 const {
   publicUser,
@@ -38,14 +39,27 @@ authRouter.post("/register", asyncRoute(async (req, res) => {
 
   try {
     const passwordHash = await hashPassword(password);
-    const { rows } = await pool.query(
-      `INSERT INTO users (email, password_hash, last_login_at)
-       VALUES ($1, $2, NOW())
-       RETURNING id, email, first_name, last_name, username`,
-      [email, passwordHash],
-    );
-    await createSession(res, rows[0].id, req);
-    res.status(201).json({ user: publicUser(rows[0]) });
+    const client = await pool.connect();
+    let userRow;
+    try {
+      await client.query("BEGIN");
+      const { rows } = await client.query(
+        `INSERT INTO users (email, password_hash, last_login_at)
+         VALUES ($1, $2, NOW())
+         RETURNING id, email, first_name, last_name, username`,
+        [email, passwordHash],
+      );
+      userRow = rows[0];
+      await bootstrapNewUser(userRow.id, client);
+      await client.query("COMMIT");
+    } catch (txErr) {
+      await client.query("ROLLBACK");
+      throw txErr;
+    } finally {
+      client.release();
+    }
+    await createSession(res, userRow.id, req);
+    res.status(201).json({ user: publicUser(userRow) });
   } catch (err) {
     if (err && err.code === "23505") {
       res.status(409).json({ error: "Un compte existe déjà avec cet email." });

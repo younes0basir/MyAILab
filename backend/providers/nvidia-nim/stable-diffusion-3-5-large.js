@@ -47,6 +47,7 @@ async function generateStableDiffusion35Large(input) {
     method: "POST",
     body: JSON.stringify(payload),
     credential: STABLE_DIFFUSION_35_LARGE.credential,
+    userId: input.userId ?? null,
   });
 
   const base64 = extractBase64Image(raw);

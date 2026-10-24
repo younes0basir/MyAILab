@@ -1,5 +1,6 @@
 const { nvidia } = require("../../../config/env");
 const { HttpError } = require("../../../lib/errors");
+const { resolveOrchestratorApiKey } = require("../../account/credentialResolver");
 
 function requireOrchestratorKey() {
   if (!nvidia.orchestrator.apiKey) {
@@ -10,6 +11,21 @@ function requireOrchestratorKey() {
     );
   }
   return nvidia.orchestrator.apiKey;
+}
+
+/**
+ * @param {{ userId?: string | null }} [options]
+ */
+async function orchestratorKeyForRequest(options = {}) {
+  const key = await resolveOrchestratorApiKey({ userId: options.userId ?? null });
+  if (!key) {
+    throw new HttpError(
+      503,
+      "NVIDIA orchestrator API key is not configured. Add one in Settings → Your API keys, or set Nvidia_API_base on the server.",
+      "NVIDIA_ORCHESTRATOR_NOT_CONFIGURED",
+    );
+  }
+  return key;
 }
 
 /**
@@ -82,7 +98,7 @@ function completionBody(input, stream, includeThinkingFlag) {
  * @param {string} accept
  */
 async function postChatCompletion(input, stream, accept) {
-  const apiKey = requireOrchestratorKey();
+  const apiKey = await orchestratorKeyForRequest({ userId: input.userId ?? null });
   const url = `${nvidia.orchestrator.chatBaseUrl}/chat/completions`;
 
   const send = (includeThinkingFlag) =>
@@ -205,6 +221,8 @@ async function chatCompletionJson(input) {
     messages: input.messages,
     signal: input.signal,
     maxTokens: input.maxTokens ?? 2048,
+    temperature: input.temperature,
+    userId: input.userId ?? null,
   });
 
   const raw = payload?.choices?.[0]?.message?.content;

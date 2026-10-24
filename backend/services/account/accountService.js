@@ -1,3 +1,4 @@
+const { BYOK_PROVIDER_CODES, findByokSlot } = require("../../config/byokProviders");
 const { pool } = require("../../lib/db");
 const { ensureSchema } = require("../../lib/ensureSchema");
 const { HttpError } = require("../../lib/errors");
@@ -74,6 +75,28 @@ function sanitizePreferences(input) {
     const modelId = optionalString(String(input.defaultImageModelId), 80);
     if (modelId) next.defaultImageModelId = modelId;
     else next.defaultImageModelId = null;
+  }
+
+  if ("preferOwnKeys" in input) {
+    const raw = input.preferOwnKeys;
+    if (typeof raw !== "object" || raw === null || Array.isArray(raw)) {
+      throw new HttpError(400, "preferOwnKeys must be an object.");
+    }
+    /** @type {Record<string, boolean>} */
+    const preferOwnKeys = {};
+    for (const [key, value] of Object.entries(raw)) {
+      const normalized = key.trim().toUpperCase();
+      const laneSplit = normalized.split(":");
+      const isSlotKey =
+        laneSplit.length === 2 && findByokSlot(laneSplit[0], laneSplit[1].toLowerCase());
+      const isProviderKey = BYOK_PROVIDER_CODES.has(normalized);
+      if (!isSlotKey && !isProviderKey) continue;
+      if (typeof value !== "boolean") {
+        throw new HttpError(400, `preferOwnKeys.${normalized} must be true or false.`);
+      }
+      preferOwnKeys[normalized] = value;
+    }
+    next.preferOwnKeys = preferOwnKeys;
   }
 
   return next;

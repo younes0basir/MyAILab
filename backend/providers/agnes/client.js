@@ -1,6 +1,7 @@
 const { AGNES_VIDEO_25 } = require("../../config/agnes");
 const { agnes } = require("../../config/env");
 const { HttpError } = require("../../lib/errors");
+const { resolveAgnesApiKey } = require("../../services/account/credentialResolver");
 
 /**
  * @param {unknown} data
@@ -22,13 +23,14 @@ function upstreamMessage(data, fallback) {
 
 /**
  * @param {string} pathOrUrl
- * @param {RequestInit & { timeoutMs?: number }} [options]
+ * @param {RequestInit & { timeoutMs?: number; userId?: string | null }} [options]
  */
 async function agnesFetch(pathOrUrl, options = {}) {
-  if (!agnes.apiKey) {
+  const apiKey = await resolveAgnesApiKey({ userId: options.userId ?? null });
+  if (!apiKey) {
     throw new HttpError(
       503,
-      "Agnes API key is not configured. Set Agnes_API_KEY in backend/.env.local.",
+      "Agnes API key is not configured. Add one in Settings → Your API keys, or set Agnes_API_KEY on the server.",
       "AGNES_NOT_CONFIGURED",
     );
   }
@@ -55,7 +57,7 @@ async function agnesFetch(pathOrUrl, options = {}) {
       signal: controller.signal,
       headers: {
         Accept: "application/json",
-        Authorization: `Bearer ${agnes.apiKey}`,
+        Authorization: `Bearer ${apiKey}`,
         ...(options.body ? { "Content-Type": "application/json" } : {}),
         ...extraHeaders,
       },

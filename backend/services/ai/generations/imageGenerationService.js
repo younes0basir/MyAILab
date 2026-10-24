@@ -2,12 +2,17 @@ const { HttpError } = require("../../../lib/errors");
 const { decodeProvidedImage } = require("../../../lib/imagePayload");
 const { PUTER_IMAGE } = require("../../../config/puter");
 const { getImageModelDefinition } = require("../../../config/nvidia");
+const { openAiImageEdit } = require("../../../providers/nvidia-nim/openAiImageEdit");
 const {
   generateImageWithModel,
   FLUX_KLEIN_4B,
   QWEN_IMAGE,
+  QWEN_IMAGE_EDIT,
   QWEN_IMAGE_EDIT_NVPCB,
   STABLE_DIFFUSION_35_LARGE,
+  FLUX_KONTEXT_EDIT,
+  FLUX_KLEIN_EDIT,
+  SD35_CONTROL_EDIT,
 } = require("../../../providers/nvidia-nim");
 const { uploadGeneratedImage } = require("../../storage/cloudinaryAssetService");
 const {
@@ -33,6 +38,10 @@ const {
  * @property {string | null} [projectId]
  * @property {string} [imageBase64]
  * @property {number} [cfgScale]
+ * @property {string} [toolId]
+ * @property {string[]} [referenceImagesBase64]
+ * @property {'canny' | 'depth'} [controlMode]
+ * @property {string} [aspectRatio]
  */
 
 /**
@@ -58,14 +67,22 @@ async function generateImageFromText(input) {
   const fallbackIds = {
     [FLUX_KLEIN_4B.modelKey]: "00000000-0000-4000-8000-000000000001",
     [QWEN_IMAGE.modelKey]: "00000000-0000-4000-8000-000000000002",
+    [QWEN_IMAGE_EDIT.modelKey]: "00000000-0000-4000-8000-000000000005",
     [QWEN_IMAGE_EDIT_NVPCB.modelKey]: "00000000-0000-4000-8000-000000000004",
     [STABLE_DIFFUSION_35_LARGE.modelKey]: "00000000-0000-4000-8000-000000000003",
+    [FLUX_KONTEXT_EDIT.modelKey]: "00000000-0000-4000-8000-000000000006",
+    [FLUX_KLEIN_EDIT.modelKey]: "00000000-0000-4000-8000-000000000007",
+    [SD35_CONTROL_EDIT.modelKey]: "00000000-0000-4000-8000-000000000008",
   };
   const fallbackCredits = {
     [FLUX_KLEIN_4B.modelKey]: 5,
     [QWEN_IMAGE.modelKey]: 6,
+    [QWEN_IMAGE_EDIT.modelKey]: 8,
     [QWEN_IMAGE_EDIT_NVPCB.modelKey]: 8,
     [STABLE_DIFFUSION_35_LARGE.modelKey]: 7,
+    [FLUX_KONTEXT_EDIT.modelKey]: 8,
+    [FLUX_KLEIN_EDIT.modelKey]: 7,
+    [SD35_CONTROL_EDIT.modelKey]: 7,
   };
 
   if (!model && definition) {
@@ -117,6 +134,7 @@ async function generateImageFromText(input) {
       cfgScale: input.cfgScale ?? definition?.defaultCfgScale,
       credential: definition?.credential ?? "direct",
       requiresSourceImage: Boolean(definition?.requiresSourceImage),
+      ...(input.toolId ? { toolId: input.toolId } : {}),
     },
   });
 
@@ -127,6 +145,7 @@ async function generateImageFromText(input) {
       seed: input.seed,
       steps: input.steps,
       cfgScale: input.cfgScale,
+      userId: input.userId,
     };
     if (definition?.requiresSourceImage) {
       nimInput.sourceImage = decodeProvidedImage(
@@ -134,7 +153,53 @@ async function generateImageFromText(input) {
       );
     }
 
-    const nimResult = await generateImageWithModel(modelKey, nimInput);
+    let nimResult;
+    if (definition?.apiKind === "openai_edit") {
+      if (!definition.openAiEditModel) {
+        throw new HttpError(500, "Edit model is not configured.", "UNSUPPORTED_MODEL");
+      }
+      /** @type {import("../../../lib/imagePayload").DecodedImage[]} */
+      const images = [];
+      if (nimInput.sourceImage) {
+        images.push(/** @type {import("../../../lib/imagePayload").DecodedImage} */ (nimInput.sourceImage));
+      }
+      if (Array.isArray(input.referenceImagesBase64)) {
+        const maxRefs = definition.maxReferenceImages ?? 8;
+        for (const ref of input.referenceImagesBase64.slice(0, maxRefs - 1)) {
+          if (typeof ref === "string" && ref.trim()) {
+            images.push(decodeProvidedImage(ref));
+          }
+        }
+      }
+      if (images.length === 0) {
+        throw new HttpError(400, "Source image is required for this edit model.", "VALIDATION_ERROR");
+      }
+      if (definition.controlModes?.length) {
+        const mode = input.controlMode;
+        if (!mode || !definition.controlModes.includes(mode)) {
+          throw new HttpError(
+            400,
+            `controlMode must be one of: ${definition.controlModes.join(", ")}.`,
+            "VALIDATION_ERROR",
+          );
+        }
+      }
+      /** @type {Record<string, string | number>} */
+      const extraFields = {};
+      if (input.controlMode) extraFields.mode = input.controlMode;
+      if (typeof input.aspectRatio === "string" && input.aspectRatio.trim()) {
+        extraFields.aspect_ratio = input.aspectRatio.trim();
+      }
+      nimResult = await openAiImageEdit({
+        model: definition.openAiEditModel,
+        prompt,
+        images,
+        extraFields: Object.keys(extraFields).length ? extraFields : undefined,
+        userId: input.userId,
+      });
+    } else {
+      nimResult = await generateImageWithModel(modelKey, nimInput);
+    }
 
     const upload = await uploadGeneratedImage(nimResult.buffer, {
       userId: input.userId,
@@ -271,6 +336,7 @@ async function storePuterImage(input) {
     requestParameters: {
       modelKey: model.model_key,
       client: "puter",
+      ...(input.toolId ? { toolId: input.toolId } : {}),
     },
   });
 

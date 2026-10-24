@@ -1,27 +1,30 @@
-const { agnes } = require("../../config/env");
 const { HttpError } = require("../../lib/errors");
+const { resolveAgnesApiKey } = require("../../services/account/credentialResolver");
 
 /**
  * The API key is attached only when the file host is Agnes itself.
  * @param {string} videoUrl
+ * @param {string | null | undefined} userId
  */
-function headersForVideoUrl(videoUrl) {
+async function headersForVideoUrl(videoUrl, userId) {
   const host = new URL(videoUrl).hostname.toLowerCase();
   if (host === "agnes-ai.com" || host.endsWith(".agnes-ai.com")) {
-    return { Authorization: `Bearer ${agnes.apiKey}` };
+    const apiKey = await resolveAgnesApiKey({ userId: userId ?? null });
+    if (apiKey) return { Authorization: `Bearer ${apiKey}` };
   }
   return {};
 }
 
 /**
  * @param {string} videoUrl
- * @param {AbortSignal} [signal]
+ * @param {{ signal?: AbortSignal; userId?: string | null }} [options]
  */
-async function downloadGeneratedVideo(videoUrl, signal) {
+async function downloadGeneratedVideo(videoUrl, options = {}) {
+  const signal = options.signal;
   const response = await fetch(videoUrl, {
     redirect: "follow",
     signal,
-    headers: headersForVideoUrl(videoUrl),
+    headers: await headersForVideoUrl(videoUrl, options.userId ?? null),
   });
 
   if (!response.ok) {

@@ -2,9 +2,11 @@ const {
   getImageModelDefinition,
   FLUX_KLEIN_4B,
   QWEN_IMAGE,
+  QWEN_IMAGE_EDIT,
   QWEN_IMAGE_EDIT_NVPCB,
   STABLE_DIFFUSION_35_LARGE,
 } = require("../../config/nvidia");
+const { generateQwenImageEdit } = require("./qwen-image-edit");
 const { HttpError } = require("../../lib/errors");
 const { generateFluxKlein4bImage } = require("./flux-klein-4b");
 const { generateQwenImage } = require("./qwen-image");
@@ -26,6 +28,8 @@ async function generateImageWithModel(modelKey, input) {
       return generateFluxKlein4bImage(input);
     case QWEN_IMAGE.modelKey:
       return generateQwenImage(input);
+    case QWEN_IMAGE_EDIT.modelKey:
+      return generateQwenImageEdit(QWEN_IMAGE_EDIT, input);
     case QWEN_IMAGE_EDIT_NVPCB.modelKey:
       return generateQwenImageEditNvpcb(input);
     case STABLE_DIFFUSION_35_LARGE.modelKey:

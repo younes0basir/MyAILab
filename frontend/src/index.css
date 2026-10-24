@@ -161,6 +161,300 @@ select {
   }
 }
 
+/* —— Settings page motion & atmosphere —— */
+
+@keyframes settings-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes settings-toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+@keyframes settings-toast-out {
+  from {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -6px) scale(0.98);
+  }
+}
+
+@keyframes settings-aurora-drift {
+  0% {
+    transform: translate(0, 0) scale(1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translate(2%, 3%) scale(1.04);
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate(-2%, 1%) scale(1.02);
+    opacity: 0.6;
+  }
+}
+
+@keyframes settings-shimmer {
+  0% {
+    background-position: 200% center;
+  }
+  100% {
+    background-position: -200% center;
+  }
+}
+
+@keyframes settings-progress-shine {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+@keyframes settings-pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.65;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes settings-icon-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+.settings-ambient {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.settings-ambient-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(48px);
+  animation: settings-aurora-drift 22s ease-in-out infinite alternate;
+}
+
+.settings-ambient-orb--a {
+  top: -8%;
+  left: -6%;
+  width: min(520px, 70vw);
+  height: min(380px, 50vh);
+  background: radial-gradient(circle, color-mix(in srgb, var(--ink) 7%, transparent), transparent 68%);
+  animation-duration: 26s;
+}
+
+.settings-ambient-orb--b {
+  top: 12%;
+  right: -10%;
+  width: min(440px, 55vw);
+  height: min(320px, 42vh);
+  background: radial-gradient(circle, color-mix(in srgb, var(--ink) 5%, transparent), transparent 70%);
+  animation-delay: -8s;
+  animation-duration: 20s;
+}
+
+.dark .settings-ambient-orb--a {
+  background: radial-gradient(circle, rgba(120, 140, 255, 0.12), transparent 68%);
+}
+
+.dark .settings-ambient-orb--b {
+  background: radial-gradient(circle, rgba(180, 160, 255, 0.08), transparent 70%);
+}
+
+.settings-reveal {
+  opacity: 0;
+  transform: translateY(14px);
+}
+
+.settings-reveal--visible {
+  animation: settings-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: var(--settings-reveal-delay, 0ms);
+}
+
+.settings-card-interactive {
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.28s ease,
+    border-color 0.28s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .settings-card-interactive:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 40px color-mix(in srgb, var(--ink) 8%, transparent);
+  }
+
+  .settings-card-interactive:hover .settings-section-icon {
+    animation: settings-icon-float 1.4s ease-in-out infinite;
+  }
+}
+
+.settings-hero-shimmer {
+  background: linear-gradient(
+    110deg,
+    var(--canvas) 0%,
+    color-mix(in srgb, var(--ink) 6%, var(--canvas)) 45%,
+    var(--canvas) 90%
+  );
+  background-size: 200% 100%;
+  animation: settings-shimmer 6s ease-in-out infinite;
+}
+
+.settings-avatar-glow {
+  position: relative;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 8%, var(--line));
+}
+
+.settings-avatar-glow::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  padding: 2px;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--ink) 18%, transparent),
+    transparent 40%,
+    color-mix(in srgb, var(--ink) 10%, transparent)
+  );
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.settings-expand-in {
+  animation: settings-rise 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.settings-toast {
+  animation: settings-toast-in 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.settings-toast--exit {
+  animation: settings-toast-out 0.28s ease forwards;
+}
+
+.settings-progress-track {
+  position: relative;
+  overflow: hidden;
+}
+
+.settings-progress-fill {
+  transition: width 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.settings-progress-fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--accent-ink) 35%, transparent),
+    transparent
+  );
+  animation: settings-progress-shine 2.8s ease-in-out infinite;
+}
+
+.settings-status-live {
+  animation: settings-pulse-dot 2.4s ease-in-out infinite;
+}
+
+.settings-chip-lift {
+  transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .settings-chip-lift:hover {
+    transform: translateY(-1px);
+    border-color: color-mix(in srgb, var(--ink) 18%, var(--line));
+  }
+}
+
+.settings-limit-tile {
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .settings-limit-tile:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px color-mix(in srgb, var(--ink) 6%, transparent);
+  }
+
+  .settings-limit-tile:hover .settings-limit-icon {
+    animation: settings-icon-float 1.2s ease-in-out infinite;
+  }
+}
+
+.settings-modal-backdrop {
+  animation: settings-rise 0.25s ease forwards;
+}
+
+.settings-loading-pulse {
+  animation: settings-pulse-dot 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-reveal,
+  .settings-reveal--visible,
+  .settings-expand-in,
+  .settings-toast,
+  .settings-toast--exit,
+  .settings-ambient-orb,
+  .settings-hero-shimmer,
+  .settings-progress-fill::after,
+  .settings-status-live,
+  .settings-loading-pulse {
+    animation: none !important;
+  }
+
+  .settings-reveal {
+    opacity: 1;
+    transform: none;
+  }
+
+  .settings-card-interactive:hover,
+  .settings-chip-lift:hover,
+  .settings-limit-tile:hover {
+    transform: none;
+  }
+}
+
 @media (hover: hover) and (pointer: fine) {
   .sidebar-more {
     opacity: 0;

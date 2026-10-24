@@ -44,6 +44,7 @@ async function generateQwenImage(input) {
     method: "POST",
     body: JSON.stringify(payload),
     credential: QWEN_IMAGE.credential,
+    userId: input.userId ?? null,
   });
 
   const base64 = extractBase64Image(raw);

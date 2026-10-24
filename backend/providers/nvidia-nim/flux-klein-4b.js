@@ -52,6 +52,7 @@ async function generateFluxKlein4bImage(input) {
     method: "POST",
     body: JSON.stringify(payload),
     credential: FLUX_KLEIN_4B.credential,
+    userId: input.userId ?? null,
   });
 
   const base64 = extractBase64Image(raw);

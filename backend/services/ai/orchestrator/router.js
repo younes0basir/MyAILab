@@ -11,13 +11,15 @@ When agent is "image", prompt is a self-contained English description for an ima
 agent is "video" when the user wants a short video clip created now. That includes "make a video", "animate this", "create a clip", "a few seconds of motion", or a follow-up that asks you to produce a clip already described.
 When agent is "video", prompt is a self-contained English description for a video model: subject, motion, light, and length in seconds (4 to 12). Pull details from the conversation.
 
-agent is "chat" when they want an explanation, code, a written prompt only, advice, or are not asking for a picture or a video to be generated now. prompt is empty.
+agent is "code" when they want source code, a script, a component, SQL, or a runnable snippet written now — not a picture or video. prompt is empty.
+
+agent is "chat" when they want an explanation, a written prompt only, advice, or are not asking for a picture, video, or code artifact to be generated now. prompt is empty.
 
 route is always "SIMPLE" — pick exactly one agent. If the user seems to want several deliverables at once, choose the single most salient one and let chat note the rest.`;
 
 /**
  * @param {unknown} value
- * @returns {{ route: "SIMPLE" | "COMPLEX", agent: "chat" | "image" | "video", prompt: string, reason: string }}
+ * @returns {{ route: "SIMPLE" | "COMPLEX", agent: "chat" | "image" | "video" | "code", prompt: string, reason: string }}
  */
 function parseRouteDecision(value) {
   const fallback = { route: "SIMPLE", agent: "chat", prompt: "", reason: "" };
@@ -45,7 +47,14 @@ function parseRouteDecision(value) {
     return { route, agent: "chat", prompt: "", reason };
   }
 
-  const agent = record.agent === "image" ? "image" : record.agent === "video" ? "video" : "chat";
+  const agent =
+    record.agent === "image"
+      ? "image"
+      : record.agent === "video"
+        ? "video"
+        : record.agent === "code"
+          ? "code"
+          : "chat";
   const prompt = (agent === "image" || agent === "video") && typeof record.prompt === "string"
     ? record.prompt.trim().slice(0, 2000)
     : "";
@@ -84,7 +93,7 @@ function transcript(messages) {
  * @param {Array<{ role?: string, content?: string, attachments?: Array<{ name?: string, excerpt?: string }> }>} messages
  * @param {AbortSignal | undefined} signal
  */
-async function routeStudioTurn(messages, signal) {
+async function routeStudioTurn(messages, signal, userId) {
   const history = transcript(messages);
   if (!history) {
     return { route: "SIMPLE", agent: "chat", prompt: "", reason: "" };
@@ -97,6 +106,7 @@ async function routeStudioTurn(messages, signal) {
       temperature: 0,
       maxTokens: 500,
       signal,
+      userId: userId ?? null,
       messages: [
         { role: "system", content: ROUTER_SYSTEM_PROMPT },
         { role: "user", content: history },

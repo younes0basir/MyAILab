@@ -6,6 +6,7 @@
 | --- | --- |
 | [PLAN.md](PLAN.md) | As-built status, database schema, env vars |
 | [MYAILAB_HYBRID_AGENT_PLAN.md](MYAILAB_HYBRID_AGENT_PLAN.md) | Router, orchestrator, agents, SSE contracts |
+| [docs/TOOLS_CATALOG.md](docs/TOOLS_CATALOG.md) | Tools shelf: `tool_id` registry, MVP shortlist, free/partial-free providers |
 | **This file** | Ordered checklist — what to build next |
 
 Mark items `[x]` when done. Steps are grouped by milestone **M0–M8**.
@@ -97,8 +98,8 @@ Optional block for `backend/.env.example`:
 
 ### B1 — Contracts and registries
 
-- [ ] Define shared `AgentResult` (hybrid §16) in e.g. `backend/services/ai/agents/types.js`
-- [ ] Agent registry + tool registry (chat, image, video, code)
+- [x] Define shared `AgentResult` (hybrid §16) in e.g. `backend/services/ai/agents/types.js`
+- [x] Tool registry + `POST /api/ai/tools/:toolId` + `agentToolBridge.js` _(chat/image/video/code agent wrappers and `/api/ai/agent` still open)_
 - [ ] **Exit:** One standard shape for all agent outputs
 
 ### B2 — LLM router
@@ -109,24 +110,24 @@ Optional block for `backend/.env.example`:
 
 ### B3 — Agent HTTP entry
 
-- [ ] `backend/routes/ai/agent.js` → mount `POST /api/ai/agent` in [`backend/app.js`](backend/app.js)
-- [ ] Body: `conversationId`, `message`, optional `modeHint` (`chat` | `image` | `video` | `code`), optional `history` until A1
-- [ ] **Exit:** Authenticated POST returns agent response for simple routes
+- [x] `backend/routes/ai/agent.js` → mount `POST /api/ai/agent` in [`backend/routes/ai/index.js`](backend/routes/ai/index.js)
+- [x] Body: `conversationId`, `message` or `messages`, optional `modeHint` (`chat` | `image` | `video` | `code`), optional `history`
+- [ ] **Exit:** Authenticated POST returns agent response for simple routes _(manual MVP prompts)_
 
 ### B4 — Tools and specialized agents
 
-- [ ] `tools/imageTool.js` → [`imageGenerationService`](backend/services/ai/generations/imageGenerationService.js)
-- [ ] `tools/videoTool.js` → [`videoGenerationService`](backend/services/ai/generations/videoGenerationService.js)
-- [ ] `tools/chatTool.js` / `tools/codeTool.js` → integrate client + role models
-- [ ] `agents/chatAgent.js`, `imageAgent.js`, `videoAgent.js`, `codeAgent.js` — tools only, no provider imports
+- [x] `tools/imageTool.js` → [`imageGenerationService`](backend/services/ai/generations/imageGenerationService.js)
+- [x] `tools/videoTool.js` → [`videoGenerationService`](backend/services/ai/generations/videoGenerationService.js)
+- [x] `tools/chatTool.js` / `tools/codeTool.js` → integrate client + role models
+- [x] `agents/chatAgent.js`, `imageAgent.js`, `videoAgent.js`, `codeAgent.js` — tools only, no provider imports
 - [ ] **Exit:** Hybrid §29 simple examples work via `/api/ai/agent`
 
 ### B5 — Frontend chat entry (agent)
 
-- [ ] `frontend/src/lib/agentService.js` — call `/api/ai/agent` from chat mode in [`useChat.js`](frontend/src/hooks/useChat.js)
-- [ ] Keep Image/Video modes on direct `/api/ai/generations/*` for now (hybrid §26)
-- [ ] Puter stays browser-only in Image mode; not required for agent MVP
-- [ ] **Exit:** User in Chat mode does not pick agent manually for normal requests
+- [x] Chat stream via `POST /api/ai/agent` in [`frontend/src/lib/chatGenerationService.js`](frontend/src/lib/chatGenerationService.js) (used from [`useChat.js`](frontend/src/hooks/useChat.js))
+- [x] Keep Image/Video modes on direct `/api/ai/generations/*` for now (hybrid §26)
+- [x] Puter stays browser-only in Image mode; not required for agent MVP
+- [ ] **Exit:** User in Chat mode does not pick agent manually for normal requests _(verify in UI)_
 
 **Milestone M2 complete when:** Simple chat, image, video, and code requests route through the agent API.
 
@@ -284,11 +285,30 @@ backend/services/ai/tools/codeTool.js
 
 ## Explicit deferrals
 
+- **Qwen / NVPCB image edit tools** — self-hosted NIM only (no hosted `ai.api.nvidia.com` slug; local GPU ~24GB+). Shelf tool `image.edit.qwen` is `planned` until `NVIDIA_QWEN_IMAGE_EDIT_INFER_URL` is wired.
 - `agent_runs` tables until D3 (in-memory / SSE first)
 - Puter inside agent orchestration
 - Paid Agnes tiers (1080P / 2K)
 - Billing provider (Pro / Pro+)
 - Organizations, public gallery, mobile apps
+
+---
+
+## Current focus (skip image edit)
+
+Work in this order; image edit is out of scope until a remote or local NIM exists.
+
+| Priority | Milestone | What’s left |
+| --- | --- | --- |
+| 1 | **M1 / A3** | Confirm `conversationId` on every generation path (studio + Tools UI + regenerate); mark A1/A3 exit when verified |
+| 2 | **M2 / B3–B5** | `POST /api/ai/agent`, thin agents/tools, chat mode calls agent API (Image/Video modes stay on `/api/ai/generations/*`) |
+| 3 | **M2 / B2** | Router unit tests + sample prompts from MVP table |
+| 4 | **M3** | Planner → executor → synthesizer for multi-step (image → video) |
+| 5 | **M4–M5** | SSE activity UI + persisted `agent_runs` |
+| 6 | **M6–M7** | Credits, async video, composer video controls |
+| 7 | **M8** | Plan caps, retries, advanced agents |
+
+**Already shipped:** M0, M1 A1–A2 (persisted threads + real NIM chat + router in chat stream), M2 B0–B2 (partial), tools registry + `POST /api/ai/tools/:toolId` (minus deferred Qwen edit).
 
 ---
 

@@ -1,38 +1,24 @@
 const { nvidia } = require("../../config/env");
 const { HttpError } = require("../../lib/errors");
+const { resolveNvidiaCredential } = require("../../services/account/credentialResolver");
 
 /** @typedef {'direct' | 'orchestrator'} NvidiaCredentialLane */
 
 /**
  * @param {NvidiaCredentialLane} lane
+ * @param {{ userId?: string | null }} [options]
  */
-function resolveCredential(lane) {
-  if (lane === "orchestrator") {
-    return {
-      apiKey: nvidia.orchestrator.apiKey,
-      apiBaseUrl: nvidia.orchestrator.visualBaseUrl,
-      missingMessage:
-        "NVIDIA orchestrator API key is not configured. Set Nvidia_API_base in backend/.env.local.",
-      missingCode: "NVIDIA_ORCHESTRATOR_NOT_CONFIGURED",
-    };
-  }
-
-  return {
-    apiKey: nvidia.direct.apiKey,
-    apiBaseUrl: nvidia.direct.apiBaseUrl,
-    missingMessage:
-      "NVIDIA direct API key is not configured. Set Nvidia_API_KEY in backend/.env.local.",
-    missingCode: "NVIDIA_DIRECT_NOT_CONFIGURED",
-  };
+async function resolveCredential(lane, options = {}) {
+  return resolveNvidiaCredential(lane, { userId: options.userId ?? null });
 }
 
 /**
  * @param {string} pathOrUrl
- * @param {RequestInit & { timeoutMs?: number; credential?: NvidiaCredentialLane; visual?: boolean }} [options]
+ * @param {RequestInit & { timeoutMs?: number; credential?: NvidiaCredentialLane; userId?: string | null }} [options]
  */
 async function nvidiaFetch(pathOrUrl, options = {}) {
   const lane = options.credential ?? "direct";
-  const credential = resolveCredential(lane);
+  const credential = await resolveCredential(lane, { userId: options.userId ?? null });
 
   if (!credential.apiKey) {
     throw new HttpError(503, credential.missingMessage, credential.missingCode);
@@ -90,9 +76,13 @@ async function nvidiaFetch(pathOrUrl, options = {}) {
       }
 
       if (response.status === 404) {
+        const hostedGenaiMissing =
+          typeof detail === "string" && detail.includes("404 page not found");
         throw new HttpError(
           503,
-          "This image model is not activated for your NVIDIA API key. Open build.nvidia.com, open the model page, and click Get API Key (then set Nvidia_API_KEY in backend/.env.local).",
+          hostedGenaiMissing
+            ? "This image model is not on NVIDIA's hosted API (ai.api.nvidia.com). Qwen Image Edit is self-hosted only: run the qwen-image-edit NIM container and set NVIDIA_QWEN_IMAGE_EDIT_INFER_URL in backend/.env.local (see .env.example). Your Nvidia_API_KEY is still used for NGC pull and other hosted models (e.g. FLUX)."
+            : "This image model is not activated for your NVIDIA API key. Open build.nvidia.com, open the model page, and click Get API Key (then set Nvidia_API_KEY in backend/.env.local).",
           "NVIDIA_MODEL_NOT_AVAILABLE",
         );
       }

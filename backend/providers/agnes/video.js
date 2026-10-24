@@ -37,7 +37,7 @@ function readTask(data) {
 /**
  * Create an Agnes video task and poll until it completes.
  * @param {Record<string, unknown>} request
- * @param {{ signal?: AbortSignal }} [options]
+ * @param {{ signal?: AbortSignal; userId?: string | null }} [options]
  */
 async function createAndWaitForVideo(request, options = {}) {
   let created;
@@ -49,6 +49,7 @@ async function createAndWaitForVideo(request, options = {}) {
           method: "POST",
           body: JSON.stringify(request),
           signal: options.signal,
+          userId: options.userId ?? null,
         }),
       );
       break;
@@ -81,6 +82,7 @@ async function createAndWaitForVideo(request, options = {}) {
         await agnesFetch(videoStatusUrl(videoId), {
           method: "GET",
           signal: options.signal,
+          userId: options.userId ?? null,
         }),
       );
       delay = intervalMs;

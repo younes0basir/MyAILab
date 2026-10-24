@@ -39,7 +39,7 @@ async function storeVideo(sourceUrl, context, signal) {
     return await uploadGeneratedVideoFromUrl(sourceUrl, context);
   } catch (uploadError) {
     if (signal?.aborted) throw uploadError;
-    const file = await downloadGeneratedVideo(sourceUrl, signal);
+    const file = await downloadGeneratedVideo(sourceUrl, { signal, userId: context.userId });
     return uploadGeneratedVideoBuffer(file.buffer, context);
   }
 }
@@ -98,6 +98,7 @@ async function generateVideo(input) {
     modelName: model.display_name,
     creditsReserved: credits,
     requestParameters: {
+      ...(typeof body.toolId === "string" && body.toolId.trim() ? { toolId: body.toolId.trim() } : {}),
       modelKey: model.model_key,
       mode: built.mode,
       seconds: built.seconds,
@@ -110,7 +111,10 @@ async function generateVideo(input) {
   const started = Date.now();
 
   try {
-    const result = await createAndWaitForVideo(built.request, { signal: input.signal });
+    const result = await createAndWaitForVideo(built.request, {
+      signal: input.signal,
+      userId: input.userId,
+    });
     const upload = await storeVideo(
       result.url,
       { userId: input.userId, generationId: generation.id },

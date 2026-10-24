@@ -19,6 +19,10 @@
  * @property {string} [defaultPrompt]
  * @property {string} [negativePrompt]
  * @property {number} [requestTimeoutMs]
+ * @property {'genai' | 'openai_edit'} [apiKind]
+ * @property {string} [openAiEditModel]
+ * @property {number} [maxReferenceImages]
+ * @property {Array<'canny' | 'depth'>} [controlModes]
  */
 
 /** @type {ImageModelDefinition} */
@@ -60,6 +64,26 @@ function readOptionalEnv(name) {
 }
 
 /** @type {ImageModelDefinition} */
+const QWEN_IMAGE_EDIT = {
+  modelKey: "qwen-image-edit",
+  displayName: "Qwen Image Edit",
+  providerCode: "NVIDIA_NIM",
+  credential: "direct",
+  inferPath:
+    readOptionalEnv("NVIDIA_QWEN_IMAGE_EDIT_INFER_URL") ||
+    "/v1/genai/qwen/qwen-image-edit",
+  width: 1024,
+  height: 1024,
+  defaultSteps: 30,
+  minSteps: 1,
+  maxSteps: 50,
+  defaultCfgScale: 4,
+  minCfgScale: 1,
+  maxCfgScale: 10,
+  requiresSourceImage: true,
+};
+
+/** @type {ImageModelDefinition} */
 const QWEN_IMAGE_EDIT_NVPCB = {
   modelKey: "qwen-image-edit-nvpcb-ovsl2sl",
   displayName: "Qwen Image Edit (NVPCB OVSL2SL)",
@@ -83,6 +107,53 @@ const QWEN_IMAGE_EDIT_NVPCB = {
 };
 
 /** @type {ImageModelDefinition} */
+const FLUX_KONTEXT_EDIT = {
+  modelKey: "tool/flux.1-kontext-dev",
+  displayName: "FLUX.1 Kontext (edit)",
+  providerCode: "NVIDIA_NIM",
+  credential: "direct",
+  inferPath: "/v1/images/edits",
+  apiKind: "openai_edit",
+  openAiEditModel: "flux.1-kontext-dev",
+  width: 1024,
+  height: 1024,
+  requiresSourceImage: true,
+  requestTimeoutMs: 180_000,
+};
+
+/** @type {ImageModelDefinition} */
+const FLUX_KLEIN_EDIT = {
+  modelKey: "tool/flux.2-klein-4b-edit",
+  displayName: "FLUX.2 Klein 4B (edit)",
+  providerCode: "NVIDIA_NIM",
+  credential: "direct",
+  inferPath: "/v1/images/edits",
+  apiKind: "openai_edit",
+  openAiEditModel: "flux.2-klein-4b",
+  width: 1024,
+  height: 1024,
+  requiresSourceImage: true,
+  maxReferenceImages: 8,
+  requestTimeoutMs: 180_000,
+};
+
+/** @type {ImageModelDefinition} */
+const SD35_CONTROL_EDIT = {
+  modelKey: "tool/stable-diffusion-3.5-large-control",
+  displayName: "SD 3.5 Large (control)",
+  providerCode: "NVIDIA_NIM",
+  credential: "direct",
+  inferPath: "/v1/images/edits",
+  apiKind: "openai_edit",
+  openAiEditModel: "stable-diffusion-3.5-large",
+  width: 1024,
+  height: 1024,
+  requiresSourceImage: true,
+  controlModes: ["canny", "depth"],
+  requestTimeoutMs: 180_000,
+};
+
+/** @type {ImageModelDefinition} */
 const STABLE_DIFFUSION_35_LARGE = {
   modelKey: "stabilityai/stable-diffusion-3.5-large",
   displayName: "Stable Diffusion 3.5 Large",
@@ -101,8 +172,12 @@ const STABLE_DIFFUSION_35_LARGE = {
 const IMAGE_MODELS_BY_KEY = {
   [FLUX_KLEIN_4B.modelKey]: FLUX_KLEIN_4B,
   [QWEN_IMAGE.modelKey]: QWEN_IMAGE,
+  [QWEN_IMAGE_EDIT.modelKey]: QWEN_IMAGE_EDIT,
   [QWEN_IMAGE_EDIT_NVPCB.modelKey]: QWEN_IMAGE_EDIT_NVPCB,
   [STABLE_DIFFUSION_35_LARGE.modelKey]: STABLE_DIFFUSION_35_LARGE,
+  [FLUX_KONTEXT_EDIT.modelKey]: FLUX_KONTEXT_EDIT,
+  [FLUX_KLEIN_EDIT.modelKey]: FLUX_KLEIN_EDIT,
+  [SD35_CONTROL_EDIT.modelKey]: SD35_CONTROL_EDIT,
 };
 
 /**
@@ -116,8 +191,12 @@ function getImageModelDefinition(modelKey) {
 module.exports = {
   FLUX_KLEIN_4B,
   QWEN_IMAGE,
+  QWEN_IMAGE_EDIT,
   QWEN_IMAGE_EDIT_NVPCB,
   STABLE_DIFFUSION_35_LARGE,
+  FLUX_KONTEXT_EDIT,
+  FLUX_KLEIN_EDIT,
+  SD35_CONTROL_EDIT,
   IMAGE_MODELS_BY_KEY,
   getImageModelDefinition,
 };

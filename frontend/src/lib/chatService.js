@@ -14,10 +14,8 @@ import { sleep } from './sleep.js'
  *
  * Explicit Image/Video composer modes go straight to the dedicated generation
  * endpoints. In Chat mode the frontend no longer guesses image/video intent from
- * keywords — it always streams through /api/ai/generations/chat and lets the
- * backend router (routeStudioTurn) decide whether to invoke the image or video
- * tool. This removes the "split brain" where the frontend and backend could
- * disagree on the same prompt.
+ * keywords — it always streams through POST /api/ai/agent and lets the backend
+ * router decide whether to invoke chat, code, image, or video agents.
  *
  * @param {'chat' | 'image' | 'video' | undefined} mode
  * @param {string} text

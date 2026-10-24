@@ -47,7 +47,7 @@ async function readSseStream(reader, signal, onEvent) {
  * @param {(status: string) => void} [input.onStatus]
  */
 export async function streamChatCompletion(input) {
-  const response = await fetch(apiUrl('/api/ai/generations/chat'), {
+  const response = await fetch(apiUrl('/api/ai/agent'), {
     method: 'POST',
     credentials: 'include',
     headers: {

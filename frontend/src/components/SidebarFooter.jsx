@@ -1,4 +1,4 @@
-import { Settings, Boxes } from 'lucide-react'
+import { Settings, Boxes, Wrench } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { SidebarTooltip } from './SidebarTooltip.jsx'
 import { UserProfile } from './UserProfile.jsx'
@@ -21,6 +21,21 @@ function AgentStudioButton({ collapsed }) {
   return (
     <div className={collapsed ? 'flex justify-center' : ''}>
       {collapsed ? <SidebarTooltip label="Agent Studio">{link}</SidebarTooltip> : link}
+    </div>
+  )
+}
+
+function ToolsButton({ collapsed }) {
+  const link = (
+    <Link to="/app/tools" aria-label="Tools" className={collapsed ? iconClass : rowClass}>
+      <Wrench className="h-4 w-4 shrink-0" aria-hidden="true" />
+      {collapsed ? null : <span>Tools</span>}
+    </Link>
+  )
+
+  return (
+    <div className={collapsed ? 'flex justify-center' : ''}>
+      {collapsed ? <SidebarTooltip label="Tools">{link}</SidebarTooltip> : link}
     </div>
   )
 }
@@ -50,12 +65,14 @@ export function SidebarFooter({ collapsed }) {
       {collapsed ? (
         <div className="flex flex-col items-center gap-1">
           <AgentStudioButton collapsed />
+          <ToolsButton collapsed />
           <SettingsButton collapsed />
           <UserProfile collapsed />
         </div>
       ) : (
         <div className="space-y-0.5">
           <AgentStudioButton />
+          <ToolsButton />
           <SettingsButton />
           <UserProfile />
         </div>

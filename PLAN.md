@@ -2,7 +2,7 @@
 
 MyAILab is one studio for three kinds of work: talk through an idea, generate a still, and generate a short video. The same thread holds the conversation and the media. The product is in open beta; access is free until billing is turned on.
 
-**Architecture direction:** The product is moving toward a hybrid multi-agent workspace (`POST /api/ai/agent`, LLM router, orchestrator). Spec: [MYAILAB_HYBRID_AGENT_PLAN.md](MYAILAB_HYBRID_AGENT_PLAN.md). **Implementation order and checklists:** [ROADMAP.md](ROADMAP.md).
+**Architecture direction:** The product is moving toward a hybrid multi-agent workspace (`POST /api/ai/agent`, LLM router, orchestrator). Spec: [MYAILAB_HYBRID_AGENT_PLAN.md](MYAILAB_HYBRID_AGENT_PLAN.md). **Implementation order and checklists:** [ROADMAP.md](ROADMAP.md). **Tools catalog (planned shelf):** [docs/TOOLS_CATALOG.md](docs/TOOLS_CATALOG.md).
 
 Source of truth for the database is [`backend/database.sql`](backend/database.sql). Existing databases also need [`backend/db/patches/007_users_preferences.sql`](backend/db/patches/007_users_preferences.sql), which the API applies on startup.
 
