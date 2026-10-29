@@ -164,7 +164,7 @@ export function ToolsPage() {
                   onChange={(event) => setQuery(event.target.value)}
                   placeholder="Search tools"
                   autoComplete="off"
-                  className="h-10 w-full rounded-[10px] border border-line bg-surface pr-3 pl-9 text-sm text-ink outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-muted focus:border-accent focus:shadow-[0_0_0_3px_rgba(37,99,235,0.16)]"
+                  className="h-10 w-full rounded-[10px] border border-line bg-surface pr-3 pl-9 text-sm text-ink outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-muted focus:border-accent focus:shadow-[0_0_0_3px_rgba(17,17,17,0.1)]"
                 />
               </label>
 

@@ -32,7 +32,7 @@ export function SearchChats({ value, onChange, collapsed, onExpand, inputRef }) 
         placeholder="Search chats"
         autoComplete="off"
         spellCheck={false}
-        className="h-9 w-full rounded-[10px] border border-[var(--sidebar-line)] bg-surface pr-16 pl-9 text-sm text-[var(--sidebar-ink)] transition duration-200 outline-none placeholder:text-[var(--sidebar-muted)] focus:border-accent focus:shadow-[0_0_0_3px_rgba(37,99,235,0.16)]"
+        className="h-9 w-full rounded-[10px] border border-[var(--sidebar-line)] bg-surface pr-16 pl-9 text-sm text-[var(--sidebar-ink)] transition duration-200 outline-none placeholder:text-[var(--sidebar-muted)] focus:border-accent focus:shadow-[0_0_0_3px_rgba(17,17,17,0.1)]"
       />
       {value ? (
         <button

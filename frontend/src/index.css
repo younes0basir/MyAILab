@@ -2,18 +2,18 @@
 
 :root {
   color-scheme: light;
-  --canvas: #f8f9fc;
-  --sidebar: #f3f5f9;
+  --canvas: #f2f2f2;
+  --sidebar: #ececec;
   --surface: #ffffff;
-  --ink: #202124;
-  --muted: #64748b;
-  --line: #e5e7eb;
-  --user: #e8f0fe;
-  --accent: #2563eb;
-  --accent-hover: #1d4ed8;
-  --accent-soft: #e8f0fe;
-  --accent-ink: #ffffff;
-  --hover: rgba(37, 99, 235, 0.08);
+  --ink: #111111;
+  --muted: #838282;
+  --line: #e4e4e4;
+  --user: #ececec;
+  --accent: #111111;
+  --accent-hover: #2a2a2a;
+  --accent-soft: #e7e7e7;
+  --accent-ink: #f2f2f2;
+  --hover: rgba(17, 17, 17, 0.06);
   --danger: #dc2626;
   --success: #16a34a;
   --warning: #f59e0b;
@@ -57,8 +57,8 @@
 }
 
 @theme inline {
-  --font-sans: "Segoe UI Variable", "Segoe UI", "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Segoe UI Variable", "Segoe UI", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Satoshi", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Instrument Serif", Palatino, "Palatino Linotype", serif;
   --font-mono: "Cascadia Code", "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --color-canvas: var(--canvas);
   --color-sidebar: var(--sidebar);
@@ -108,13 +108,21 @@ select {
 }
 
 .landing-input:-webkit-autofill {
-  -webkit-text-fill-color: #202124;
-  caret-color: #202124;
+  -webkit-text-fill-color: #111111;
+  caret-color: #111111;
   box-shadow: 0 0 0 1000px #ffffff inset;
 }
 
+h1,
+h2,
+h3 {
+  font-family: "Clash Display", "Satoshi", sans-serif;
+  letter-spacing: -0.05em;
+}
+
 ::selection {
-  background: rgba(37, 99, 235, 0.18);
+  background: #111111;
+  color: #f2f2f2;
 }
 
 .dark ::selection {
@@ -131,12 +139,12 @@ select {
 }
 
 .sidebar-shell {
-  --sidebar-bg: #f3f5f9;
-  --sidebar-hover: rgba(37, 99, 235, 0.08);
-  --sidebar-active: #e8f0fe;
-  --sidebar-line: #e5e7eb;
-  --sidebar-ink: #202124;
-  --sidebar-muted: #64748b;
+  --sidebar-bg: #ececec;
+  --sidebar-hover: rgba(17, 17, 17, 0.06);
+  --sidebar-active: #e4e4e4;
+  --sidebar-line: #e4e4e4;
+  --sidebar-ink: #111111;
+  --sidebar-muted: #838282;
   background: var(--sidebar-bg);
   color: var(--sidebar-ink);
   border-color: var(--sidebar-line);
@@ -527,15 +535,12 @@ select {
 .studio-glow-orb {
   width: min(880px, 118%);
   height: min(560px, 72%);
-  background: radial-gradient(circle, rgba(37, 99, 235, 0.14) 0%, rgba(37, 99, 235, 0.05) 34%, transparent 68%);
+  background: radial-gradient(circle, rgba(17, 17, 17, 0.08) 0%, rgba(17, 17, 17, 0.03) 34%, transparent 68%);
   filter: blur(6px);
 }
 
 .mica-canvas {
-  background:
-    radial-gradient(ellipse 70% 42% at 50% 0%, rgba(37, 99, 235, 0.09), transparent 58%),
-    radial-gradient(ellipse 50% 36% at 100% 100%, rgba(37, 99, 235, 0.05), transparent 52%),
-    var(--canvas);
+  background: var(--canvas);
 }
 
 .acrylic-panel {
@@ -608,7 +613,7 @@ select {
 .composer-field.is-drag {
   border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
   box-shadow:
-    0 0 0 4px rgba(37, 99, 235, 0.14),
+    0 0 0 4px rgba(17, 17, 17, 0.1),
     0 10px 28px rgba(32, 33, 36, 0.08);
 }
 

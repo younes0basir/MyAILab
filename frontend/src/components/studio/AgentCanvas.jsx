@@ -65,7 +65,7 @@ function AgentNode({ data }) {
       style={{
         ...AGENT_NODE_STYLE,
         borderColor: selected ? ACCENT : LINE,
-        boxShadow: selected ? '0 0 0 3px rgba(37,99,235,0.16)' : '0 1px 2px rgba(32, 33, 36, 0.04)',
+        boxShadow: selected ? '0 0 0 3px rgba(17,17,17,0.12)' : '0 1px 2px rgba(17, 17, 17, 0.04)',
         cursor: 'pointer',
       }}
       onClick={() => selectAgent(data.id)}

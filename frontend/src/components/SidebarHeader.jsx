@@ -19,7 +19,7 @@ export function SidebarHeader({ collapsed, isDesktop, onToggleCollapse, onClose 
       <LogoMark />
       {collapsed ? null : (
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[15px] leading-none font-semibold tracking-tight text-[var(--sidebar-ink)]">MyAILab</p>
+          <p className="truncate text-[15px] leading-none font-semibold tracking-[-0.05em] text-[var(--sidebar-ink)] [font-family:'Clash_Display','Satoshi',sans-serif]">MyAILab</p>
           <p className="mt-1 truncate text-[11px] leading-none text-[var(--sidebar-muted)]">Chat, images, video</p>
         </div>
       )}

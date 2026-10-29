@@ -1,0 +1,399 @@
+.swiss {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scroll-behavior: smooth;
+  scroll-padding-top: 80px;
+  background: #f2f2f2;
+  color: #111111;
+  font-family: "Satoshi", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  font-weight: 500;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.swiss ::selection {
+  background: #111111;
+  color: #f2f2f2;
+}
+
+.swiss a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.swiss a:focus-visible {
+  outline: 1px solid #111111;
+  outline-offset: 3px;
+}
+
+.swiss-display {
+  font-family: "Clash Display", "Satoshi", "Segoe UI", sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  line-height: 0.9;
+}
+
+.swiss-serif {
+  font-family: "Instrument Serif", "Iowan Old Style", Palatino, "Palatino Linotype", serif;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.swiss-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: grid;
+  height: 80px;
+  min-height: 80px;
+  flex-shrink: 0;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  padding: 0 20px;
+  background: rgb(242 242 242 / 0.9);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.swiss-word {
+  justify-self: start;
+  font-size: 22px;
+  line-height: 1;
+  color: #111111;
+}
+
+.swiss-nav {
+  display: none;
+  grid-column: 2;
+  align-items: center;
+  gap: 28px;
+}
+
+.swiss-actions {
+  display: flex;
+  grid-column: 3;
+  align-items: center;
+  justify-self: end;
+  gap: 10px;
+}
+
+.swiss-nav a {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #111111;
+  transition: color 120ms ease;
+}
+
+.swiss-nav a:hover {
+  color: #b6b5b5;
+}
+
+a.swiss-pill,
+button.swiss-pill {
+  display: inline-flex;
+  height: 40px;
+  flex-shrink: 0;
+  align-items: center;
+  padding: 0 22px;
+  border: 1px solid #1e1e1e;
+  border-radius: 9999px;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #111111;
+  transition:
+    background-color 200ms ease,
+    color 200ms ease;
+}
+
+a.swiss-pill:hover,
+button.swiss-pill:hover {
+  background: #1e1e1e;
+  color: #f2f2f2;
+}
+
+a.swiss-pill-solid,
+button.swiss-pill-solid {
+  background: #1e1e1e;
+  color: #f2f2f2;
+}
+
+a.swiss-pill-solid:hover,
+button.swiss-pill-solid:hover {
+  background: transparent;
+  color: #111111;
+}
+
+.swiss-hero {
+  position: relative;
+  display: flex;
+  min-height: 70vh;
+  height: calc(100svh - 80px);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px 72px;
+  text-align: center;
+}
+
+.swiss-echo {
+  position: relative;
+  display: inline-block;
+  font-size: clamp(2.75rem, 11vw, 180px);
+  white-space: nowrap;
+}
+
+.swiss-echo-bg {
+  position: absolute;
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.swiss-kicker {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #b6b5b5;
+}
+
+.swiss-deck {
+  max-width: 28rem;
+  margin-top: 28px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.6;
+  color: #838282;
+}
+
+.swiss-meta {
+  position: absolute;
+  bottom: 28px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #838282;
+}
+
+.swiss-rule {
+  width: 1px;
+  height: 112px;
+  margin: 0 auto;
+  background: rgb(30 30 30 / 0.1);
+}
+
+.swiss-quote {
+  font-size: clamp(2.25rem, 5vw, 3.75rem);
+}
+
+.swiss-h3 {
+  font-size: clamp(1.75rem, 2vw, 2rem);
+  color: #111111;
+}
+
+.swiss-copy {
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.65;
+  color: #111111;
+}
+
+.swiss-frame {
+  position: relative;
+  overflow: hidden;
+  background: #d9d9d9;
+}
+
+.swiss-reveal {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(100% 0 0 0);
+}
+
+.swiss-frame.is-visible .swiss-reveal {
+  animation: swiss-clip 700ms cubic-bezier(0.77, 0, 0.175, 1) forwards;
+}
+
+@keyframes swiss-clip {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.swiss-shot {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(0.2);
+  transform: scale(1);
+  transition:
+    filter 700ms cubic-bezier(0.77, 0, 0.175, 1),
+    transform 700ms cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+.group:hover .swiss-shot {
+  filter: grayscale(0);
+  transform: scale(1.05);
+}
+
+.swiss-veil {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 700ms cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+.group:hover .swiss-veil {
+  opacity: 1;
+}
+
+.swiss-veil-mark {
+  display: grid;
+  width: 132px;
+  height: 132px;
+  place-items: center;
+  border: 1px solid rgb(246 246 246 / 0.85);
+  border-radius: 9999px;
+  color: #f6f6f6;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.swiss-caption {
+  margin-top: 14px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #838282;
+}
+
+.swiss-card {
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+  gap: 28px;
+  padding: 32px;
+  border: 1px solid rgb(30 30 30 / 0.1);
+  background: transparent;
+  transition: background-color 700ms cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+.swiss-card:hover {
+  background: #ffffff;
+}
+
+.swiss-mark {
+  display: grid;
+  width: 64px;
+  height: 64px;
+  place-items: center;
+  border: 1px solid rgb(30 30 30 / 0.15);
+  color: #111111;
+  transition: transform 700ms cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+.swiss-card:hover .swiss-mark {
+  transform: rotate(12deg);
+}
+
+.swiss-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #111111;
+}
+
+.swiss-card .swiss-cta {
+  margin-top: auto;
+}
+
+.swiss-cta svg {
+  transition: transform 700ms cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+.group:hover .swiss-cta svg,
+.swiss-cta:hover svg {
+  transform: translateX(4px);
+}
+
+.swiss-footer {
+  border-top: 1px solid rgb(255 255 255 / 0.05);
+  background: #1e1e1e;
+  color: rgb(246 246 246 / 0.6);
+}
+
+.swiss-footer a:hover {
+  color: #f6f6f6;
+}
+
+.swiss-footer a:focus-visible {
+  outline-color: #f6f6f6;
+}
+
+.swiss-footer .swiss-kicker {
+  color: rgb(246 246 246 / 0.6);
+}
+
+@media (max-width: 720px) {
+  .swiss-pill {
+    height: 36px;
+    padding: 0 12px;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+  }
+}
+
+@media (min-width: 1180px) {
+  .swiss-header {
+    padding: 0 48px;
+  }
+
+  .swiss-nav {
+    display: flex;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swiss {
+    scroll-behavior: auto;
+  }
+
+  .swiss-reveal,
+  .swiss-frame.is-visible .swiss-reveal {
+    clip-path: none;
+    animation: none;
+  }
+
+  .swiss-shot,
+  .swiss-veil,
+  .swiss-mark,
+  .swiss-card,
+  .swiss-cta svg {
+    transition: none;
+  }
+}

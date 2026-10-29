@@ -5,9 +5,9 @@ import { SiteFrame } from '../components/SiteFrame.jsx'
 import { useAuth } from '../auth/AuthContext.jsx'
 import { ApiError } from '../lib/api.js'
 
-const fieldClass = 'landing-input h-12 w-full rounded-[10px] border border-line bg-surface pl-11 pr-4 text-sm text-ink outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-muted focus:border-accent focus:shadow-[0_0_0_4px_rgba(37,99,235,0.14)]'
+const fieldClass = 'landing-input h-12 w-full rounded-sm border border-line bg-surface pl-11 pr-4 text-sm text-ink outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-muted focus:border-accent focus:shadow-[0_0_0_4px_rgba(17,17,17,0.1)]'
 const USERNAME_RE = /^[a-zA-Z0-9_]{3,50}$/
-const socialClass = 'inline-flex h-12 w-full cursor-pointer items-center justify-center gap-3 rounded-[10px] border border-line bg-surface text-sm text-ink transition-colors duration-200 hover:border-[color-mix(in_srgb,var(--accent)_35%,var(--line))] hover:bg-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
+const socialClass = 'inline-flex h-12 w-full cursor-pointer items-center justify-center gap-3 rounded-full border border-line bg-surface text-sm text-ink transition-colors duration-200 hover:border-ink hover:bg-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
 
 function GoogleMark() {
   return (
@@ -85,12 +85,12 @@ export function AuthPage({ mode }) {
 
   return (
     <SiteFrame>
-      <main className="flex w-full flex-1 flex-col px-4 py-6 sm:px-6">
+      <main className="flex w-full flex-1 flex-col px-4 py-10 sm:px-6">
         <form
           onSubmit={onSubmit}
-          className="mx-auto my-auto w-full max-w-[400px] rounded-xl border border-line bg-surface px-6 py-6 shadow-[0_1px_2px_rgba(32,33,36,0.04),0_16px_40px_rgba(32,33,36,0.08)] sm:px-8"
+          className="mx-auto w-full max-w-[400px] border border-[#1e1e1e]/10 bg-surface px-6 py-8 sm:px-8"
         >
-          <h1 className="text-center text-[2rem] leading-none font-semibold tracking-[-0.03em] text-ink">
+          <h1 className="swiss-display text-center text-[2rem] text-ink">
             {isRegister ? 'Créer un compte' : 'Connexion'}
           </h1>
           <p className="mt-3 text-center text-sm leading-relaxed text-muted">
@@ -212,7 +212,7 @@ export function AuthPage({ mode }) {
             type="submit"
             disabled={pending}
             aria-busy={pending}
-            className="mt-7 inline-flex h-12 w-full cursor-pointer items-center justify-center rounded-[10px] bg-accent text-sm font-medium text-accent-ink transition-colors duration-200 hover:bg-accent-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-wait disabled:opacity-70"
+            className="swiss-pill swiss-pill-solid mt-7 w-full cursor-pointer justify-center disabled:cursor-wait disabled:opacity-70"
           >
             {pending ? 'Un instant…' : isRegister ? 'Créer le compte' : 'Se connecter'}
           </button>

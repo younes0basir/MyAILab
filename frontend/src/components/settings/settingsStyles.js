@@ -1,5 +1,5 @@
 export const settingsFieldClass =
-  'h-11 w-full rounded-[10px] border border-line bg-canvas px-3.5 text-sm text-ink outline-none transition-[border-color,box-shadow,background-color] duration-200 placeholder:text-muted/80 hover:border-[color-mix(in_srgb,var(--accent)_28%,var(--line))] focus:border-accent focus:bg-surface focus:shadow-[0_0_0_4px_rgba(37,99,235,0.14)]'
+  'h-11 w-full rounded-[10px] border border-line bg-canvas px-3.5 text-sm text-ink outline-none transition-[border-color,box-shadow,background-color] duration-200 placeholder:text-muted/80 hover:border-[color-mix(in_srgb,var(--accent)_28%,var(--line))] focus:border-accent focus:bg-surface focus:shadow-[0_0_0_4px_rgba(17,17,17,0.1)]'
 
 export const settingsSelectClass =
   `${settingsFieldClass} settings-select cursor-pointer pr-11`
