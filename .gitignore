@@ -10,6 +10,7 @@ Desktop.ini
 .env.production
 .env.staging
 .env.test
+setup-env.bat
 
 # Committed env templates (keep these tracked)
 !.env.example
