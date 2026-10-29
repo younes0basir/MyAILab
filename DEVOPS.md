@@ -2,7 +2,7 @@
 
 Méthode pour le cours, adaptée au dépôt tel qu’il est aujourd’hui : frontend React + Vite, API Express 5 (Node 20), Postgres, médias Cloudinary. Aucun Dockerfile et aucun workflow CI n’existent encore. L’endpoint `GET /api/health` et le lint frontend (`oxlint`) sont les deux points d’appui déjà en place. Le frontend appelle déjà `/api` en chemin relatif quand `VITE_API_URL` est vide (`frontend/src/config/env.js`), donc un reverse proxy sur le laptop suffit pour la démo.
 
-Équipe : **Wajih**, **Younes**, **Adnanae**, **Radouane**.
+Équipe : **Wajih**, **Younes**, **Adnane**, **Radouane**.
 
 Le serveur de démo est **le laptop du groupe**, temporairement, via Docker. Il n’y a pas de VM cloud. Tout l’outillage est gratuit ou open source.
 
