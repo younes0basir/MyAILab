@@ -19,7 +19,7 @@ export function SettingsToast({ message, onDone }) {
   return (
     <div
       role="status"
-      className={`pointer-events-none fixed top-[4.25rem] left-1/2 z-[70] flex -translate-x-1/2 items-center gap-2 rounded-full border border-line bg-surface/95 px-4 py-2.5 text-sm font-medium text-ink panel-shadow backdrop-blur-md ${
+      className={`pointer-events-none fixed top-[4.75rem] left-1/2 z-[70] flex -translate-x-1/2 items-center gap-2.5 rounded-2xl border border-line bg-surface/95 px-4 py-2.5 text-sm font-medium text-ink shadow-[0_16px_40px_color-mix(in_srgb,var(--ink)_16%,transparent)] backdrop-blur-md ${
         exiting ? 'settings-toast--exit' : 'settings-toast'
       }`}
     >

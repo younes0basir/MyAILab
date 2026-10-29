@@ -32,11 +32,11 @@ export function categoryMeta(category) {
 export function providerAccentClass(category) {
   switch (category) {
     case 'image':
-      return 'from-[#76b900]/15 to-transparent border-[#76b900]/25'
+      return 'from-accent-soft to-transparent border-line'
     case 'chat':
-      return 'from-[color-mix(in_srgb,var(--ink)_8%,transparent)] to-transparent border-line'
+      return 'from-accent-soft/70 to-transparent border-line'
     case 'video':
-      return 'from-[#6366f1]/12 to-transparent border-[#6366f1]/20'
+      return 'from-accent-soft to-transparent border-line'
     default:
       return 'from-transparent to-transparent border-line'
   }

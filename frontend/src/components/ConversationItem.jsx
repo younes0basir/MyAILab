@@ -38,7 +38,7 @@ export function ConversationItem({
           />
         </form>
       ) : (
-        <div className={`group flex h-10 items-center gap-1 rounded-lg px-2 transition-colors duration-150 ${active ? 'bg-[var(--sidebar-active)]' : 'hover:bg-[var(--sidebar-hover)]'}`}>
+        <div className={`group flex h-10 items-center gap-1 rounded-[10px] px-2 transition-colors duration-200 ${active ? 'bg-[var(--sidebar-active)]' : 'hover:bg-[var(--sidebar-hover)]'}`}>
           {showPin ? <Pin className="h-3.5 w-3.5 shrink-0 text-[var(--sidebar-muted)]" aria-hidden="true" /> : null}
           <button
             type="button"

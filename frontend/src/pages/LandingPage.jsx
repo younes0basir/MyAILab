@@ -11,26 +11,23 @@ export function LandingPage() {
 
   return (
     <SiteFrame>
-      <main id="produit" className="flex flex-1 flex-col items-center justify-center px-6 pb-28 text-center">
-        <h1
-          className="font-serif text-[clamp(3.4rem,10vw,7.25rem)] leading-[0.92] tracking-[-0.035em] text-white"
-          style={{ fontWeight: 450 }}
-        >
+      <main id="produit" className="flex min-w-0 flex-1 flex-col items-center justify-center px-4 pb-16 text-center sm:px-6 sm:pb-28">
+        <h1 className="text-[clamp(2.75rem,8vw,5.5rem)] leading-[0.95] font-semibold tracking-[-0.035em] text-ink">
           MyAILab
         </h1>
-        <p className="mt-5 max-w-[34rem] text-[15px] leading-relaxed text-white/72">
+        <p className="mt-5 max-w-[34rem] text-[15px] leading-relaxed text-muted">
           Parle, crée une image, tourne un clip.
         </p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <Link
             to={start}
-            className="inline-flex h-11 items-center rounded-full bg-white px-5 text-sm font-medium text-[#111] transition-transform hover:scale-[1.02] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            className="inline-flex h-11 items-center rounded-[10px] bg-accent px-5 text-sm font-medium text-accent-ink transition-[background-color,transform] duration-200 hover:bg-accent-hover active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             Commencer
           </Link>
           <a
             href="#exemples"
-            className="inline-flex h-11 items-center gap-2 rounded-full border border-white/15 bg-black/40 px-5 text-sm text-white backdrop-blur-sm transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            className="inline-flex h-11 items-center gap-2 rounded-[10px] border border-line bg-surface/80 px-5 text-sm text-ink shadow-sm backdrop-blur-sm transition-colors duration-200 hover:bg-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             Voir un exemple
             <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden="true" />
@@ -39,18 +36,18 @@ export function LandingPage() {
       </main>
 
       <footer className="relative z-10 px-6 pb-10 text-center">
-        <div id="exemples" className="mx-auto max-w-lg rounded-3xl border border-white/10 bg-black/40 px-5 py-5 backdrop-blur-md">
-          <p className="text-[13px] text-white/80">
+        <div id="exemples" className="acrylic-panel mx-auto max-w-lg rounded-xl border border-line px-5 py-5 shadow-[0_1px_2px_rgba(32,33,36,0.04),0_8px_24px_rgba(32,33,36,0.06)]">
+          <p className="text-[13px] text-ink">
             Chat, image et vidéo dans le même fil.
           </p>
           <ul className="mt-4 flex flex-wrap items-center justify-center gap-2">
             {MODES.map((mode) => (
-              <li key={mode} className="rounded-full border border-white/10 bg-white/5 px-4 py-1.5 font-serif text-[15px] tracking-tight text-white" style={{ fontWeight: 450 }}>
+              <li key={mode} className="rounded-full border border-line bg-accent-soft px-4 py-1.5 text-[13px] font-medium tracking-tight text-accent">
                 {mode}
               </li>
             ))}
           </ul>
-          <p id="tarifs" className="mt-4 text-[12px] tracking-wide text-white/55">
+          <p id="tarifs" className="mt-4 text-[12px] tracking-wide text-muted">
             Bêta ouverte — l’accès est gratuit pour l’instant.
           </p>
         </div>

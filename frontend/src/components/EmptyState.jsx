@@ -4,7 +4,7 @@ export function EmptyState({ name }) {
     : 'Bonjour, que voulez-vous savoir ?'
 
   return (
-    <h1 className="hero-greeting text-center text-[1.7rem] leading-tight font-medium tracking-tight text-balance text-[#F5F5F0] sm:text-[2.05rem]">
+    <h1 className="hero-greeting px-1 text-center text-[1.45rem] leading-tight font-semibold tracking-tight text-balance break-words text-ink sm:text-[2.05rem]">
       {greeting}
     </h1>
   )

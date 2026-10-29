@@ -240,7 +240,7 @@ export function ApiKeysSection({ preferOwnKeys, onPreferOwnKeysChange, onNotice 
 
       {connectedCount === catalog.length && catalog.length > 0 ? (
         <p className="flex items-center gap-2 rounded-xl border border-line bg-canvas/40 px-3 py-2 text-sm text-ink">
-          <CheckCircle2 className="h-4 w-4 text-[#2d8a4e]" aria-hidden="true" />
+          <CheckCircle2 className="h-4 w-4 text-success" aria-hidden="true" />
           All providers connected. Toggle each card to choose your key vs platform fallback.
         </p>
       ) : null}

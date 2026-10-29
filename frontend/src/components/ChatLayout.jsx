@@ -10,7 +10,6 @@ import { ChatComposer } from './ChatComposer.jsx'
 import { ChatHeader } from './ChatHeader.jsx'
 import { ConfirmDialog } from './ConfirmDialog.jsx'
 import { EmptyState } from './EmptyState.jsx'
-import GradientWaves from './GradientWaves.jsx'
 import { Sidebar } from './Sidebar.jsx'
 
 export function ChatLayout() {
@@ -138,7 +137,7 @@ export function ChatLayout() {
     : (mobileOpen ? 'Close sidebar' : 'Open sidebar')
 
   return (
-    <div className="flex h-dvh overflow-hidden bg-canvas text-ink">
+    <div className="flex h-dvh w-full min-w-0 max-w-full overflow-hidden bg-canvas text-ink">
       <Sidebar
         conversations={chat.sidebarConversations}
         activeId={chat.activeConversation?.id ?? null}
@@ -157,29 +156,7 @@ export function ChatLayout() {
       />
       <main className="relative flex min-w-0 flex-1 flex-col overflow-hidden">
         {isEmpty ? (
-          <GradientWaves
-            horizonColor="#000000"
-            waveColor="#FF9FFC"
-            crestColor="#FFFFFF"
-            speed={0.65}
-            amplitude={3}
-            waveScale={0.6}
-            waveRatio={0.9}
-            swell={35}
-            turbulence={20}
-            tilt={1.11}
-            zoom={1.0}
-            height={5.5}
-            fogDepth={15}
-            detail="low"
-            brightness={1.0}
-            opacity={1.0}
-            mouseInteraction={false}
-            parallaxStrength={0.5}
-            grain
-            grainIntensity={0.05}
-            className="pointer-events-none absolute inset-0 z-0"
-          />
+          <div className="mica-canvas pointer-events-none absolute inset-0 z-0" aria-hidden="true" />
         ) : (
           <div className={`studio-glow ${launching ? 'is-live is-pulse' : ''}`} aria-hidden="true">
             <div className="studio-glow-orb" />

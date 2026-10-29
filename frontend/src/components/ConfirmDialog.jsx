@@ -37,14 +37,14 @@ export function ConfirmDialog({ title, body, confirmLabel, onConfirm, onCancel }
   }, [onCancel])
 
   return (
-    <div className="fixed inset-0 z-[60] grid place-items-center bg-ink/30 p-4" onMouseDown={onCancel}>
+    <div className="fixed inset-0 z-[60] grid place-items-center bg-ink/20 p-4 backdrop-blur-[6px]" onMouseDown={onCancel}>
       <div
         ref={ref}
         role="dialog"
         aria-modal="true"
         aria-labelledby="confirm-title"
         aria-describedby="confirm-body"
-        className="panel-shadow w-full max-w-sm rounded-2xl border border-line bg-surface p-5"
+        className="panel-shadow w-full max-w-sm rounded-xl border border-line bg-surface p-5"
         onMouseDown={(event) => event.stopPropagation()}
       >
         <h2 id="confirm-title" className="text-base font-semibold tracking-tight">{title}</h2>
@@ -61,7 +61,7 @@ export function ConfirmDialog({ title, body, confirmLabel, onConfirm, onCancel }
           <button
             type="button"
             onClick={onConfirm}
-            className="h-10 cursor-pointer rounded-xl bg-[#8c2f2c] px-3 text-sm font-medium text-white transition-opacity duration-150 hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            className="h-10 cursor-pointer rounded-[10px] bg-danger px-3 text-sm font-medium text-white transition-opacity duration-200 hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger"
           >
             {confirmLabel}
           </button>

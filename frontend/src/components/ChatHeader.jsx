@@ -4,7 +4,7 @@ import { iconButtonClass } from '../lib/styles.js'
 
 export const ChatHeader = memo(function ChatHeader({ onToggleSidebar, sidebarLabel, onShare }) {
   return (
-    <header className="relative z-10 flex h-14 shrink-0 items-center gap-1 px-2 sm:px-3">
+    <header className="acrylic-panel relative z-10 flex h-14 shrink-0 items-center gap-1 border-b border-line px-2 sm:px-3">
       <button
         type="button"
         aria-label={sidebarLabel}

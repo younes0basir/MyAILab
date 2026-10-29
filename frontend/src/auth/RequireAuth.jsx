@@ -6,7 +6,7 @@ export function RequireAuth({ children }) {
   const location = useLocation()
 
   if (!ready) {
-    return <div className="min-h-full bg-[#050605]" />
+    return <div className="min-h-full bg-canvas" />
   }
   if (!user) {
     return <Navigate to="/login" replace state={{ from: location.pathname }} />

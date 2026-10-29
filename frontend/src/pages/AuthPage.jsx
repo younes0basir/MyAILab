@@ -5,9 +5,9 @@ import { SiteFrame } from '../components/SiteFrame.jsx'
 import { useAuth } from '../auth/AuthContext.jsx'
 import { ApiError } from '../lib/api.js'
 
-const fieldClass = 'landing-input h-12 w-full rounded-2xl border border-white/10 bg-[#161615] pl-11 pr-4 text-sm text-white outline-none transition-colors placeholder:text-white/28 focus:border-white/45'
+const fieldClass = 'landing-input h-12 w-full rounded-[10px] border border-line bg-surface pl-11 pr-4 text-sm text-ink outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-muted focus:border-accent focus:shadow-[0_0_0_4px_rgba(37,99,235,0.14)]'
 const USERNAME_RE = /^[a-zA-Z0-9_]{3,50}$/
-const socialClass = 'inline-flex h-12 w-full cursor-pointer items-center justify-center gap-3 rounded-2xl border border-white/10 bg-[#161615] text-sm text-white transition-colors hover:border-white/30 hover:bg-[#1c1c1b] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
+const socialClass = 'inline-flex h-12 w-full cursor-pointer items-center justify-center gap-3 rounded-[10px] border border-line bg-surface text-sm text-ink transition-colors duration-200 hover:border-[color-mix(in_srgb,var(--accent)_35%,var(--line))] hover:bg-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
 
 function GoogleMark() {
   return (
@@ -22,7 +22,7 @@ function GoogleMark() {
 
 function GitHubMark() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" className="text-white">
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" className="text-ink">
       <path fill="currentColor" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.56 9.56 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2z" />
     </svg>
   )
@@ -85,15 +85,15 @@ export function AuthPage({ mode }) {
 
   return (
     <SiteFrame>
-      <main className="flex flex-1 items-center justify-center px-4 py-8 sm:px-6">
+      <main className="flex w-full flex-1 flex-col px-4 py-6 sm:px-6">
         <form
           onSubmit={onSubmit}
-          className="w-full max-w-[400px] rounded-3xl border border-white/10 bg-[#10100f] px-6 py-8 shadow-[0_30px_80px_rgba(0,0,0,0.55)] sm:px-8"
+          className="mx-auto my-auto w-full max-w-[400px] rounded-xl border border-line bg-surface px-6 py-6 shadow-[0_1px_2px_rgba(32,33,36,0.04),0_16px_40px_rgba(32,33,36,0.08)] sm:px-8"
         >
-          <h1 className="text-center font-serif text-[2.5rem] leading-none tracking-[-0.03em] text-white" style={{ fontWeight: 450 }}>
+          <h1 className="text-center text-[2rem] leading-none font-semibold tracking-[-0.03em] text-ink">
             {isRegister ? 'Créer un compte' : 'Connexion'}
           </h1>
-          <p className="mt-3 text-center text-sm leading-relaxed text-white/60">
+          <p className="mt-3 text-center text-sm leading-relaxed text-muted">
             {isRegister ? 'Google, GitHub, ou un email.' : 'Entre pour retrouver tes conversations.'}
           </p>
 
@@ -109,16 +109,16 @@ export function AuthPage({ mode }) {
           </div>
 
           <div className="mt-6 flex items-center gap-3" aria-hidden="true">
-            <span className="h-px flex-1 bg-white/10" />
-            <span className="text-xs tracking-wide text-white/40">ou</span>
-            <span className="h-px flex-1 bg-white/10" />
+            <span className="h-px flex-1 bg-line" />
+            <span className="text-xs tracking-wide text-muted">ou</span>
+            <span className="h-px flex-1 bg-line" />
           </div>
 
           {isRegister ? (
             <div className="mt-6">
-              <label htmlFor="username" className="text-[13px] text-white/70">Nom d'utilisateur</label>
+              <label htmlFor="username" className="text-[13px] font-medium text-ink">Nom d'utilisateur</label>
               <div className="relative mt-2">
-                <UserRound size={16} strokeWidth={1.75} aria-hidden="true" className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-white/40" />
+                <UserRound size={16} strokeWidth={1.75} aria-hidden="true" className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-muted" />
                 <input
                   id="username"
                   type="text"
@@ -135,7 +135,7 @@ export function AuthPage({ mode }) {
                   className={fieldClass}
                 />
               </div>
-              <p className={`mt-2 text-[12px] ${username.length === 0 ? 'text-white/40' : usernameReady ? 'text-[#b6f5a8]' : 'text-white/55'}`}>
+              <p className={`mt-2 text-[12px] ${username.length === 0 ? 'text-muted' : usernameReady ? 'text-success' : 'text-warning'}`}>
                 {username.length === 0
                   ? '3 à 50 caractères : lettres, chiffres, _.'
                   : usernameReady
@@ -148,9 +148,9 @@ export function AuthPage({ mode }) {
           ) : null}
 
           <div className={isRegister ? 'mt-4' : 'mt-6'}>
-            <label htmlFor="email" className="text-[13px] text-white/70">Email</label>
+            <label htmlFor="email" className="text-[13px] font-medium text-ink">Email</label>
             <div className="relative mt-2">
-              <Mail size={16} strokeWidth={1.75} aria-hidden="true" className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-white/40" />
+              <Mail size={16} strokeWidth={1.75} aria-hidden="true" className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-muted" />
               <input
                 id="email"
                 type="email"
@@ -167,9 +167,9 @@ export function AuthPage({ mode }) {
           </div>
 
           <div className="mt-4">
-            <label htmlFor="password" className="text-[13px] text-white/70">Mot de passe</label>
+            <label htmlFor="password" className="text-[13px] font-medium text-ink">Mot de passe</label>
             <div className="relative mt-2">
-              <Lock size={16} strokeWidth={1.75} aria-hidden="true" className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-white/40" />
+              <Lock size={16} strokeWidth={1.75} aria-hidden="true" className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-muted" />
               <input
                 id="password"
                 type={showPassword ? 'text' : 'password'}
@@ -186,13 +186,13 @@ export function AuthPage({ mode }) {
                 type="button"
                 onClick={() => setShowPassword((value) => !value)}
                 aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
-                className="absolute top-1/2 right-1.5 grid h-9 w-9 -translate-y-1/2 cursor-pointer place-items-center rounded-full text-white/45 transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                className="absolute top-1/2 right-1.5 grid h-9 w-9 -translate-y-1/2 cursor-pointer place-items-center rounded-full text-muted transition-colors duration-200 hover:bg-hover hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
                 {showPassword ? <EyeOff size={16} strokeWidth={1.75} /> : <Eye size={16} strokeWidth={1.75} />}
               </button>
             </div>
             {isRegister ? (
-              <p className={`mt-2 text-[12px] ${password.length === 0 ? 'text-white/40' : passwordReady ? 'text-[#b6f5a8]' : 'text-white/55'}`}>
+              <p className={`mt-2 text-[12px] ${password.length === 0 ? 'text-muted' : passwordReady ? 'text-success' : 'text-warning'}`}>
                 {password.length === 0
                   ? '8 caractères minimum.'
                   : passwordReady
@@ -203,7 +203,7 @@ export function AuthPage({ mode }) {
           </div>
 
           {error ? (
-            <p className="mt-4 rounded-2xl border border-[#ffb4ae]/25 bg-[#ffb4ae]/10 px-3 py-2 text-sm text-[#ffd0cc]" role="alert">
+            <p className="mt-4 rounded-[10px] border border-danger/25 bg-danger/8 px-3 py-2 text-sm text-danger" role="alert">
               {error}
             </p>
           ) : null}
@@ -212,17 +212,17 @@ export function AuthPage({ mode }) {
             type="submit"
             disabled={pending}
             aria-busy={pending}
-            className="mt-7 inline-flex h-12 w-full cursor-pointer items-center justify-center rounded-2xl bg-white text-sm font-medium text-[#111] transition-colors hover:bg-white/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-wait disabled:opacity-70"
+            className="mt-7 inline-flex h-12 w-full cursor-pointer items-center justify-center rounded-[10px] bg-accent text-sm font-medium text-accent-ink transition-colors duration-200 hover:bg-accent-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-wait disabled:opacity-70"
           >
             {pending ? 'Un instant…' : isRegister ? 'Créer le compte' : 'Se connecter'}
           </button>
 
-          <p className="mt-5 text-center text-sm text-white/60">
+          <p className="mt-5 text-center text-sm text-muted">
             {isRegister ? 'Déjà un compte ? ' : 'Pas encore de compte ? '}
             <Link
               to={isRegister ? '/login' : '/register'}
               state={location.state}
-              className="text-white underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              className="font-medium text-accent underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               {isRegister ? 'Se connecter' : 'Créer un compte'}
             </Link>

@@ -68,7 +68,7 @@ export const Sidebar = memo(function Sidebar({
         <button
           type="button"
           aria-label="Close sidebar"
-          className="fixed inset-0 z-30 bg-black/50 md:hidden"
+          className="fixed inset-0 z-30 bg-ink/20 backdrop-blur-sm md:hidden"
           onClick={onClose}
         />
       ) : null}

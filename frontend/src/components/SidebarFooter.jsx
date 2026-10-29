@@ -1,21 +1,26 @@
 import { Settings, Boxes, Wrench } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { NavLink } from 'react-router-dom'
 import { SidebarTooltip } from './SidebarTooltip.jsx'
 import { UserProfile } from './UserProfile.jsx'
 
-const rowClass = 'flex h-10 w-full cursor-pointer items-center gap-2 rounded-xl px-2 text-sm text-[var(--sidebar-ink)] transition-colors duration-150 hover:bg-[var(--sidebar-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sidebar-ink)]'
-const iconClass = 'inline-flex h-10 w-11 cursor-pointer items-center justify-center rounded-xl text-[var(--sidebar-muted)] transition-colors duration-150 hover:bg-[var(--sidebar-hover)] hover:text-[var(--sidebar-ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sidebar-ink)]'
+const rowClass = 'flex h-10 w-full cursor-pointer items-center gap-2 rounded-[10px] px-2 text-sm text-[var(--sidebar-ink)] transition-colors duration-200 hover:bg-[var(--sidebar-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
+const iconClass = 'inline-flex h-10 w-11 cursor-pointer items-center justify-center rounded-[10px] text-[var(--sidebar-muted)] transition-colors duration-200 hover:bg-[var(--sidebar-hover)] hover:text-[var(--sidebar-ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
+
+function navClass(collapsed) {
+  return ({ isActive }) =>
+    `${collapsed ? iconClass : rowClass}${isActive ? ' bg-[var(--sidebar-active)]' : ''}`
+}
 
 function AgentStudioButton({ collapsed }) {
   const link = (
-    <Link
+    <NavLink
       to="/app/agents"
       aria-label="Agent Studio"
-      className={collapsed ? iconClass : rowClass}
+      className={navClass(collapsed)}
     >
       <Boxes className="h-4 w-4 shrink-0" aria-hidden="true" />
       {collapsed ? null : <span>Agent Studio</span>}
-    </Link>
+    </NavLink>
   )
 
   return (
@@ -27,10 +32,10 @@ function AgentStudioButton({ collapsed }) {
 
 function ToolsButton({ collapsed }) {
   const link = (
-    <Link to="/app/tools" aria-label="Tools" className={collapsed ? iconClass : rowClass}>
+    <NavLink to="/app/tools" aria-label="Tools" className={navClass(collapsed)}>
       <Wrench className="h-4 w-4 shrink-0" aria-hidden="true" />
       {collapsed ? null : <span>Tools</span>}
-    </Link>
+    </NavLink>
   )
 
   return (
@@ -42,14 +47,14 @@ function ToolsButton({ collapsed }) {
 
 function SettingsButton({ collapsed }) {
   const link = (
-    <Link
+    <NavLink
       to="/app/settings"
       aria-label="Account settings"
-      className={collapsed ? iconClass : rowClass}
+      className={navClass(collapsed)}
     >
       <Settings className="h-4 w-4 shrink-0" aria-hidden="true" />
       {collapsed ? null : <span>Settings</span>}
-    </Link>
+    </NavLink>
   )
 
   return (

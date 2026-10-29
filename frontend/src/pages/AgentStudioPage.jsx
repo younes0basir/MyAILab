@@ -19,29 +19,31 @@ function SegmentedControls() {
     <div
       role="tablist"
       aria-label="Agent Studio view"
-      className="inline-flex items-center rounded-xl border border-line bg-canvas p-0.5"
+      className="inline-flex w-full min-w-0 items-center rounded-xl border border-line bg-canvas p-0.5 sm:w-auto"
     >
       <button
         type="button"
         role="tab"
         aria-selected={view === 'world'}
         onClick={() => setView('world')}
-        className={`h-9 cursor-pointer rounded-lg px-3 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
+        className={`h-8 min-w-0 flex-1 cursor-pointer rounded-lg px-2 text-xs font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:h-9 sm:flex-none sm:px-3 sm:text-sm ${
           view === 'world' ? 'bg-surface text-ink shadow-[0_1px_2px_rgba(0,0,0,0.08)]' : 'text-muted hover:text-ink'
         }`}
       >
-        Agent World
+        <span className="sm:hidden">World</span>
+        <span className="hidden sm:inline">Agent World</span>
       </button>
       <button
         type="button"
         role="tab"
         aria-selected={view === 'canvas'}
         onClick={() => setView('canvas')}
-        className={`h-9 cursor-pointer rounded-lg px-3 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
+        className={`h-8 min-w-0 flex-1 cursor-pointer rounded-lg px-2 text-xs font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:h-9 sm:flex-none sm:px-3 sm:text-sm ${
           view === 'canvas' ? 'bg-surface text-ink shadow-[0_1px_2px_rgba(0,0,0,0.08)]' : 'text-muted hover:text-ink'
         }`}
       >
-        Agent Canvas
+        <span className="sm:hidden">Canvas</span>
+        <span className="hidden sm:inline">Agent Canvas</span>
       </button>
     </div>
   )
@@ -54,17 +56,17 @@ function LiveStatusBadge() {
     <span
       className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs ${
         live
-          ? 'border-[color-mix(in_srgb,#3a8a3a_40%,var(--line))] bg-[color-mix(in_srgb,#3a8a3a_10%,var(--surface))] text-[#3a8a3a]'
+          ? 'border-success/30 bg-success/10 text-success'
           : 'border-line bg-canvas text-muted'
       }`}
       title={live ? 'Live status available' : 'No live status — the backend does not expose it'}
     >
       <span
-        className={`inline-block h-1.5 w-1.5 rounded-full ${live ? 'bg-[#3a8a3a]' : 'bg-muted'}`}
+        className={`inline-block h-1.5 w-1.5 rounded-full ${live ? 'bg-success' : 'bg-muted'}`}
         aria-hidden="true"
       />
-      {live ? 'Live' : 'No live status'}
-      {loadedAt ? ` · updated ${new Date(loadedAt).toLocaleTimeString()}` : ''}
+      <span className="truncate">{live ? 'Live' : 'No live status'}</span>
+      {loadedAt ? <span className="hidden truncate xl:inline">{` · ${new Date(loadedAt).toLocaleTimeString()}`}</span> : null}
     </span>
   )
 }
@@ -73,26 +75,28 @@ function StudioShell() {
   const { view, loading, error, reload } = useAgentStudio()
 
   return (
-    <div className="flex h-dvh flex-col bg-canvas text-ink">
-      <header className="flex h-14 shrink-0 items-center gap-2 border-b border-line bg-canvas/95 px-3 backdrop-blur-sm sm:px-4">
-        <Link
-          to="/app"
-          className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-muted transition-colors hover:bg-hover hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-          aria-label="Back to chat"
-        >
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        </Link>
-        <h1 className="text-sm font-semibold tracking-tight">Agent Studio</h1>
-        <div className="ml-2 hidden sm:block">
-          <LiveStatusBadge />
+    <div className="flex h-dvh min-w-0 flex-col overflow-hidden bg-canvas text-ink">
+      <header className="acrylic-panel flex shrink-0 flex-col gap-2 border-b border-line px-3 py-2 sm:flex-row sm:flex-wrap sm:items-center sm:px-4 lg:h-14 lg:flex-nowrap">
+        <div className="flex min-w-0 items-center gap-2">
+          <Link
+            to="/app"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] text-muted transition-colors hover:bg-hover hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            aria-label="Back to chat"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          </Link>
+          <h1 className="min-w-0 truncate text-sm font-semibold tracking-tight">Agent Studio</h1>
+          <div className="ml-1 hidden min-w-0 lg:block">
+            <LiveStatusBadge />
+          </div>
         </div>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="flex min-w-0 items-center gap-2 sm:ml-auto">
           <SegmentedControls />
           {error ? (
             <button
               type="button"
               onClick={reload}
-              className="inline-flex h-9 cursor-pointer items-center rounded-xl border border-line bg-surface px-3 text-sm font-medium transition-colors hover:bg-hover"
+              className="inline-flex h-9 shrink-0 cursor-pointer items-center rounded-[10px] border border-line bg-surface px-3 text-sm font-medium transition-colors hover:bg-hover"
             >
               Retry
             </button>

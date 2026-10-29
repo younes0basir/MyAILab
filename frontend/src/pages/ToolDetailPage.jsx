@@ -163,24 +163,24 @@ export function ToolDetailPage() {
     result && result.kind === 'chat' && typeof result.text === 'string' ? result.text : ''
 
   return (
-    <div className="flex min-h-full flex-col bg-canvas text-ink">
-      <header className="border-b border-line bg-surface/80 px-4 py-4 backdrop-blur-sm md:px-8">
-        <div className="mx-auto flex max-w-2xl items-center gap-3">
+    <div className="flex min-h-dvh min-w-0 flex-col overflow-x-clip bg-canvas text-ink">
+      <header className="acrylic-panel sticky top-0 z-20 border-b border-line">
+        <div className="mx-auto flex w-full max-w-2xl items-center gap-3 px-4 py-3 sm:px-6">
           <Link
             to="/app/tools"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-muted transition-colors hover:bg-hover hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] text-muted transition-colors duration-200 hover:bg-hover hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             aria-label="Back to tools"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           </Link>
           <div className="min-w-0">
             <h1 className="truncate text-lg font-semibold">{tool?.displayName ?? 'Tool'}</h1>
-            {tool?.description ? <p className="truncate text-sm text-muted">{tool.description}</p> : null}
+            {tool?.description ? <p className="line-clamp-2 text-sm text-muted">{tool.description}</p> : null}
           </div>
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-8 md:px-8">
+      <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-6 sm:py-8">
         {loading ? (
           <div className="flex items-center gap-2 text-muted">
             <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
@@ -189,7 +189,7 @@ export function ToolDetailPage() {
         ) : null}
 
         {!loading && error ? (
-          <p className="rounded-xl border border-line bg-surface px-4 py-3 text-sm text-red-600">{error}</p>
+          <p className="rounded-xl border border-danger/25 bg-danger/5 px-4 py-3 text-sm text-danger">{error}</p>
         ) : null}
 
         {!loading && tool && tool.status === 'planned' ? (
@@ -199,7 +199,7 @@ export function ToolDetailPage() {
         ) : null}
 
         {!loading && tool && tool.status === 'active' ? (
-          <form onSubmit={onSubmit} className="space-y-5">
+          <form onSubmit={onSubmit} className="space-y-5 rounded-xl border border-line bg-surface p-4 shadow-[0_1px_2px_rgba(32,33,36,0.04)] sm:p-6">
             {tool.inputs?.map((field) => {
               if (field.type === 'image') {
                 return (
@@ -213,13 +213,13 @@ export function ToolDetailPage() {
                       type="file"
                       accept="image/png,image/jpeg,image/webp"
                       onChange={onImageChange}
-                      className="block w-full text-sm text-muted file:mr-3 file:rounded-lg file:border-0 file:bg-accent file:px-3 file:py-2 file:text-sm file:font-medium file:text-accent-ink"
+                      className="block w-full max-w-full text-sm text-muted file:mr-3 file:rounded-[10px] file:border-0 file:bg-accent file:px-3 file:py-2 file:text-sm file:font-medium file:text-accent-ink"
                     />
                     {imagePreview ? (
                       <img
                         src={imagePreview}
                         alt=""
-                        className="mt-3 max-h-48 rounded-xl border border-line object-contain"
+                        className="mt-3 max-h-48 w-full rounded-xl border border-line object-contain"
                       />
                     ) : null}
                   </div>
@@ -238,7 +238,7 @@ export function ToolDetailPage() {
                       onChange={(event) =>
                         setValues((prev) => ({ ...prev, [field.key]: event.target.value }))
                       }
-                      className="h-10 w-full rounded-xl border border-line bg-surface px-3 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                      className="h-10 w-full min-w-0 rounded-[10px] border border-line bg-canvas px-3 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                     >
                       {(field.options ?? []).map((option) => (
                         <option key={option.value} value={option.value}>
@@ -260,6 +260,8 @@ export function ToolDetailPage() {
                   </label>
                   <Input
                     id={`tool-${field.key}`}
+                    type={field.type === 'number' ? 'number' : multiline ? undefined : 'text'}
+                    inputMode={field.type === 'number' ? 'decimal' : undefined}
                     required={Boolean(field.required)}
                     placeholder={field.placeholder}
                     rows={multiline ? 4 : undefined}
@@ -267,7 +269,7 @@ export function ToolDetailPage() {
                     onChange={(event) =>
                       setValues((prev) => ({ ...prev, [field.key]: event.target.value }))
                     }
-                    className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                    className="w-full min-w-0 rounded-[10px] border border-line bg-canvas px-3 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                   />
                   {field.hint ? <p className="mt-1 text-xs text-muted">{field.hint}</p> : null}
                 </div>
@@ -275,13 +277,14 @@ export function ToolDetailPage() {
             })}
 
             {runError ? (
-              <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{runError}</p>
+              <p className="rounded-xl border border-danger/25 bg-danger/5 px-4 py-3 text-sm text-danger">{runError}</p>
             ) : null}
 
+            <div className="sticky bottom-0 -mx-4 border-t border-line bg-surface/95 px-4 py-3 backdrop-blur-md sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0">
             <button
               type="submit"
               disabled={running}
-              className="inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-xl bg-accent px-5 text-sm font-medium text-accent-ink transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+              className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-accent px-5 text-sm font-medium text-accent-ink transition-colors duration-200 hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:h-10 sm:w-auto"
             >
               {running ? (
                 <>
@@ -292,6 +295,7 @@ export function ToolDetailPage() {
                 'Run tool'
               )}
             </button>
+            </div>
           </form>
         ) : null}
 
@@ -329,7 +333,7 @@ export function ToolDetailPage() {
         {chatText ? (
           <div className="mt-10">
             <h2 className="mb-3 text-sm font-semibold">Result</h2>
-            <div className="rounded-2xl border border-line bg-surface px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap">
+            <div className="rounded-xl border border-line bg-surface px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap shadow-[0_1px_2px_rgba(32,33,36,0.04)]">
               {chatText}
             </div>
           </div>

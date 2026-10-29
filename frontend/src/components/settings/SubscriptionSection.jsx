@@ -69,7 +69,7 @@ export function SubscriptionSection({ billing, loading, error }) {
         </div>
       </div>
 
-      <div className="rounded-xl border border-line bg-canvas/60 p-4 sm:p-5">
+      <div className="rounded-2xl border border-line bg-canvas/60 p-4 sm:p-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="text-xs font-medium uppercase tracking-wider text-muted">Credits remaining</p>
@@ -124,7 +124,7 @@ export function SubscriptionSection({ billing, loading, error }) {
             return (
               <li
                 key={item.label}
-                className="settings-limit-tile flex items-center gap-3 rounded-xl border border-line bg-surface px-3.5 py-3"
+                className="settings-limit-tile flex items-center gap-3 rounded-2xl border border-line bg-canvas/50 px-3.5 py-3.5"
               >
                 <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-canvas">
                   <Icon className="settings-limit-icon h-4 w-4 text-muted" aria-hidden="true" />

@@ -13,19 +13,26 @@ import {
 import '@xyflow/react/dist/style.css'
 import { useAgentStudio } from '../../studio/AgentStudioContext.jsx'
 
+const INK = '#202124'
+const MUTED = '#64748B'
+const LINE = '#E5E7EB'
+const ACCENT = '#2563EB'
+const SOFT = '#E8F0FE'
+
 const AGENT_NODE_STYLE = {
   borderRadius: '12px',
-  border: '1px solid #2e2e2a',
+  border: `1px solid ${LINE}`,
   background: '#ffffff',
   padding: '8px 10px',
   width: 180,
   fontSize: '12px',
+  boxShadow: '0 1px 2px rgba(32, 33, 36, 0.04)',
 }
 
 const SERVICE_NODE_STYLE = {
   borderRadius: '10px',
-  border: '1px dashed #8a877c',
-  background: '#f3f1eb',
+  border: `1px dashed ${MUTED}`,
+  background: SOFT,
   padding: '6px 10px',
   width: 150,
   fontSize: '11px',
@@ -33,12 +40,12 @@ const SERVICE_NODE_STYLE = {
 
 const CONFIGURED_NODE_STYLE = {
   borderRadius: '12px',
-  border: '1px dashed #8a877c',
-  background: '#f3f1eb',
+  border: `1px dashed ${MUTED}`,
+  background: '#F3F5F9',
   padding: '8px 10px',
   width: 180,
   fontSize: '12px',
-  opacity: 0.85,
+  opacity: 0.9,
 }
 
 function NodeHandles() {
@@ -57,8 +64,8 @@ function AgentNode({ data }) {
     <div
       style={{
         ...AGENT_NODE_STYLE,
-        borderColor: selected ? '#1c1b19' : '#2e2e2a',
-        boxShadow: selected ? '0 0 0 2px rgba(28,27,25,0.18)' : 'none',
+        borderColor: selected ? ACCENT : LINE,
+        boxShadow: selected ? '0 0 0 3px rgba(37,99,235,0.16)' : '0 1px 2px rgba(32, 33, 36, 0.04)',
         cursor: 'pointer',
       }}
       onClick={() => selectAgent(data.id)}
@@ -72,11 +79,11 @@ function AgentNode({ data }) {
       }}
     >
       <NodeHandles />
-      <div style={{ fontWeight: 600, color: '#1c1b19' }}>{data.label}</div>
-      <div style={{ color: '#6f6d67', marginTop: 2 }}>
+      <div style={{ fontWeight: 600, color: INK }}>{data.label}</div>
+      <div style={{ color: MUTED, marginTop: 2 }}>
         {data.provider ?? 'No provider'} · {data.model ?? 'No model bound'}
       </div>
-      <div style={{ color: '#8a877c', marginTop: 2, fontSize: '11px' }}>{data.type}</div>
+      <div style={{ color: MUTED, marginTop: 2, fontSize: '11px' }}>{data.type}</div>
     </div>
   )
 }
@@ -85,8 +92,8 @@ function ServiceNode({ data }) {
   return (
     <div style={SERVICE_NODE_STYLE}>
       <NodeHandles />
-      <div style={{ fontWeight: 600, color: '#1c1b19' }}>{data.label}</div>
-      <div style={{ color: '#6f6d67', marginTop: 2 }}>provider · service</div>
+      <div style={{ fontWeight: 600, color: INK }}>{data.label}</div>
+      <div style={{ color: MUTED, marginTop: 2 }}>provider · service</div>
     </div>
   )
 }
@@ -98,7 +105,7 @@ function ConfiguredNode({ data }) {
     <div
       style={{
         ...CONFIGURED_NODE_STYLE,
-        borderColor: selected ? '#1c1b19' : '#8a877c',
+        borderColor: selected ? ACCENT : MUTED,
         cursor: 'pointer',
       }}
       onClick={() => selectAgent(data.id)}
@@ -112,11 +119,11 @@ function ConfiguredNode({ data }) {
       }}
     >
       <NodeHandles />
-      <div style={{ fontWeight: 600, color: '#6f6d67' }}>{data.label}</div>
-      <div style={{ color: '#8a877c', marginTop: 2, fontSize: '11px' }}>
+      <div style={{ fontWeight: 600, color: MUTED }}>{data.label}</div>
+      <div style={{ color: MUTED, marginTop: 2, fontSize: '11px' }}>
         configured · not invoked
       </div>
-      <div style={{ color: '#8a877c', marginTop: 2, fontSize: '11px' }}>
+      <div style={{ color: MUTED, marginTop: 2, fontSize: '11px' }}>
         {data.model ?? 'No model bound'}
       </div>
     </div>
@@ -245,13 +252,13 @@ function CanvasGraph({ agents, services, selectAgent }) {
       minZoom={0.3}
       maxZoom={2}
     >
-      <Background color="#e6e4de" gap={20} size={1} />
+      <Background color="#E5E7EB" gap={20} size={1} />
       <MiniMap
         pannable
         zoomable
-        nodeColor={(n) => (n.type === 'service' ? '#f3f1eb' : n.type === 'configured' ? '#ebe8e1' : '#ffffff')}
-        nodeStrokeColor="#8a877c"
-        maskColor="rgba(247,246,243,0.6)"
+        nodeColor={(n) => (n.type === 'service' ? '#E8F0FE' : n.type === 'configured' ? '#F3F5F9' : '#ffffff')}
+        nodeStrokeColor="#64748B"
+        maskColor="rgba(248,249,252,0.72)"
       />
       <Controls showInteractive={false} />
     </ReactFlow>

@@ -34,7 +34,7 @@ export const AgentList = memo(function AgentList() {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search agents"
-            className="h-9 w-full rounded-xl border border-line bg-surface pl-8 pr-3 text-sm text-ink outline-none transition-[border-color,box-shadow] placeholder:text-muted focus:border-[color-mix(in_srgb,var(--ink)_35%,var(--line))] focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--ink)_10%,transparent)]"
+            className="h-9 w-full rounded-[10px] border border-line bg-surface pl-8 pr-3 text-sm text-ink outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-muted focus:border-accent focus:shadow-[0_0_0_3px_rgba(37,99,235,0.16)]"
           />
         </label>
       </div>

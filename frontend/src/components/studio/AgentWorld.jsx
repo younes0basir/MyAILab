@@ -158,26 +158,26 @@ export function AgentWorld() {
           )}
         </Suspense>
       </SceneErrorBoundary>
-      <div className="pointer-events-none absolute top-2 left-2 rounded-lg bg-black/45 px-2.5 py-1 text-[11px] text-white/75 backdrop-blur-sm">
+      <div className="acrylic-panel pointer-events-none absolute top-2 right-2 left-2 max-w-none rounded-[10px] border border-line px-2.5 py-1 text-[11px] text-ink shadow-sm sm:right-auto sm:max-w-md">
         {officeMode ? 'Isometric office' : 'Isometric lab'} · click an agent to inspect
         <span className="hidden sm:inline"> · drag to orbit · right-drag to pan · scroll to zoom</span>
       </div>
       {officeMode ? null : (
         <div
           role="status"
-          className="absolute top-2 right-2 flex max-w-xs items-start gap-2 rounded-lg bg-black/60 px-2.5 py-1.5 text-[11px] text-white/80 backdrop-blur-sm"
+          className="acrylic-panel absolute top-14 right-2 left-2 flex max-w-none items-start gap-2 rounded-[10px] border border-line px-2.5 py-1.5 text-[11px] text-ink shadow-sm sm:left-auto sm:max-w-xs"
         >
           <span title={officeError}>Office model unavailable — showing the procedural lab.</span>
           <button
             type="button"
             onClick={() => setOfficeError('')}
-            className="shrink-0 cursor-pointer rounded border border-white/20 px-1.5 hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+            className="shrink-0 cursor-pointer rounded border border-line px-1.5 text-ink hover:bg-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
           >
             Retry
           </button>
         </div>
       )}
-      <div className="pointer-events-none absolute bottom-2 left-2 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-black/45 px-2.5 py-1.5 text-[11px] text-white/75 backdrop-blur-sm">
+      <div className="acrylic-panel pointer-events-none absolute right-2 bottom-12 left-2 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-[10px] border border-line px-2.5 py-1.5 text-[11px] text-ink shadow-sm sm:right-auto sm:bottom-2 sm:max-w-[min(36rem,calc(100%-7.5rem))]">
         {legend.map((state) => (
           <span key={state.kind} className="inline-flex items-center gap-1.5">
             <span
@@ -195,7 +195,7 @@ export function AgentWorld() {
         <span className="inline-flex items-center gap-1.5">
           <span
             aria-hidden="true"
-            className={`inline-block h-2 w-2 rounded-full ${liveFeed ? 'bg-[#4ade80]' : 'border border-white/50'}`}
+            className={`inline-block h-2 w-2 rounded-full ${liveFeed ? 'bg-success' : 'border border-line'}`}
           />
           {liveFeed ? 'Live status feed' : 'No live status feed'}
         </span>
@@ -203,7 +203,7 @@ export function AgentWorld() {
       <button
         type="button"
         onClick={() => setResetToken((token) => token + 1)}
-        className="absolute right-2 bottom-2 inline-flex h-8 cursor-pointer items-center rounded-lg border border-white/15 bg-black/50 px-2.5 text-[11px] font-medium text-white/80 backdrop-blur-sm transition-colors hover:bg-black/70 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        className="acrylic-panel absolute right-2 bottom-2 inline-flex h-8 cursor-pointer items-center rounded-[10px] border border-line px-2.5 text-[11px] font-medium text-ink shadow-sm transition-colors duration-200 hover:bg-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         Reset view
       </button>

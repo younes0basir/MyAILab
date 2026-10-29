@@ -40,13 +40,36 @@ export function SettingsNav({ items }) {
     el.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
-  function navButtonClass(active, compact) {
+  function buttonClass(active, compact) {
     const base =
-      'cursor-pointer items-center gap-2 rounded-xl text-sm transition-[background-color,color,transform,box-shadow] duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink active:scale-[0.98]'
+      'cursor-pointer items-center rounded-2xl text-sm transition-[background-color,color,box-shadow,transform] duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink active:scale-[0.98]'
     if (active) {
-      return `${base} flex bg-accent font-medium text-accent-ink shadow-sm ${compact ? 'shrink-0 px-3 py-2' : 'w-full gap-2.5 px-3 py-2.5 text-left'}`
+      return `${base} flex bg-accent font-medium text-accent-ink shadow-[0_8px_20px_color-mix(in_srgb,var(--ink)_10%,transparent)] ${compact ? 'shrink-0 gap-2 px-3.5 py-2 whitespace-nowrap' : 'w-full gap-3 px-2.5 py-2.5 text-left'}`
     }
-    return `${base} flex text-muted hover:bg-hover hover:text-ink ${compact ? 'shrink-0 border border-line bg-surface px-3 py-2' : 'w-full gap-2.5 px-3 py-2.5 text-left'}`
+    return `${base} flex text-muted hover:bg-hover hover:text-ink ${compact ? 'shrink-0 gap-2 border border-line bg-surface/80 px-3.5 py-2 whitespace-nowrap' : 'w-full gap-3 px-2.5 py-2.5 text-left'}`
+  }
+
+  function renderItem(item, compact) {
+    const Icon = item.icon
+    const active = activeId === item.id
+    return (
+      <button
+        key={item.id}
+        type="button"
+        onClick={() => scrollTo(item.id)}
+        aria-current={active ? 'true' : undefined}
+        className={buttonClass(active, compact)}
+      >
+        <span
+          className={`grid h-7 w-7 shrink-0 place-items-center rounded-xl ${
+            active ? 'bg-accent-ink/10' : 'bg-canvas'
+          }`}
+        >
+          <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+        </span>
+        {item.label}
+      </button>
+    )
   }
 
   return (
@@ -55,39 +78,14 @@ export function SettingsNav({ items }) {
         aria-label="Settings sections"
         className="flex gap-2 overflow-x-auto pb-1 lg:hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
-        {items.map((item) => {
-          const Icon = item.icon
-          const active = activeId === item.id
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => scrollTo(item.id)}
-              className={`${navButtonClass(active, true)} active:scale-[0.98]`}
-            >
-              <Icon className="h-3.5 w-3.5 shrink-0 opacity-80" aria-hidden="true" />
-              {item.label}
-            </button>
-          )
-        })}
+        {items.map((item) => renderItem(item, true))}
       </nav>
 
-      <nav aria-label="Settings sections" className="hidden space-y-1 lg:block">
-        {items.map((item) => {
-          const Icon = item.icon
-          const active = activeId === item.id
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => scrollTo(item.id)}
-              className={navButtonClass(active, false)}
-            >
-              <Icon className="h-4 w-4 shrink-0 opacity-80" aria-hidden="true" />
-              {item.label}
-            </button>
-          )
-        })}
+      <nav
+        aria-label="Settings sections"
+        className="acrylic-panel hidden space-y-1 rounded-xl border border-line p-2 shadow-[0_1px_2px_rgba(32,33,36,0.04),0_8px_24px_rgba(32,33,36,0.05)] lg:block"
+      >
+        {items.map((item) => renderItem(item, false))}
       </nav>
     </>
   )

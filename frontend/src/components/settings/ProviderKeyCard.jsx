@@ -72,7 +72,7 @@ export function ProviderKeyCard({
       : 'Using MyAILab platform key'
 
   const statusDot =
-    !configured ? 'bg-muted' : preferOwn ? 'bg-[#2d8a4e]' : 'bg-amber-500/80'
+    !configured ? 'bg-muted' : preferOwn ? 'bg-success' : 'bg-warning'
 
   const inputId = `api-key-${slot.providerCode}-${slot.credentialLane}`
 
@@ -228,7 +228,7 @@ export function ProviderKeyCard({
                   type="button"
                   disabled={busy}
                   onClick={onRemoveConfirm}
-                  className="inline-flex h-8 cursor-pointer items-center rounded-lg bg-[#8c2f2c] px-3 text-xs font-medium text-white"
+                  className="inline-flex h-8 cursor-pointer items-center rounded-[10px] bg-danger px-3 text-xs font-medium text-white"
                 >
                   Yes, remove
                 </button>

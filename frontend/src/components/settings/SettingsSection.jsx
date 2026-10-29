@@ -15,29 +15,26 @@ export function SettingsSection({ id, icon: Icon, title, description, tone = 'de
     <section
       id={id}
       aria-labelledby={`${id}-heading`}
-      className={`settings-card-interactive scroll-mt-28 panel-shadow overflow-hidden rounded-2xl border bg-surface ${
-        isDanger ? 'border-danger/20' : 'border-line'
+      className={`settings-card-interactive scroll-mt-28 overflow-hidden rounded-xl border bg-surface shadow-[0_1px_2px_rgba(32,33,36,0.04),0_8px_24px_rgba(32,33,36,0.05)] ${
+        isDanger ? 'border-danger/25' : 'border-line'
       }`}
     >
       <div
-        className={`flex gap-3 border-b px-5 py-4 sm:px-6 ${
-          isDanger ? 'border-danger/15 bg-danger/[0.03]' : 'border-line bg-canvas/40'
+        className={`flex gap-3.5 border-b px-5 py-5 sm:px-7 ${
+          isDanger ? 'border-danger/15 bg-danger/[0.04]' : 'border-line'
         }`}
       >
         <div
-          className={`settings-section-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-transform duration-300 ${
-            isDanger ? 'border-danger/20 bg-danger/5' : 'border-line bg-surface'
+          className={`settings-section-icon flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border ${
+            isDanger ? 'border-danger/25 bg-danger/8 text-danger' : 'border-transparent bg-accent-soft text-accent'
           }`}
         >
-          <Icon
-            className={`h-[18px] w-[18px] ${isDanger ? 'text-danger' : 'text-muted'}`}
-            aria-hidden="true"
-          />
+          <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
         </div>
         <div className="min-w-0 pt-0.5">
           <h2
             id={`${id}-heading`}
-            className={`text-[15px] font-semibold tracking-tight ${isDanger ? 'text-danger' : 'text-ink'}`}
+            className={`text-base font-semibold tracking-[-0.02em] ${isDanger ? 'text-danger' : 'text-ink'}`}
           >
             {title}
           </h2>
@@ -46,7 +43,7 @@ export function SettingsSection({ id, icon: Icon, title, description, tone = 'de
           ) : null}
         </div>
       </div>
-      <div className="px-5 py-5 sm:px-6 sm:py-6">{children}</div>
+      <div className="px-5 py-5 sm:px-7 sm:py-6">{children}</div>
     </section>
   )
 }

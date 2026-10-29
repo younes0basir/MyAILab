@@ -71,7 +71,7 @@ function UserMessageBase({ message, busy, isLast, onEdit, onCopy }) {
                 setEditing(false)
               }
             }}
-            className="w-full resize-none rounded-2xl border border-line bg-surface px-4 py-2.5 text-[15px] leading-6 outline-none focus:border-ink"
+            className="w-full resize-none rounded-xl border border-line bg-surface px-4 py-2.5 text-[15px] leading-6 outline-none focus:border-accent focus:shadow-[0_0_0_4px_rgba(37,99,235,0.14)]"
           />
           <div className="mt-2 flex justify-end gap-2">
             <button

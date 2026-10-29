@@ -29,6 +29,7 @@ import {
   settingsLabelClass,
   settingsPrimaryBtnClass,
   settingsSecondaryBtnClass,
+  settingsSelectClass,
 } from '../components/settings/settingsStyles.js'
 import {
   changeAccountPassword,
@@ -246,24 +247,24 @@ export function SettingsPage() {
   }
 
   return (
-    <div className="relative min-h-dvh bg-canvas text-ink">
+    <div className="relative min-h-dvh min-w-0 overflow-x-clip bg-canvas text-ink">
       <div className="settings-ambient" aria-hidden="true">
         <div className="settings-ambient-orb settings-ambient-orb--a" />
         <div className="settings-ambient-orb settings-ambient-orb--b" />
       </div>
 
-      <header className="sticky top-0 z-20 border-b border-line bg-canvas/90 backdrop-blur-md">
-        <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4 sm:px-6">
+      <header className="acrylic-panel sticky top-0 z-20 border-b border-line">
+        <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
           <Link
             to="/app"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-transparent text-muted transition-colors hover:border-line hover:bg-surface hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-[10px] border border-line bg-surface text-muted shadow-sm transition-[color,transform,background-color] duration-200 hover:text-ink active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             aria-label="Back to studio"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           </Link>
           <div className="min-w-0">
-            <h1 className="text-sm font-semibold tracking-tight">Settings</h1>
-            <p className="truncate text-xs text-muted">Account, billing, and integrations</p>
+            <p className="text-[11px] font-medium tracking-[0.14em] text-muted uppercase">MyAILab</p>
+            <h1 className="truncate text-base font-semibold tracking-[-0.02em]">Account settings</h1>
           </div>
         </div>
       </header>
@@ -272,7 +273,7 @@ export function SettingsPage() {
         <SettingsToast message={notice} onDone={() => setNotice('')} />
       ) : null}
 
-      <main className="relative z-[1] mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+      <main className="relative z-[1] mx-auto min-w-0 max-w-6xl px-4 py-6 pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-6 sm:py-12">
         {loading ? (
           <div className="flex flex-col items-center justify-center gap-3 py-24 text-sm text-muted">
             <Loader2 className="settings-loading-pulse h-8 w-8 animate-spin" aria-hidden="true" />
@@ -290,17 +291,17 @@ export function SettingsPage() {
         ) : null}
 
         {!loading && !loadError ? (
-          <div className="lg:grid lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] lg:gap-10 xl:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]">
-            <aside className="mb-8 lg:sticky lg:top-24 lg:mb-0 lg:self-start">
+          <div className="lg:grid lg:grid-cols-[15.5rem_minmax(0,1fr)] lg:items-start lg:gap-8 xl:grid-cols-[17rem_minmax(0,1fr)] xl:gap-12">
+            <aside className="mb-6 lg:sticky lg:top-24 lg:mb-0">
               <SettingsReveal delay={0}>
-                <p className="mb-3 hidden text-[11px] font-medium uppercase tracking-wider text-muted lg:block">
-                  Jump to
+                <p className="mb-3 hidden px-2 text-[11px] font-medium tracking-[0.14em] text-muted uppercase lg:block">
+                  Sections
                 </p>
                 <SettingsNav items={NAV_ITEMS} />
               </SettingsReveal>
             </aside>
 
-            <div className="space-y-6 pb-16">
+            <div className="space-y-5 pb-20">
               <SettingsReveal delay={40}>
                 <SettingsProfileHero
                   email={user?.email}
@@ -325,11 +326,12 @@ export function SettingsPage() {
                       onChange={(event) => setUsername(event.target.value)}
                       autoComplete="username"
                       placeholder="adnane"
-                      className={`${settingsFieldClass} mt-1.5`}
+                      className={`${settingsFieldClass} mt-2`}
                     />
+                    <p className="mt-2 text-xs leading-relaxed text-muted">Shown in the studio greeting and the sidebar.</p>
                   </div>
 
-                  <div className="rounded-xl border border-line bg-canvas/40 p-4 sm:p-5">
+                  <div className="rounded-2xl border border-line bg-canvas/50 p-4 sm:p-5">
                     <div className="flex items-center gap-2 text-sm font-medium">
                       <SlidersHorizontal className="h-4 w-4 text-muted" aria-hidden="true" />
                       Studio defaults
@@ -341,7 +343,7 @@ export function SettingsPage() {
                           id="defaultMode"
                           value={defaultMode}
                           onChange={(event) => setDefaultMode(event.target.value)}
-                          className={`${settingsFieldClass} mt-1.5 cursor-pointer`}
+                          className={`${settingsSelectClass} mt-2`}
                         >
                           {CREATION_MODES.map((item) => (
                             <option key={item.id} value={item.id}>{item.label}</option>
@@ -354,7 +356,7 @@ export function SettingsPage() {
                           id="defaultImageModel"
                           value={defaultImageModelId}
                           onChange={(event) => setDefaultImageModelId(event.target.value)}
-                          className={`${settingsFieldClass} mt-1.5 cursor-pointer`}
+                          className={`${settingsSelectClass} mt-2`}
                         >
                           {IMAGE_MODELS.map((model) => (
                             <option key={model.id} value={model.id}>{model.name}</option>
@@ -412,7 +414,7 @@ export function SettingsPage() {
                 title="Password"
                 description="Update your sign-in password. Other sessions stay active until you revoke them."
               >
-                <form onSubmit={savePassword} className="max-w-md space-y-4">
+                <form onSubmit={savePassword} className="grid max-w-xl gap-4 sm:grid-cols-2">
                   <div>
                     <label htmlFor="currentPassword" className={settingsLabelClass}>Current password</label>
                     <input
@@ -422,7 +424,7 @@ export function SettingsPage() {
                       onChange={(event) => setCurrentPassword(event.target.value)}
                       autoComplete="current-password"
                       required
-                      className={`${settingsFieldClass} mt-1.5`}
+                      className={`${settingsFieldClass} mt-2`}
                     />
                   </div>
                   <div>
@@ -435,16 +437,18 @@ export function SettingsPage() {
                       autoComplete="new-password"
                       minLength={8}
                       required
-                      className={`${settingsFieldClass} mt-1.5`}
+                      className={`${settingsFieldClass} mt-2`}
                     />
-                    <p className="mt-1.5 text-xs text-muted">At least 8 characters.</p>
+                    <p className="mt-2 text-xs text-muted">At least 8 characters.</p>
                   </div>
                   {passwordError ? (
-                    <p className="text-sm text-danger" role="alert">{passwordError}</p>
+                    <p className="text-sm text-danger sm:col-span-2" role="alert">{passwordError}</p>
                   ) : null}
-                  <button type="submit" disabled={passwordPending} className={settingsSecondaryBtnClass}>
-                    {passwordPending ? 'Updating…' : 'Update password'}
-                  </button>
+                  <div className="sm:col-span-2">
+                    <button type="submit" disabled={passwordPending} className={settingsSecondaryBtnClass}>
+                      {passwordPending ? 'Updating…' : 'Update password'}
+                    </button>
+                  </div>
                 </form>
               </SettingsSection>
               </SettingsReveal>
@@ -474,17 +478,17 @@ export function SettingsPage() {
                   <p className="text-sm text-danger" role="alert">{sessionsError}</p>
                 ) : null}
 
-                <ul className="space-y-2">
+                <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-canvas/40">
                   {sessions.map((session) => (
                     <li
                       key={session.id}
-                      className="settings-chip-lift flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-canvas/40 px-3.5 py-3"
+                      className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 transition-colors duration-150 hover:bg-hover/70"
                     >
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-medium">
-                          {sessionLabel(session)}
+                        <p className="flex min-w-0 flex-wrap items-center gap-2 text-sm font-medium">
+                          <span className="min-w-0 truncate">{sessionLabel(session)}</span>
                           {session.current ? (
-                            <span className="ml-2 rounded-full border border-line bg-surface px-2 py-0.5 text-[10px] font-medium text-muted">
+                            <span className="shrink-0 rounded-full border border-line bg-surface px-2 py-0.5 text-[10px] font-medium text-muted">
                               This device
                             </span>
                           ) : null}
@@ -537,17 +541,17 @@ export function SettingsPage() {
 
       {deleteOpen ? (
         <div
-          className="settings-modal-backdrop fixed inset-0 z-[60] grid place-items-center bg-ink/35 p-4 backdrop-blur-[2px]"
+          className="settings-modal-backdrop fixed inset-0 z-[60] grid place-items-end bg-ink/20 p-3 backdrop-blur-sm sm:place-items-center sm:p-6"
           onMouseDown={() => !deletePending && setDeleteOpen(false)}
         >
           <div
             role="dialog"
             aria-modal="true"
             aria-labelledby="delete-title"
-            className="panel-shadow w-full max-w-md rounded-2xl border border-line bg-surface p-6"
+            className="w-full max-w-md rounded-xl border border-line bg-surface p-6 shadow-[0_16px_40px_rgba(32,33,36,0.12)] sm:p-7"
             onMouseDown={(event) => event.stopPropagation()}
           >
-            <h2 id="delete-title" className="text-lg font-semibold tracking-tight">Delete account?</h2>
+            <h2 id="delete-title" className="text-xl font-semibold tracking-[-0.03em]">Delete account?</h2>
             <p className="mt-2 text-sm leading-relaxed text-muted">
               Enter your password to confirm. Your account will be marked deleted and all sessions cleared.
             </p>
@@ -558,7 +562,7 @@ export function SettingsPage() {
               value={deletePassword}
               onChange={(event) => setDeletePassword(event.target.value)}
               autoComplete="current-password"
-              className={`${settingsFieldClass} mt-1.5`}
+              className={`${settingsFieldClass} mt-2`}
             />
             {deleteError ? (
               <p className="mt-2 text-sm text-danger" role="alert">{deleteError}</p>
@@ -576,7 +580,7 @@ export function SettingsPage() {
                 type="button"
                 disabled={deletePending || !deletePassword}
                 onClick={confirmDelete}
-                className="inline-flex h-11 cursor-pointer items-center rounded-xl bg-[#8c2f2c] px-5 text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-55"
+                className="inline-flex h-10 cursor-pointer items-center rounded-[10px] bg-danger px-4 text-sm font-medium text-white transition-[opacity,transform] duration-200 hover:opacity-90 active:scale-[0.98] disabled:opacity-55"
               >
                 {deletePending ? 'Deleting…' : 'Delete account'}
               </button>

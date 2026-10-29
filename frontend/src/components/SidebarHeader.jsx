@@ -3,7 +3,7 @@ import { SidebarTooltip } from './SidebarTooltip.jsx'
 
 function LogoMark() {
   return (
-    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[var(--sidebar-active)] text-[var(--sidebar-ink)]" aria-hidden="true">
+    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[10px] bg-accent text-accent-ink" aria-hidden="true">
       <svg viewBox="0 0 16 16" className="h-4 w-4" fill="currentColor">
         <path d="M8 1.2 9.35 6.65 14.8 8 9.35 9.35 8 14.8 6.65 9.35 1.2 8 6.65 6.65 8 1.2Z" />
       </svg>
