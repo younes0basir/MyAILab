@@ -2,7 +2,7 @@
 
 Méthode pour le cours, adaptée au dépôt tel qu’il est aujourd’hui : frontend React + Vite, API Express 5 (Node 20), Postgres, médias Cloudinary. Aucun Dockerfile et aucun workflow CI n’existent encore. L’endpoint `GET /api/health` et le lint frontend (`oxlint`) sont les deux points d’appui déjà en place. Le frontend appelle déjà `/api` en chemin relatif quand `VITE_API_URL` est vide (`frontend/src/config/env.js`), donc un reverse proxy sur le laptop suffit pour la démo.
 
-Équipe : **Wajih**, **Younes**, **Adnanae**, **Radouane**.
+Équipe : **Wajih**, **Younes**, **Adnane**, **Radouane**.
 
 Le serveur de démo est **le laptop du groupe**, temporairement, via Docker. Il n’y a pas de VM cloud. Tout l’outillage est gratuit ou open source.
 
@@ -35,10 +35,10 @@ Modèle de branches : **GitHub Flow**. Avant la CI, le laptop prouve déjà que 
 | --- | --- | --- |
 | **Wajih** | Flux Git | Protection de `main`, modèle de pull request, une revue minimum, ce document |
 | **Younes** | Intégration continue | `.github/workflows/ci.yml` : lint, `node --check`, build frontend. Ce workflow ne déploie pas |
-| **Adnanae** | Laptop VPS, puis livraison | Dockerfiles, Compose, mode manuel, puis GHCR et le job de déploiement |
+| **Adnane** | Laptop VPS, puis livraison | Dockerfiles, Compose, mode manuel, puis GHCR et le job de déploiement |
 | **Radouane** | Qualité sur le pipeline | Gitleaks, Trivy, Uptime Kuma, `pg_dump` |
 
-La personne dont le laptop sert de VPS le laisse allumé, branché, et connecté au Wi-Fi de la salle le jour de la démo. Adnanae possède les fichiers Docker ; l’hôte physique exécute les commandes sur la machine.
+La personne dont le laptop sert de VPS le laisse allumé, branché, et connecté au Wi-Fi de la salle le jour de la démo. Adnane possède les fichiers Docker ; l’hôte physique exécute les commandes sur la machine.
 
 ---
 
@@ -102,13 +102,13 @@ Le jour où le groupe a un vrai VPS, on déplace le runner (ou on le remplace pa
 | Besoin | Outil | Prix | Qui |
 | --- | --- | --- | --- |
 | Code et revues | GitHub Free, pull requests | Gratuit | Wajih |
-| Moteur du VPS | Docker Desktop + Compose | Gratuit / open source | Adnanae |
-| Proxy du VPS | Caddy | Open source | Adnanae |
+| Moteur du VPS | Docker Desktop + Compose | Gratuit / open source | Adnane |
+| Proxy du VPS | Caddy | Open source | Adnane |
 | Base | Neon, déjà en place, via `DATABASE_URL` | Offre gratuite | déjà branchée |
-| Adresse publique, sans IP | cloudflared, dans Compose | Open source | Adnanae |
+| Adresse publique, sans IP | cloudflared, dans Compose | Open source | Adnane |
 | CI | GitHub Actions, runner hébergé par GitHub | Quota gratuit | Younes |
-| Registre | GHCR | Gratuit avec GitHub | Adnanae |
-| CD | GitHub Actions, runner self-hosted sur le laptop | Gratuit | Adnanae |
+| Registre | GHCR | Gratuit avec GitHub | Adnane |
+| CD | GitHub Actions, runner self-hosted sur le laptop | Gratuit | Adnane |
 | Lint | oxlint, déjà dans le frontend | Open source | Younes |
 | Secrets dans Git | Gitleaks | Open source | Radouane |
 | Failles des images | Trivy | Open source | Radouane |
@@ -181,7 +181,7 @@ Runner `ubuntu-latest`. Aucun accès au laptop.
 5. Gitleaks.
 6. Merge bloqué tant que ce workflow est rouge.
 
-### CD — merge sur `main` (Adnanae, scans par Radouane)
+### CD — merge sur `main` (Adnane, scans par Radouane)
 
 1. Job `package` sur `ubuntu-latest` : build des deux images, tag = SHA, Trivy, push GHCR. Une faille CRITICAL avec correctif connu arrête le déploiement. Le rapport Trivy est un artifact.
 2. Job `deploy`, `needs: package`, `runs-on: self-hosted` : le runner est celui du laptop. Il fait `docker login ghcr.io` avec le `GITHUB_TOKEN` du job, puis `docker compose --env-file C:\myailab-vps\.env pull` et `up -d` avec `IMAGE_TAG` égal au SHA.
@@ -230,7 +230,7 @@ Dépôt partagé aux quatre comptes. Modèle de pull request. Ce fichier est la 
 
 **Preuve :** lien du dépôt et capture du modèle de PR.
 
-### Étape B — Le laptop est le VPS (Adnanae) — d’abord
+### Étape B — Le laptop est le VPS (Adnane) — d’abord
 
 - Docker Desktop installé, démarrage avec la session, WSL2.
 - `backend/Dockerfile`, `frontend/Dockerfile`, `docker-compose.yml`, `Caddyfile`, `.dockerignore`.
@@ -249,7 +249,7 @@ Dépôt partagé aux quatre comptes. Modèle de pull request. Ce fichier est la 
 
 **Preuve :** les deux états de la PR, capturés.
 
-### Étape D — CD vers le laptop (Adnanae)
+### Étape D — CD vers le laptop (Adnane)
 
 - Workflow `deploy.yml` sur `main` seulement.
 - Images `ghcr.io/<org>/myailab-api` et `myailab-web`, tag = SHA.
@@ -271,7 +271,7 @@ Dépôt partagé aux quatre comptes. Modèle de pull request. Ce fichier est la 
 1. Le laptop est branché, Docker est up, la classe a l’URL HTTPS du tunnel (pas une IP).
 2. Wajih ouvre une petite pull request.
 3. Younes montre la CI verte sur le runner GitHub.
-4. Adnanae merge. Personne ne lance Compose à la main. Le runner du laptop redéploie. On recharge la page.
+4. Adnane merge. Personne ne lance Compose à la main. Le runner du laptop redéploie. On recharge la page.
 5. Radouane montre Uptime Kuma et le rapport Trivy.
 6. Question à tenir : `DATABASE_URL` est dans `backend/.env.local`, absent du dépôt et de l’image (Gitleaks vert + `.gitignore` + `.dockerignore`).
 
@@ -282,7 +282,7 @@ Dépôt partagé aux quatre comptes. Modèle de pull request. Ce fichier est la 
 | Quand | Durée | Contenu |
 | --- | --- | --- |
 | Début de séance | 10 min | L’URL du tunnel répond-elle ? Quelle PR est ouverte ? |
-| Revue | au fil de l’eau | L’auteur n’approuve pas sa PR. Docker → Adnanae. Workflow → Younes |
+| Revue | au fil de l’eau | L’auteur n’approuve pas sa PR. Docker → Adnane. Workflow → Younes |
 | Fin d’étape | 15 min | Une ligne dans le journal |
 
 ---
@@ -314,8 +314,8 @@ Le critère 2 est le seuil du temps 1. Les critères 3 à 6 sont le seuil du tem
 | Date | Étape | Preuve | Auteur |
 | --- | --- | --- | --- |
 |  | A |  | Wajih |
-|  | B |  | Adnanae |
+|  | B |  | Adnane |
 |  | C |  | Younes |
-|  | D |  | Adnanae |
+|  | D |  | Adnane |
 |  | E |  | Radouane |
 |  | F |  | tous |
