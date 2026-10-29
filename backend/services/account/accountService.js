@@ -5,18 +5,12 @@ const { HttpError } = require("../../lib/errors");
 const { hashPassword, verifyPassword } = require("../../lib/password");
 const { destroySession, revokeOtherSessions } = require("../../lib/session");
 const USERNAME_RE = /^[a-zA-Z0-9_]{3,50}$/;
-const LOCALE_RE = /^[a-z]{2}(-[A-Z]{2})?$/;
 const CREATION_MODES = new Set(["chat", "image", "video"]);
 
 const SETTINGS_COLUMNS = `
   id,
   email,
-  first_name,
-  last_name,
   username,
-  avatar_url,
-  timezone,
-  locale,
   preferences,
   email_verified,
   role,
@@ -29,12 +23,7 @@ function accountSettingsFromRow(row) {
   return {
     id: row.id,
     email: row.email,
-    firstName: row.first_name,
-    lastName: row.last_name,
     username: row.username,
-    avatarUrl: row.avatar_url,
-    timezone: row.timezone || "UTC",
-    locale: row.locale || "en",
     preferences: row.preferences && typeof row.preferences === "object" ? row.preferences : {},
     emailVerified: row.email_verified,
     role: row.role,
@@ -105,36 +94,12 @@ function sanitizePreferences(input) {
 function buildProfilePatch(body) {
   const patch = {};
 
-  if ("firstName" in body) patch.first_name = optionalString(body.firstName, 100);
-  if ("lastName" in body) patch.last_name = optionalString(body.lastName, 100);
-
   if ("username" in body) {
     const username = optionalString(body.username, 50);
     if (username && !USERNAME_RE.test(username)) {
       throw new HttpError(400, "Username must be 3–50 characters (letters, numbers, underscore).");
     }
     patch.username = username;
-  }
-
-  if ("avatarUrl" in body) {
-    const avatarUrl = optionalString(body.avatarUrl, 2048);
-    if (avatarUrl && !/^https?:\/\//i.test(avatarUrl)) {
-      throw new HttpError(400, "Avatar URL must start with http:// or https://.");
-    }
-    patch.avatar_url = avatarUrl;
-  }
-
-  if ("timezone" in body) {
-    const timezone = optionalString(body.timezone, 100) || "UTC";
-    patch.timezone = timezone;
-  }
-
-  if ("locale" in body) {
-    const locale = optionalString(body.locale, 20) || "en";
-    if (!LOCALE_RE.test(locale)) {
-      throw new HttpError(400, "Locale must look like en or fr-FR.");
-    }
-    patch.locale = locale;
   }
 
   const preferences = sanitizePreferences(body.preferences);

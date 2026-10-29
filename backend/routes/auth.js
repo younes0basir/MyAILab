@@ -13,6 +13,7 @@ const {
 const authRouter = Router();
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const USERNAME_RE = /^[a-zA-Z0-9_]{3,50}$/;
 
 function asyncRoute(handler) {
   return (req, res, next) => {
@@ -28,6 +29,13 @@ function credentials(body) {
 
 authRouter.post("/register", asyncRoute(async (req, res) => {
   const { email, password } = credentials(req.body);
+  const username = typeof req.body?.username === "string" ? req.body.username.trim() : "";
+  if (!USERNAME_RE.test(username)) {
+    res.status(400).json({
+      error: "Le nom d'utilisateur doit contenir 3 à 50 caractères (lettres, chiffres, underscore).",
+    });
+    return;
+  }
   if (!EMAIL_RE.test(email) || email.length > 320) {
     res.status(400).json({ error: "Entre un email valide." });
     return;
@@ -44,10 +52,10 @@ authRouter.post("/register", asyncRoute(async (req, res) => {
     try {
       await client.query("BEGIN");
       const { rows } = await client.query(
-        `INSERT INTO users (email, password_hash, last_login_at)
-         VALUES ($1, $2, NOW())
-         RETURNING id, email, first_name, last_name, username`,
-        [email, passwordHash],
+        `INSERT INTO users (email, password_hash, username, last_login_at)
+         VALUES ($1, $2, $3, NOW())
+         RETURNING id, email, username`,
+        [email, passwordHash, username],
       );
       userRow = rows[0];
       await bootstrapNewUser(userRow.id, client);
@@ -62,7 +70,7 @@ authRouter.post("/register", asyncRoute(async (req, res) => {
     res.status(201).json({ user: publicUser(userRow) });
   } catch (err) {
     if (err && err.code === "23505") {
-      res.status(409).json({ error: "Un compte existe déjà avec cet email." });
+      res.status(409).json({ error: "Ce nom d'utilisateur est déjà pris." });
       return;
     }
     throw err;
@@ -77,25 +85,31 @@ authRouter.post("/login", asyncRoute(async (req, res) => {
   }
 
   const { rows } = await pool.query(
-    `SELECT id, email, first_name, last_name, username, password_hash, status, deleted_at
+    `SELECT id, email, username, password_hash, status, deleted_at
      FROM users
-     WHERE email = $1`,
+     WHERE email = $1 AND deleted_at IS NULL
+     ORDER BY created_at DESC`,
     [email],
   );
-  const user = rows[0];
-  const matches = await verifyPassword(password, user?.password_hash);
-  if (!user || user.deleted_at || !matches) {
+  let matchedUser = null;
+  for (const candidate of rows) {
+    if (await verifyPassword(password, candidate.password_hash)) {
+      matchedUser = candidate;
+      break;
+    }
+  }
+  if (!matchedUser) {
     res.status(401).json({ error: "Email ou mot de passe incorrect." });
     return;
   }
-  if (user.status !== "ACTIVE") {
+  if (matchedUser.status !== "ACTIVE") {
     res.status(403).json({ error: "Ce compte est indisponible." });
     return;
   }
 
-  await pool.query("UPDATE users SET last_login_at = NOW() WHERE id = $1", [user.id]);
-  await createSession(res, user.id, req);
-  res.json({ user: publicUser(user) });
+  await pool.query("UPDATE users SET last_login_at = NOW() WHERE id = $1", [matchedUser.id]);
+  await createSession(res, matchedUser.id, req);
+  res.json({ user: publicUser(matchedUser) });
 }));
 
 authRouter.post("/logout", asyncRoute(async (req, res) => {

@@ -102,7 +102,7 @@ CREATE TYPE message_role AS ENUM (
 CREATE TABLE users (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 
-    email VARCHAR(320) NOT NULL UNIQUE,
+    email VARCHAR(320) NOT NULL,
     password_hash TEXT,
 
     first_name VARCHAR(100),

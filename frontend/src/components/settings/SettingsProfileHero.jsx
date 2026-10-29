@@ -3,24 +3,15 @@ import { Sparkles } from 'lucide-react'
 /**
  * @param {{
  *   email?: string,
- *   firstName?: string,
- *   lastName?: string,
  *   username?: string,
  *   planName?: string | null,
  * }} props
  */
-export function SettingsProfileHero({ email, firstName, lastName, username, planName }) {
-  const displayName =
-    [firstName, lastName].filter(Boolean).join(' ').trim() ||
-    username?.trim() ||
-    email?.split('@')[0] ||
-    'Account'
+export function SettingsProfileHero({ email, username, planName }) {
+  const handle = username?.trim()
+  const displayName = handle || 'Utilisateur'
 
-  const initials = displayName
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? '')
-    .join('') || '?'
+  const initials = handle ? handle[0].toUpperCase() : '?'
 
   return (
     <div className="settings-card-interactive panel-shadow relative overflow-hidden rounded-2xl border border-line bg-surface">
@@ -42,8 +33,8 @@ export function SettingsProfileHero({ email, firstName, lastName, username, plan
         <div className="min-w-0 flex-1">
           <p className="truncate text-lg font-semibold tracking-tight text-ink">{displayName}</p>
           <p className="mt-0.5 truncate text-sm text-muted">{email}</p>
-          {username ? (
-            <p className="mt-1 text-xs text-muted">@{username}</p>
+          {handle ? (
+            <p className="mt-1 text-xs text-muted">@{handle}</p>
           ) : null}
         </div>
         {planName ? (

@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
-import { Eye, EyeOff, Lock, Mail } from 'lucide-react'
+import { Eye, EyeOff, Lock, Mail, UserRound } from 'lucide-react'
 import { SiteFrame } from '../components/SiteFrame.jsx'
 import { useAuth } from '../auth/AuthContext.jsx'
 import { ApiError } from '../lib/api.js'
 
 const fieldClass = 'landing-input h-12 w-full rounded-2xl border border-white/10 bg-[#161615] pl-11 pr-4 text-sm text-white outline-none transition-colors placeholder:text-white/28 focus:border-white/45'
+const USERNAME_RE = /^[a-zA-Z0-9_]{3,50}$/
 const socialClass = 'inline-flex h-12 w-full cursor-pointer items-center justify-center gap-3 rounded-2xl border border-white/10 bg-[#161615] text-sm text-white transition-colors hover:border-white/30 hover:bg-[#1c1c1b] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
 
 function GoogleMark() {
@@ -32,6 +33,7 @@ export function AuthPage({ mode }) {
   const { user, ready, login, register } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
+  const [username, setUsername] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
@@ -40,10 +42,12 @@ export function AuthPage({ mode }) {
 
   const next = typeof location.state?.from === 'string' ? location.state.from : '/app'
   const passwordReady = password.length >= 8
+  const usernameReady = USERNAME_RE.test(username)
 
   useEffect(() => {
     setError('')
     setShowPassword(false)
+    setUsername('')
   }, [mode])
 
   if (!ready) {
@@ -58,9 +62,13 @@ export function AuthPage({ mode }) {
   async function onSubmit(event) {
     event.preventDefault()
     setError('')
+    if (isRegister && !USERNAME_RE.test(username.trim())) {
+      setError("Le nom d'utilisateur doit contenir 3 à 50 caractères (lettres, chiffres, underscore).")
+      return
+    }
     setPending(true)
     try {
-      if (isRegister) await register(email, password)
+      if (isRegister) await register(email, password, username.trim())
       else await login(email, password)
       navigate(next, { replace: true })
     } catch (err) {
@@ -106,7 +114,40 @@ export function AuthPage({ mode }) {
             <span className="h-px flex-1 bg-white/10" />
           </div>
 
-          <div className="mt-6">
+          {isRegister ? (
+            <div className="mt-6">
+              <label htmlFor="username" className="text-[13px] text-white/70">Nom d'utilisateur</label>
+              <div className="relative mt-2">
+                <UserRound size={16} strokeWidth={1.75} aria-hidden="true" className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-white/40" />
+                <input
+                  id="username"
+                  type="text"
+                  name="username"
+                  autoComplete="username"
+                  autoFocus
+                  required
+                  minLength={3}
+                  maxLength={50}
+                  pattern="[A-Za-z0-9_]{3,50}"
+                  placeholder="adnane"
+                  value={username}
+                  onChange={(event) => setUsername(event.target.value.trim())}
+                  className={fieldClass}
+                />
+              </div>
+              <p className={`mt-2 text-[12px] ${username.length === 0 ? 'text-white/40' : usernameReady ? 'text-[#b6f5a8]' : 'text-white/55'}`}>
+                {username.length === 0
+                  ? '3 à 50 caractères : lettres, chiffres, _.'
+                  : usernameReady
+                    ? 'Format valide.'
+                    : username.length < 3
+                      ? `Encore ${3 - username.length} caractère${3 - username.length > 1 ? 's' : ''}.`
+                      : 'Lettres, chiffres et _ uniquement.'}
+              </p>
+            </div>
+          ) : null}
+
+          <div className={isRegister ? 'mt-4' : 'mt-6'}>
             <label htmlFor="email" className="text-[13px] text-white/70">Email</label>
             <div className="relative mt-2">
               <Mail size={16} strokeWidth={1.75} aria-hidden="true" className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-white/40" />
@@ -115,7 +156,7 @@ export function AuthPage({ mode }) {
                 type="email"
                 name="email"
                 autoComplete="email"
-                autoFocus
+                autoFocus={!isRegister}
                 required
                 placeholder="toi@email.com"
                 value={email}

@@ -35,12 +35,13 @@ function check(name, condition, detail) {
 async function main() {
   const email = `studio-test-${Date.now()}@example.com`;
   const password = "test-password-123";
+  const username = `studio${Date.now()}`;
 
   // Register to get a session cookie.
   const reg = await send(`${BASE}/api/auth/register`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email, password }),
+    body: JSON.stringify({ email, password, username }),
   });
   check("register returns 201", reg.status === 201, `got ${reg.status}`);
   if (reg.status !== 201) {

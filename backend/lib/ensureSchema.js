@@ -9,6 +9,10 @@ async function ensureSchema() {
       ADD COLUMN IF NOT EXISTS preferences JSONB NOT NULL DEFAULT '{}'::jsonb
   `);
   await pool.query(`
+    ALTER TABLE users
+      DROP CONSTRAINT IF EXISTS users_email_key
+  `);
+  await pool.query(`
     ALTER TABLE conversations
       ADD COLUMN IF NOT EXISTS is_pinned BOOLEAN NOT NULL DEFAULT FALSE
   `);

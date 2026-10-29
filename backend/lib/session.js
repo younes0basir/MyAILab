@@ -31,8 +31,6 @@ function publicUser(row) {
   return {
     id: row.user_id || row.id,
     email: row.email,
-    firstName: row.first_name,
-    lastName: row.last_name,
     username: row.username,
   };
 }
@@ -70,7 +68,7 @@ async function userFromRequest(req, options = {}) {
   if (!token) return null;
 
   const { rows } = await pool.query(
-    `SELECT s.id AS session_id, s.expires_at, u.id AS user_id, u.email, u.first_name, u.last_name, u.username, u.status, u.deleted_at
+    `SELECT s.id AS session_id, s.expires_at, u.id AS user_id, u.email, u.username, u.status, u.deleted_at
      FROM sessions s
      JOIN users u ON u.id = s.user_id
      WHERE s.token_hash = $1`,

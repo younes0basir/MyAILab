@@ -54,6 +54,9 @@ export function UserProfile({ collapsed }) {
           className="menu-pop panel-shadow fixed z-50 w-48 rounded-xl border border-line bg-surface p-3"
         >
           <p className="truncate text-sm font-medium">{name}</p>
+          {user?.username?.trim() ? (
+            <p className="mt-0.5 truncate text-xs text-muted">@{user.username.trim()}</p>
+          ) : null}
           <p className="mt-0.5 truncate text-xs text-muted">{user?.email || 'MyAILab'}</p>
           <Link
             to="/app/settings"

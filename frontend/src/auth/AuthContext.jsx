@@ -29,8 +29,6 @@ export function AuthProvider({ children }) {
       if (!prev || !settings) return prev
       return {
         ...prev,
-        firstName: settings.firstName ?? null,
-        lastName: settings.lastName ?? null,
         username: settings.username ?? null,
       }
     })
@@ -45,13 +43,25 @@ export function AuthProvider({ children }) {
       setUser(data.user ?? null)
       return data.user
     },
-    async register(email, password) {
+    async register(email, password, username) {
+      const cleanUsername = typeof username === 'string' ? username.trim() : ''
       const data = await apiFetch('/api/auth/register', {
         method: 'POST',
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email, password, username: cleanUsername }),
       })
-      setUser(data.user)
-      return data.user
+      let registeredUser = data.user
+      if (cleanUsername && !registeredUser?.username) {
+        const patched = await apiFetch('/api/account/settings', {
+          method: 'PATCH',
+          body: JSON.stringify({ username: cleanUsername }),
+        })
+        registeredUser = {
+          ...registeredUser,
+          username: patched?.settings?.username ?? cleanUsername,
+        }
+      }
+      setUser(registeredUser)
+      return registeredUser
     },
     async login(email, password) {
       const data = await apiFetch('/api/auth/login', {

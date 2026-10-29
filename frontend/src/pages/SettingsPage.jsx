@@ -77,11 +77,7 @@ export function SettingsPage() {
   const [loadError, setLoadError] = useState('')
   const [notice, setNotice] = useState('')
 
-  const [firstName, setFirstName] = useState('')
-  const [lastName, setLastName] = useState('')
   const [username, setUsername] = useState('')
-  const [timezone, setTimezone] = useState('UTC')
-  const [locale, setLocale] = useState('en')
   const [defaultMode, setDefaultMode] = useState('chat')
   const [defaultImageModelId, setDefaultImageModelId] = useState('flux-klein-4b')
   const [profilePending, setProfilePending] = useState(false)
@@ -129,11 +125,7 @@ export function SettingsPage() {
         const data = await fetchAccountSettings()
         if (cancelled) return
         const settings = data.settings
-        setFirstName(settings.firstName ?? '')
-        setLastName(settings.lastName ?? '')
         setUsername(settings.username ?? '')
-        setTimezone(settings.timezone ?? 'UTC')
-        setLocale(settings.locale ?? 'en')
         setDefaultMode(settings.preferences?.defaultCreationMode ?? 'chat')
         setDefaultImageModelId(settings.preferences?.defaultImageModelId ?? 'flux-klein-4b')
         setPreferOwnKeys(
@@ -177,11 +169,7 @@ export function SettingsPage() {
     setNotice('')
     try {
       const data = await updateAccountSettings({
-        firstName,
-        lastName,
         username: username.trim() || null,
-        timezone,
-        locale,
         preferences: {
           defaultCreationMode: defaultMode,
           defaultImageModelId: defaultImageModelId || null,
@@ -316,8 +304,6 @@ export function SettingsPage() {
               <SettingsReveal delay={40}>
                 <SettingsProfileHero
                   email={user?.email}
-                  firstName={firstName}
-                  lastName={lastName}
                   username={username}
                   planName={billing?.plan?.name ?? null}
                 />
@@ -331,29 +317,6 @@ export function SettingsPage() {
                   description="How you appear in the studio and what opens by default when you create."
                 >
                 <form onSubmit={saveProfile} className="space-y-6">
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <div>
-                      <label htmlFor="firstName" className={settingsLabelClass}>First name</label>
-                      <input
-                        id="firstName"
-                        value={firstName}
-                        onChange={(event) => setFirstName(event.target.value)}
-                        autoComplete="given-name"
-                        className={`${settingsFieldClass} mt-1.5`}
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor="lastName" className={settingsLabelClass}>Last name</label>
-                      <input
-                        id="lastName"
-                        value={lastName}
-                        onChange={(event) => setLastName(event.target.value)}
-                        autoComplete="family-name"
-                        className={`${settingsFieldClass} mt-1.5`}
-                      />
-                    </div>
-                  </div>
-
                   <div>
                     <label htmlFor="username" className={settingsLabelClass}>Username</label>
                     <input
@@ -361,40 +324,9 @@ export function SettingsPage() {
                       value={username}
                       onChange={(event) => setUsername(event.target.value)}
                       autoComplete="username"
-                      placeholder="Optional public handle"
+                      placeholder="adnane"
                       className={`${settingsFieldClass} mt-1.5`}
                     />
-                  </div>
-
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <div>
-                      <label htmlFor="timezone" className={settingsLabelClass}>Timezone</label>
-                      <select
-                        id="timezone"
-                        value={timezone}
-                        onChange={(event) => setTimezone(event.target.value)}
-                        className={`${settingsFieldClass} mt-1.5 cursor-pointer`}
-                      >
-                        <option value="UTC">UTC</option>
-                        <option value="Europe/Paris">Europe/Paris</option>
-                        <option value="Europe/London">Europe/London</option>
-                        <option value="America/New_York">America/New_York</option>
-                        <option value="America/Los_Angeles">America/Los_Angeles</option>
-                        <option value="Asia/Tokyo">Asia/Tokyo</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label htmlFor="locale" className={settingsLabelClass}>Language</label>
-                      <select
-                        id="locale"
-                        value={locale}
-                        onChange={(event) => setLocale(event.target.value)}
-                        className={`${settingsFieldClass} mt-1.5 cursor-pointer`}
-                      >
-                        <option value="en">English</option>
-                        <option value="fr">Français</option>
-                      </select>
-                    </div>
                   </div>
 
                   <div className="rounded-xl border border-line bg-canvas/40 p-4 sm:p-5">
