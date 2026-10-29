@@ -31,8 +31,8 @@ async function ensureUserBilling(userId, client) {
       const freeCredits = await readDefaultFreeCredits(db);
       await db.query(
         `INSERT INTO credit_balances (user_id, balance, monthly_allocation, lifetime_credits_earned)
-         VALUES ($1, $2, $2, $2)`,
-        [userId, freeCredits],
+         VALUES ($1, $2, $3, $4)`,
+        [userId, freeCredits, freeCredits, freeCredits],
       );
     }
     return;
@@ -57,10 +57,10 @@ async function ensureUserBilling(userId, client) {
 
   const { rows: balanceInsert } = await db.query(
     `INSERT INTO credit_balances (user_id, balance, monthly_allocation, lifetime_credits_earned, last_reset_at, next_reset_at)
-     VALUES ($1, $2, $2, $2, NOW(), NOW() + INTERVAL '1 month')
+     VALUES ($1, $2, $3, $4, NOW(), NOW() + INTERVAL '1 month')
      ON CONFLICT (user_id) DO NOTHING
      RETURNING balance`,
-    [userId, monthlyCredits],
+    [userId, monthlyCredits, monthlyCredits, monthlyCredits],
   );
 
   if (balanceInsert[0]) {
