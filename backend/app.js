@@ -1,7 +1,7 @@
 const cors = require("cors");
 const express = require("express");
 
-const { clientUrl } = require("./config/env");
+const { clientUrls } = require("./config/env");
 const { HttpError } = require("./lib/errors");
 const { accountRouter } = require("./routes/account");
 const { authRouter } = require("./routes/auth");
@@ -9,13 +9,36 @@ const { conversationsRouter } = require("./routes/conversations");
 const { aiRouter } = require("./routes/ai");
 const { healthRouter } = require("./routes/health");
 
+function isVercelFrontend(hostname) {
+  const host = hostname.toLowerCase();
+  if (host === "myailab.vercel.app") return true;
+  return /^myailab-[a-z0-9-]+-younes0basirs-projects\.vercel\.app$/.test(host);
+}
+
+function isAllowedClientOrigin(origin) {
+  if (!origin) return true;
+  if (clientUrls.includes(origin)) return true;
+  try {
+    const url = new URL(origin);
+    return url.protocol === "https:" && isVercelFrontend(url.hostname);
+  } catch {
+    return false;
+  }
+}
+
 function createApp() {
   const app = express();
 
   app.use(
     cors({
-      origin: clientUrl || true,
-      credentials: Boolean(clientUrl),
+      origin(origin, callback) {
+        if (clientUrls.length === 0 || isAllowedClientOrigin(origin)) {
+          callback(null, true);
+          return;
+        }
+        callback(null, false);
+      },
+      credentials: clientUrls.length > 0,
     }),
   );
   app.use(express.json({ limit: "12mb" }));

@@ -14,9 +14,19 @@ function readEnvKey(...names) {
   return "";
 }
 
+function readClientUrls() {
+  return (process.env.CLIENT_URL || "")
+    .split(",")
+    .map((value) => value.trim().replace(/\/$/, ""))
+    .filter(Boolean);
+}
+
+const clientUrls = readClientUrls();
+
 module.exports = {
   port: Number(process.env.PORT) || 3000,
-  clientUrl: process.env.CLIENT_URL?.replace(/\/$/, ""),
+  clientUrl: clientUrls.join(", ") || undefined,
+  clientUrls,
   databaseUrl: required("DATABASE_URL"),
   databaseUrlUnpooled: process.env.DATABASE_URL_UNPOOLED,
   neonBranch: process.env.NEON_BRANCH,

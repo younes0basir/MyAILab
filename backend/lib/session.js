@@ -35,20 +35,40 @@ function publicUser(row) {
   };
 }
 
-function setSessionCookie(res, token) {
+const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "::1"]);
+
+function isCrossSite(req) {
+  const origin = req?.get?.("origin");
+  if (!origin) return false;
+  let originHost;
+  try {
+    originHost = new URL(origin).hostname;
+  } catch {
+    return false;
+  }
+  if (LOCAL_HOSTS.has(originHost)) return false;
+  return originHost !== req.hostname;
+}
+
+function writeSessionCookie(res, req, token) {
+  const crossSite = isCrossSite(req);
   const parts = [
-    `${COOKIE}=${token}`,
+    token ? `${COOKIE}=${token}` : `${COOKIE}=`,
     "HttpOnly",
     "Path=/",
-    "SameSite=Lax",
-    `Max-Age=${MAX_AGE_SECONDS}`,
+    `SameSite=${crossSite ? "None" : "Lax"}`,
+    token ? `Max-Age=${MAX_AGE_SECONDS}` : "Max-Age=0",
   ];
-  if (process.env.NODE_ENV === "production") parts.push("Secure");
+  if (crossSite || process.env.NODE_ENV === "production") parts.push("Secure");
   res.setHeader("Set-Cookie", parts.join("; "));
 }
 
-function clearSessionCookie(res) {
-  res.setHeader("Set-Cookie", `${COOKIE}=; HttpOnly; Path=/; SameSite=Lax; Max-Age=0`);
+function setSessionCookie(res, token, req) {
+  writeSessionCookie(res, req, token);
+}
+
+function clearSessionCookie(res, req) {
+  writeSessionCookie(res, req, "");
 }
 
 async function createSession(res, userId, req) {
@@ -59,7 +79,7 @@ async function createSession(res, userId, req) {
      VALUES ($1, $2, $3, $4, NOW() + INTERVAL '30 days', NOW())`,
     [userId, hashToken(token), clientIp(req), userAgent],
   );
-  setSessionCookie(res, token);
+  setSessionCookie(res, token, req);
 }
 
 async function userFromRequest(req, options = {}) {
@@ -102,7 +122,7 @@ async function destroySession(req, res) {
   if (token) {
     await pool.query("DELETE FROM sessions WHERE token_hash = $1", [hashToken(token)]);
   }
-  clearSessionCookie(res);
+  clearSessionCookie(res, req);
 }
 
 module.exports = {
