@@ -1,4 +1,10 @@
-const { FLUX_KLEIN_4B, QWEN_IMAGE, QWEN_IMAGE_EDIT_NVPCB, STABLE_DIFFUSION_35_LARGE } = require("./nvidia");
+const {
+  FLUX_KLEIN_4B,
+  FLUX_3_IMAGE_KLEIN,
+  QWEN_IMAGE,
+  QWEN_IMAGE_EDIT_NVPCB,
+  STABLE_DIFFUSION_35_LARGE,
+} = require("./nvidia");
 const { AGNES_VIDEO_25 } = require("./agnes");
 
 /** @typedef {'image' | 'chat' | 'video'} ByokCategory */
@@ -27,6 +33,7 @@ const BYOK_SLOTS = [
     capabilityLabel: "Still images",
     models: [
       FLUX_KLEIN_4B.displayName,
+      FLUX_3_IMAGE_KLEIN.displayName,
       QWEN_IMAGE.displayName,
       QWEN_IMAGE_EDIT_NVPCB.displayName,
       STABLE_DIFFUSION_35_LARGE.displayName,

@@ -42,6 +42,25 @@ const FLUX_KLEIN_4B = {
 };
 
 /** @type {ImageModelDefinition} */
+const FLUX_3_IMAGE_KLEIN = {
+  modelKey: "black-forest-labs/flux-3-image-klein",
+  displayName: "FLUX.3 Image Klein",
+  providerCode: "NVIDIA_NIM",
+  credential: "direct",
+  inferPath: "/v1/genai/black-forest-labs/flux-3-image-klein",
+  width: 1024,
+  height: 1024,
+  mode: "t2i",
+  defaultSteps: 50,
+  minSteps: 1,
+  maxSteps: 50,
+  defaultCfgScale: 3.5,
+  minCfgScale: 1,
+  maxCfgScale: 20,
+  requestTimeoutMs: 180_000,
+};
+
+/** @type {ImageModelDefinition} */
 const QWEN_IMAGE = {
   modelKey: "qwen-image",
   displayName: "Qwen-Image",
@@ -171,6 +190,7 @@ const STABLE_DIFFUSION_35_LARGE = {
 /** @type {Record<string, ImageModelDefinition>} */
 const IMAGE_MODELS_BY_KEY = {
   [FLUX_KLEIN_4B.modelKey]: FLUX_KLEIN_4B,
+  [FLUX_3_IMAGE_KLEIN.modelKey]: FLUX_3_IMAGE_KLEIN,
   [QWEN_IMAGE.modelKey]: QWEN_IMAGE,
   [QWEN_IMAGE_EDIT.modelKey]: QWEN_IMAGE_EDIT,
   [QWEN_IMAGE_EDIT_NVPCB.modelKey]: QWEN_IMAGE_EDIT_NVPCB,
@@ -190,6 +210,7 @@ function getImageModelDefinition(modelKey) {
 
 module.exports = {
   FLUX_KLEIN_4B,
+  FLUX_3_IMAGE_KLEIN,
   QWEN_IMAGE,
   QWEN_IMAGE_EDIT,
   QWEN_IMAGE_EDIT_NVPCB,

@@ -6,6 +6,7 @@ const { openAiImageEdit } = require("../../../providers/nvidia-nim/openAiImageEd
 const {
   generateImageWithModel,
   FLUX_KLEIN_4B,
+  FLUX_3_IMAGE_KLEIN,
   QWEN_IMAGE,
   QWEN_IMAGE_EDIT,
   QWEN_IMAGE_EDIT_NVPCB,
@@ -66,6 +67,7 @@ async function generateImageFromText(input) {
   const definition = getImageModelDefinition(modelKey);
   const fallbackIds = {
     [FLUX_KLEIN_4B.modelKey]: "00000000-0000-4000-8000-000000000001",
+    [FLUX_3_IMAGE_KLEIN.modelKey]: "00000000-0000-4000-8000-000000000009",
     [QWEN_IMAGE.modelKey]: "00000000-0000-4000-8000-000000000002",
     [QWEN_IMAGE_EDIT.modelKey]: "00000000-0000-4000-8000-000000000005",
     [QWEN_IMAGE_EDIT_NVPCB.modelKey]: "00000000-0000-4000-8000-000000000004",
@@ -76,6 +78,7 @@ async function generateImageFromText(input) {
   };
   const fallbackCredits = {
     [FLUX_KLEIN_4B.modelKey]: 5,
+    [FLUX_3_IMAGE_KLEIN.modelKey]: 8,
     [QWEN_IMAGE.modelKey]: 6,
     [QWEN_IMAGE_EDIT.modelKey]: 8,
     [QWEN_IMAGE_EDIT_NVPCB.modelKey]: 8,

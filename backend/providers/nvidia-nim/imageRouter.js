@@ -1,6 +1,7 @@
 const {
   getImageModelDefinition,
   FLUX_KLEIN_4B,
+  FLUX_3_IMAGE_KLEIN,
   QWEN_IMAGE,
   QWEN_IMAGE_EDIT,
   QWEN_IMAGE_EDIT_NVPCB,
@@ -9,6 +10,7 @@ const {
 const { generateQwenImageEdit } = require("./qwen-image-edit");
 const { HttpError } = require("../../lib/errors");
 const { generateFluxKlein4bImage } = require("./flux-klein-4b");
+const { generateFlux3ImageKlein } = require("./flux-3-image-klein");
 const { generateQwenImage } = require("./qwen-image");
 const { generateQwenImageEditNvpcb } = require("./qwen-image-edit-nvpcb-ovsl2sl");
 const { generateStableDiffusion35Large } = require("./stable-diffusion-3-5-large");
@@ -26,6 +28,8 @@ async function generateImageWithModel(modelKey, input) {
   switch (definition.modelKey) {
     case FLUX_KLEIN_4B.modelKey:
       return generateFluxKlein4bImage(input);
+    case FLUX_3_IMAGE_KLEIN.modelKey:
+      return generateFlux3ImageKlein(input);
     case QWEN_IMAGE.modelKey:
       return generateQwenImage(input);
     case QWEN_IMAGE_EDIT.modelKey:

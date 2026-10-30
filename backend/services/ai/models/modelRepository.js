@@ -2,6 +2,7 @@ const { AGNES_VIDEO_25 } = require("../../../config/agnes");
 const { pool } = require("../../../lib/db");
 const {
   FLUX_KLEIN_4B,
+  FLUX_3_IMAGE_KLEIN,
   QWEN_IMAGE,
   QWEN_IMAGE_EDIT_NVPCB,
   STABLE_DIFFUSION_35_LARGE,
@@ -95,6 +96,26 @@ function defaultFluxKleinModel() {
   };
 }
 
+function defaultFlux3ImageKleinModel() {
+  return {
+    id: "00000000-0000-4000-8000-000000000009",
+    model_key: FLUX_3_IMAGE_KLEIN.modelKey,
+    display_name: FLUX_3_IMAGE_KLEIN.displayName,
+    generation_type: "IMAGE",
+    credit_cost: 8,
+    configuration: {
+      width: FLUX_3_IMAGE_KLEIN.width,
+      height: FLUX_3_IMAGE_KLEIN.height,
+      defaultSteps: FLUX_3_IMAGE_KLEIN.defaultSteps,
+      defaultCfgScale: FLUX_3_IMAGE_KLEIN.defaultCfgScale,
+      credential: FLUX_3_IMAGE_KLEIN.credential,
+      mode: FLUX_3_IMAGE_KLEIN.mode,
+    },
+    provider_code: FLUX_3_IMAGE_KLEIN.providerCode,
+    provider_name: "NVIDIA NIM",
+  };
+}
+
 function defaultQwenImageModel() {
   return {
     id: "00000000-0000-4000-8000-000000000002",
@@ -155,6 +176,7 @@ function defaultStableDiffusion35LargeModel() {
 function defaultImageModels() {
   return [
     defaultFluxKleinModel(),
+    defaultFlux3ImageKleinModel(),
     defaultQwenImageModel(),
     defaultQwenImageEditNvpcbModel(),
     defaultStableDiffusion35LargeModel(),
@@ -222,6 +244,7 @@ module.exports = {
   listActiveModelsByType,
   findActiveModel,
   defaultFluxKleinModel,
+  defaultFlux3ImageKleinModel,
   defaultQwenImageModel,
   defaultQwenImageEditNvpcbModel,
   defaultStableDiffusion35LargeModel,

@@ -7,6 +7,15 @@ export const IMAGE_MODELS = [
     blurb: 'Fast 1024×1024 stills (direct NVIDIA key).',
   },
   {
+    id: 'flux-3-image-klein',
+    modelKey: 'black-forest-labs/flux-3-image-klein',
+    name: 'FLUX.3 Image Klein',
+    mark: '3',
+    blurb: 'Undistilled FLUX.3 Klein base. 1024×1024, up to 50 steps (direct NVIDIA key).',
+    defaultSteps: 50,
+    defaultCfgScale: 3.5,
+  },
+  {
     id: 'qwen-image',
     modelKey: 'qwen-image',
     name: 'Qwen-Image',

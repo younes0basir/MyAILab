@@ -19,6 +19,7 @@
 
 const {
   FLUX_KLEIN_4B,
+  FLUX_3_IMAGE_KLEIN,
   QWEN_IMAGE,
   QWEN_IMAGE_EDIT_NVPCB,
   STABLE_DIFFUSION_35_LARGE,
@@ -138,12 +139,17 @@ const SERVICES = [
     name: "NVIDIA NIM",
     type: "provider",
     description:
-      "Hosts image models (FLUX.2 Klein 4B, Qwen-Image, Qwen Image Edit NVPCB, Stable Diffusion 3.5 Large) on the direct visual API, and chat models on the integrate orchestrator.",
+      "Hosts image models (FLUX.2 Klein 4B, FLUX.3 Image Klein, Qwen-Image, Qwen Image Edit NVPCB, Stable Diffusion 3.5 Large) on the direct visual API, and chat models on the integrate orchestrator.",
     providerCode: "NVIDIA_NIM",
     models: [
       {
         modelKey: FLUX_KLEIN_4B.modelKey,
         displayName: FLUX_KLEIN_4B.displayName,
+        generationType: "IMAGE",
+      },
+      {
+        modelKey: FLUX_3_IMAGE_KLEIN.modelKey,
+        displayName: FLUX_3_IMAGE_KLEIN.displayName,
         generationType: "IMAGE",
       },
       {
