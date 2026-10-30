@@ -304,7 +304,7 @@ async function buildAgentInventory() {
       providerCode: row.provider_code,
       creditCost: row.credit_cost,
     }));
-    imageAgent.defaultModelKey = FLUX_KLEIN_4B.modelKey;
+    imageAgent.defaultModelKey = FLUX_3_IMAGE_KLEIN.modelKey;
   }
   const videoAgent = agents.find((a) => a.id === "video");
   if (videoAgent) {

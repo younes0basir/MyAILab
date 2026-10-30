@@ -1,6 +1,6 @@
 const { Router } = require("express");
 
-const { FLUX_KLEIN_4B, getImageModelDefinition } = require("../../../config/nvidia");
+const { FLUX_3_IMAGE_KLEIN, getImageModelDefinition } = require("../../../config/nvidia");
 const { HttpError } = require("../../../lib/errors");
 const { asyncRoute } = require("../../../middleware/asyncRoute");
 const { requireAuth } = require("../../../middleware/requireAuth");
@@ -30,7 +30,7 @@ imageGenerationsRouter.post(
     const modelKey =
       typeof body.modelKey === "string" && body.modelKey.trim()
         ? body.modelKey.trim()
-        : FLUX_KLEIN_4B.modelKey;
+        : FLUX_3_IMAGE_KLEIN.modelKey;
     const modelDefinition = getImageModelDefinition(modelKey);
     const prompt = typeof body.prompt === "string" ? body.prompt : "";
     if (!prompt.trim() && !modelDefinition?.defaultPrompt) {

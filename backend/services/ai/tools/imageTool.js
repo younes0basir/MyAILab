@@ -1,4 +1,4 @@
-const { FLUX_KLEIN_4B } = require("../../../config/nvidia");
+const { FLUX_3_IMAGE_KLEIN } = require("../../../config/nvidia");
 const { generateImageFromText } = require("../generations/imageGenerationService");
 const { imageCaption } = require("../agents/studioMessages");
 
@@ -16,16 +16,16 @@ async function runImageTool(input) {
   const result = await generateImageFromText({
     userId: input.userId,
     prompt,
-    modelKey: input.modelKey || FLUX_KLEIN_4B.modelKey,
+    modelKey: input.modelKey || FLUX_3_IMAGE_KLEIN.modelKey,
     conversationId: input.conversationId ?? null,
     projectId: input.projectId ?? null,
   });
 
-  const width = result.image.width || FLUX_KLEIN_4B.width;
-  const height = result.image.height || FLUX_KLEIN_4B.height;
+  const width = result.image.width || FLUX_3_IMAGE_KLEIN.width;
+  const height = result.image.height || FLUX_3_IMAGE_KLEIN.height;
   const caption = imageCaption(
     result.image.prompt || prompt,
-    result.generation.modelName || FLUX_KLEIN_4B.displayName,
+    result.generation.modelName || FLUX_3_IMAGE_KLEIN.displayName,
     width,
     height,
   );

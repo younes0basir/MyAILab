@@ -49,7 +49,7 @@ const {
  * @param {GenerateImageRequest} input
  */
 async function generateImageFromText(input) {
-  const modelKey = input.modelKey?.trim() || FLUX_KLEIN_4B.modelKey;
+  const modelKey = input.modelKey?.trim() || FLUX_3_IMAGE_KLEIN.modelKey;
   const definitionEarly = getImageModelDefinition(modelKey);
   let prompt = typeof input.prompt === "string" ? input.prompt.trim() : "";
   if (!prompt && definitionEarly?.defaultPrompt) {
@@ -133,7 +133,7 @@ async function generateImageFromText(input) {
     requestParameters: {
       modelKey: model.model_key,
       seed: input.seed ?? 0,
-      steps: input.steps ?? definition?.defaultSteps ?? FLUX_KLEIN_4B.defaultSteps,
+      steps: input.steps ?? definition?.defaultSteps ?? FLUX_3_IMAGE_KLEIN.defaultSteps,
       cfgScale: input.cfgScale ?? definition?.defaultCfgScale,
       credential: definition?.credential ?? "direct",
       requiresSourceImage: Boolean(definition?.requiresSourceImage),

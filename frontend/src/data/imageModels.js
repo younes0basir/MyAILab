@@ -50,12 +50,16 @@ export const IMAGE_MODELS = [
   },
 ]
 
-export const DEFAULT_IMAGE_MODEL_ID = 'flux-klein-4b'
+export const DEFAULT_IMAGE_MODEL_ID = 'flux-3-image-klein'
+
+function defaultImageModel() {
+  return IMAGE_MODELS.find((model) => model.id === DEFAULT_IMAGE_MODEL_ID) ?? IMAGE_MODELS[0]
+}
 
 export function findImageModel(modelId) {
-  return IMAGE_MODELS.find((model) => model.id === modelId) ?? IMAGE_MODELS[0]
+  return IMAGE_MODELS.find((model) => model.id === modelId) ?? defaultImageModel()
 }
 
 export function findImageModelByKey(modelKey) {
-  return IMAGE_MODELS.find((model) => model.modelKey === modelKey) ?? IMAGE_MODELS[0]
+  return IMAGE_MODELS.find((model) => model.modelKey === modelKey) ?? defaultImageModel()
 }

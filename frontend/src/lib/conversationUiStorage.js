@@ -1,6 +1,6 @@
 const UI_STORAGE_KEY = 'myailab.chat.ui'
 
-/** @typedef {{ activeId?: string | null, modelId?: string, imageModelId?: string, mode?: string }} UiPrefs */
+/** @typedef {{ activeId?: string | null, modelId?: string, imageModelId?: string, imageDefaultVersion?: number, mode?: string }} UiPrefs */
 
 /** @returns {UiPrefs | null} */
 export function loadUiPrefs() {

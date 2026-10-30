@@ -167,15 +167,26 @@ function messageMetadata(message) {
   return metadata
 }
 
+const IMAGE_MODEL_DEFAULT_VERSION = 2
+const PREVIOUS_DEFAULT_IMAGE_MODEL_ID = 'flux-klein-4b'
+
+function initialImageModelId(ui) {
+  const stored = ui?.imageModelId
+  const valid = IMAGE_MODELS.some((model) => model.id === stored)
+  if ((ui?.imageDefaultVersion ?? 0) >= IMAGE_MODEL_DEFAULT_VERSION) {
+    return valid ? stored : DEFAULT_IMAGE_MODEL_ID
+  }
+  if (valid && stored !== PREVIOUS_DEFAULT_IMAGE_MODEL_ID) return stored
+  return DEFAULT_IMAGE_MODEL_ID
+}
+
 function createInitial() {
   const ui = loadUiPrefs()
   return {
     conversations: [],
     activeId: ui?.activeId ?? null,
     modelId: MODELS.some((model) => model.id === ui?.modelId) ? ui.modelId : MODELS[0]?.id,
-    imageModelId: IMAGE_MODELS.some((model) => model.id === ui?.imageModelId)
-      ? ui.imageModelId
-      : DEFAULT_IMAGE_MODEL_ID,
+    imageModelId: initialImageModelId(ui),
     mode: ui?.mode === 'image' || ui?.mode === 'video' ? ui.mode : 'chat',
   }
 }
@@ -242,6 +253,7 @@ export function useChat() {
       activeId: state.activeId,
       modelId: state.modelId,
       imageModelId: state.imageModelId,
+      imageDefaultVersion: IMAGE_MODEL_DEFAULT_VERSION,
       mode: state.mode,
     })
   }, [state.activeId, state.imageModelId, state.mode, state.modelId])

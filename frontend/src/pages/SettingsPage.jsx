@@ -13,7 +13,7 @@ import {
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext.jsx'
 import { CREATION_MODES } from '../components/CreationMode.jsx'
-import { IMAGE_MODELS } from '../data/imageModels.js'
+import { DEFAULT_IMAGE_MODEL_ID, IMAGE_MODELS } from '../data/imageModels.js'
 import { ApiError } from '../lib/api.js'
 import { ApiKeysSection } from '../components/settings/ApiKeysSection.jsx'
 import { SettingsNav } from '../components/settings/SettingsNav.jsx'
@@ -80,7 +80,7 @@ export function SettingsPage() {
 
   const [username, setUsername] = useState('')
   const [defaultMode, setDefaultMode] = useState('chat')
-  const [defaultImageModelId, setDefaultImageModelId] = useState('flux-klein-4b')
+  const [defaultImageModelId, setDefaultImageModelId] = useState(DEFAULT_IMAGE_MODEL_ID)
   const [profilePending, setProfilePending] = useState(false)
   const [profileError, setProfileError] = useState('')
 
@@ -128,7 +128,7 @@ export function SettingsPage() {
         const settings = data.settings
         setUsername(settings.username ?? '')
         setDefaultMode(settings.preferences?.defaultCreationMode ?? 'chat')
-        setDefaultImageModelId(settings.preferences?.defaultImageModelId ?? 'flux-klein-4b')
+        setDefaultImageModelId(settings.preferences?.defaultImageModelId ?? DEFAULT_IMAGE_MODEL_ID)
         setPreferOwnKeys(
           settings.preferences?.preferOwnKeys && typeof settings.preferences.preferOwnKeys === 'object'
             ? settings.preferences.preferOwnKeys
