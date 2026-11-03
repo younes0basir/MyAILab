@@ -74,8 +74,8 @@ async function main() {
   // Agents
   check("agents is an array", Array.isArray(agents));
   check(
-    "agents has 9 entries (4 runtime + 1 NIM sub-agent + 4 configured)",
-    agents.length === 9,
+    "agents has 10 entries (4 runtime + 2 NIM sub-agents + 4 configured)",
+    agents.length === 10,
     `got ${agents.length}`,
   );
 
@@ -85,6 +85,7 @@ async function main() {
     "chat",
     "image",
     "video",
+    "nim-nemotron-omni",
     "nim-qwen-image-edit-nvpcb",
     "planner",
     "code",
@@ -118,6 +119,18 @@ async function main() {
     check(`${id}.parentId is router`, agent.parentId === "router");
     check(`${id}.runtime is active`, agent.runtime === "active");
   }
+
+  const omniSub = agents.find((a) => a.id === "nim-nemotron-omni");
+  check("nim-nemotron-omni.parentId is chat", omniSub?.parentId === "chat");
+  check("nim-nemotron-omni.runtime is active", omniSub?.runtime === "active");
+  check(
+    "nim-nemotron-omni.model is the omni reasoning model",
+    omniSub?.model === "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+  );
+  check(
+    "chat.children includes nim-nemotron-omni",
+    agents.find((a) => a.id === "chat")?.children?.includes("nim-nemotron-omni"),
+  );
 
   const nvpcbSub = agents.find((a) => a.id === "nim-qwen-image-edit-nvpcb");
   check("nim-qwen-image-edit-nvpcb.parentId is image", nvpcbSub?.parentId === "image");

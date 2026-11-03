@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom'
 import { displayName } from '../auth/displayName.js'
 import { useAuth } from '../auth/AuthContext.jsx'
 import { copyText } from '../lib/clipboard.js'
+import { EDIT_IMAGE_MODEL_ID } from '../data/imageModels.js'
 import { useChat } from '../hooks/useChat.js'
 import { useMediaQuery } from '../hooks/useMediaQuery.js'
 import { ChatArea } from './ChatArea.jsx'
@@ -20,6 +21,7 @@ export function ChatLayout() {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [pendingDelete, setPendingDelete] = useState(null)
   const [focusToken, setFocusToken] = useState(0)
+  const [editRequest, setEditRequest] = useState(null)
   const [toast, setToast] = useState('')
   const [launching, setLaunching] = useState(false)
   const toastTimer = useRef(0)
@@ -110,6 +112,20 @@ export function ChatLayout() {
     notify(ok ? 'Conversation copied' : 'Could not copy')
   }, [notify])
 
+  const handleEditImage = useCallback((url) => {
+    const current = chatRef.current
+    current.selectMode('image')
+    current.selectImageModel(EDIT_IMAGE_MODEL_ID)
+    setEditRequest({
+      token: crypto.randomUUID(),
+      url,
+      name: 'edit.jpg',
+    })
+    setFocusToken((token) => token + 1)
+  }, [])
+
+  const clearEditRequest = useCallback(() => setEditRequest(null), [])
+
   const handleSend = useCallback((text, attachments) => {
     const current = chatRef.current
     const empty = (current.activeConversation?.messages.length ?? 0) === 0
@@ -183,6 +199,8 @@ export function ChatLayout() {
                 onStop={chat.stop}
                 onNotify={notify}
                 focusToken={focusToken}
+                editRequest={editRequest}
+                onEditRequestHandled={clearEditRequest}
               />
             </div>
           </div>
@@ -196,6 +214,7 @@ export function ChatLayout() {
               onCopy={handleCopy}
               onRegenerate={chat.regenerate}
               onFeedback={chat.toggleFeedback}
+              onEditImage={handleEditImage}
             />
             <div className="composer-shell relative z-10">
               <ChatComposer
@@ -208,6 +227,8 @@ export function ChatLayout() {
                 onStop={chat.stop}
                 onNotify={notify}
                 focusToken={focusToken}
+                editRequest={editRequest}
+                onEditRequestHandled={clearEditRequest}
               />
             </div>
           </>

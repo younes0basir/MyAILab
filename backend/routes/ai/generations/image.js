@@ -10,6 +10,22 @@ const imageGenerationsRouter = Router();
 
 /**
  * @param {unknown} value
+ * @param {number} limit
+ * @returns {string[] | undefined}
+ */
+function optionalStringList(value, limit) {
+  if (!Array.isArray(value)) return undefined;
+  const items = [];
+  for (const item of value) {
+    if (typeof item !== "string" || !item.trim()) continue;
+    items.push(item.trim());
+    if (items.length >= limit) break;
+  }
+  return items.length > 0 ? items : undefined;
+}
+
+/**
+ * @param {unknown} value
  * @returns {string | null}
  */
 function optionalUuid(value) {
@@ -77,6 +93,9 @@ imageGenerationsRouter.post(
       return;
     }
 
+    const referenceLimit = Math.max((modelDefinition?.maxReferenceImages ?? 8) - 1, 0);
+    const referenceImagesBase64 = optionalStringList(body.referenceImagesBase64, referenceLimit);
+
     const result = await generateImageFromText({
       userId: req.user.id,
       prompt,
@@ -87,6 +106,7 @@ imageGenerationsRouter.post(
       conversationId,
       projectId,
       imageBase64,
+      referenceImagesBase64,
     });
 
     res.status(201).json(result);

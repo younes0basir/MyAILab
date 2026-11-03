@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from 'react'
-import { Download, Pause, Play } from 'lucide-react'
+import { Download, Pause, Pencil, Play } from 'lucide-react'
 import { buildScene } from '../lib/scene.js'
 
 const FRAME = {
@@ -66,7 +66,7 @@ function clock(seconds) {
   return `0:${String(whole).padStart(2, '0')}`
 }
 
-export function MediaCard({ media }) {
+export function MediaCard({ media, onEditImage }) {
   const frame = FRAME[media.aspect] || FRAME['1:1']
   const [root, setRoot] = useState(null)
   const [playing, setPlaying] = useState(false)
@@ -153,11 +153,21 @@ export function MediaCard({ media }) {
         <button
           type="button"
           onClick={handleDownload}
-          className="inline-flex cursor-pointer items-center gap-1 rounded-md px-1.5 py-1 text-ink transition-colors duration-150 hover:bg-hover"
+          className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-md px-1.5 text-ink transition-colors duration-150 hover:bg-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         >
           <Download className="h-3.5 w-3.5" aria-hidden="true" />
           Download
         </button>
+        {hasRemoteImage && onEditImage ? (
+          <button
+            type="button"
+            onClick={() => onEditImage(media.url)}
+            className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-md px-1.5 text-ink transition-colors duration-150 hover:bg-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+          >
+            <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+            Edit
+          </button>
+        ) : null}
       </figcaption>
       {isVideo && !hasRemoteVideo ? (
         <div className="mt-2 h-1 overflow-hidden rounded-full bg-user" aria-hidden="true">

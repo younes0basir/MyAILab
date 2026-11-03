@@ -75,6 +75,11 @@ export function ImageModelPicker({ modelId, onChange, disabled = false }) {
                   {model.mark}
                 </span>
                 <span className="min-w-0 flex-1 truncate">{model.name}</span>
+                {model.supportsEdit ? (
+                  <span className="shrink-0 rounded-full bg-canvas px-1.5 py-0.5 text-[10px] font-medium tracking-wide text-muted uppercase ring-1 ring-line">
+                    Edit
+                  </span>
+                ) : null}
                 {active ? <Check className="h-4 w-4 shrink-0 text-ink" aria-hidden="true" /> : null}
               </span>
             </MenuItem>

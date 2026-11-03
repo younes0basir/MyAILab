@@ -86,6 +86,8 @@ function completionBody(input, stream, includeThinkingFlag) {
     max_tokens: input.maxTokens ?? 4096,
     temperature: input.temperature ?? 0.7,
   };
+  if (typeof input.topP === "number") body.top_p = input.topP;
+  if (typeof input.reasoningBudget === "number") body.reasoning_budget = input.reasoningBudget;
   if (includeThinkingFlag && input.thinking !== true) {
     body.chat_template_kwargs = { enable_thinking: false };
   }
@@ -142,6 +144,8 @@ async function postChatCompletion(input, stream, accept) {
  * @param {boolean} [input.thinking]
  * @param {number} [input.maxTokens]
  * @param {number} [input.temperature]
+ * @param {number} [input.topP]
+ * @param {number} [input.reasoningBudget]
  * @param {AbortSignal} [input.signal]
  */
 async function chatCompletion(input) {
@@ -155,6 +159,9 @@ async function chatCompletion(input) {
  * @param {Array<{ role: string, content: string }>} input.messages
  * @param {boolean} [input.thinking]
  * @param {number} [input.maxTokens]
+ * @param {number} [input.temperature]
+ * @param {number} [input.topP]
+ * @param {number} [input.reasoningBudget]
  * @param {AbortSignal} [input.signal]
  * @param {(delta: string) => void} input.onDelta
  */
@@ -168,8 +175,8 @@ async function chatCompletionStream(input) {
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
   let buffer = "";
-  /** @type {{ content: string, usage?: { prompt_tokens?: number, completion_tokens?: number, total_tokens?: number } }} */
-  const result = { content: "" };
+  /** @type {{ content: string, reasoning: string, usage?: { prompt_tokens?: number, completion_tokens?: number, total_tokens?: number } }} */
+  const result = { content: "", reasoning: "" };
 
   while (true) {
     const { done, value } = await reader.read();
@@ -197,7 +204,13 @@ async function chatCompletionStream(input) {
         result.usage = parsed.usage;
       }
 
-      const delta = parsed?.choices?.[0]?.delta?.content;
+      const choiceDelta = parsed?.choices?.[0]?.delta;
+      const reasoning = choiceDelta?.reasoning_content ?? choiceDelta?.reasoning;
+      if (typeof reasoning === "string" && reasoning.length > 0) {
+        result.reasoning += reasoning;
+      }
+
+      const delta = choiceDelta?.content;
       if (typeof delta === "string" && delta.length > 0) {
         result.content += delta;
         input.onDelta(delta);

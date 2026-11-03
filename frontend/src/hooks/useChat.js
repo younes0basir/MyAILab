@@ -22,6 +22,7 @@ import {
   truncateConversationMessages,
 } from '../lib/conversationService.js'
 import { loadUiPrefs, saveUiPrefs } from '../lib/conversationUiStorage.js'
+import { isImageAttachment } from '../lib/files.js'
 import { generateImage } from '../lib/imageGenerationService.js'
 import { preloadPuterImage } from '../lib/puterImage.js'
 import { generateVideo } from '../lib/videoGenerationService.js'
@@ -48,13 +49,27 @@ function cleanMedia(media) {
   return next
 }
 
-function lastUserPrompt(messages) {
+function lastUserMessage(messages) {
   for (let index = messages.length - 1; index >= 0; index -= 1) {
-    if (messages[index].role === 'user') {
-      return typeof messages[index].content === 'string' ? messages[index].content.trim() : ''
-    }
+    if (messages[index].role === 'user') return messages[index]
   }
-  return ''
+  return null
+}
+
+function lastUserPrompt(messages) {
+  const message = lastUserMessage(messages)
+  return typeof message?.content === 'string' ? message.content.trim() : ''
+}
+
+const MAX_EDIT_IMAGE_CHARS = 8 * 1024 * 1024
+
+function editImagesFromMessage(message, maxImages) {
+  const attachments = Array.isArray(message?.attachments) ? message.attachments : []
+  const imageFiles = attachments.filter((file) => isImageAttachment(file) || (typeof file?.dataUrl === 'string' && file.dataUrl.trim()))
+  const payloads = imageFiles
+    .map((file) => (typeof file.dataUrl === 'string' ? file.dataUrl.trim() : ''))
+    .filter(Boolean)
+  return { imageFiles, payloads: payloads.slice(0, maxImages), truncated: payloads.length > maxImages }
 }
 
 function uid() {
@@ -412,20 +427,36 @@ export function useChat() {
       try {
         if (task === 'image') {
           const prompt = lastUserPrompt(history)
+          const maxImages = imageModel.maxReferenceImages ?? 8
+          const editSource = imageModel.supportsEdit
+            ? editImagesFromMessage(lastUserMessage(history), maxImages)
+            : null
           if (!prompt) {
-            acc = 'Describe the image you want to create.'
+            acc = editSource?.imageFiles.length
+              ? 'Describe how to edit the attached image.'
+              : 'Describe the image you want to create.'
+          } else if (editSource?.imageFiles.length && editSource.payloads.length === 0) {
+            acc = 'That attached image is no longer available. Attach it again to edit.'
+          } else if (editSource?.truncated) {
+            acc = `Attach at most ${maxImages} images for this edit.`
+          } else if (editSource?.payloads.some((image) => image.length > MAX_EDIT_IMAGE_CHARS)) {
+            acc = 'Each attached image must be 6 MB or smaller.'
           } else {
             const seed = variant > 0 ? variant : 0
+            const editing = Boolean(editSource?.payloads.length)
             const result = await generateImage({
               prompt,
-              modelKey: imageModel.modelKey,
+              modelKey: editing ? (imageModel.editModelKey || imageModel.modelKey) : imageModel.modelKey,
               conversationId,
               seed,
+              sourceImageBase64: editing ? editSource.payloads[0] : undefined,
+              referenceImagesBase64: editing ? editSource.payloads.slice(1) : undefined,
               signal: controller.signal,
             })
             if (runId !== runRef.current) return
+            const named = result.generation?.modelName
             const resultModel = findImageModelByKey(result.generation?.modelKey ?? imageModel.modelKey)
-            acc = imageResultCaption(result.image.prompt || prompt, variant, resultModel.name)
+            acc = imageResultCaption(result.image.prompt || prompt, variant, named || resultModel.name)
             media = {
               kind: 'image',
               prompt: result.image.prompt || prompt,

@@ -18,6 +18,7 @@ import { createPuterImage } from './puterImage.js'
  * @param {number} [input.steps]
  * @param {number} [input.cfgScale]
  * @param {string} [input.sourceImageBase64]
+ * @param {string[]} [input.referenceImagesBase64]
  * @param {AbortSignal} [input.signal]
  * @returns {Promise<GenerateImageResponse>}
  */
@@ -29,6 +30,7 @@ export async function generateImage({
   steps,
   cfgScale,
   sourceImageBase64,
+  referenceImagesBase64,
   signal,
 }) {
   const model = modelKey ? findImageModelByKey(modelKey) : null
@@ -43,6 +45,9 @@ export async function generateImage({
   if (typeof cfgScale === 'number' && !Number.isNaN(cfgScale)) body.cfgScale = cfgScale
   if (typeof sourceImageBase64 === 'string' && sourceImageBase64.trim()) {
     body.sourceImageBase64 = sourceImageBase64.trim()
+  }
+  if (Array.isArray(referenceImagesBase64) && referenceImagesBase64.length > 0) {
+    body.referenceImagesBase64 = referenceImagesBase64
   }
 
   if (modelKey && model?.provider === 'puter') {

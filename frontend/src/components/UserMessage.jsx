@@ -1,6 +1,7 @@
 import { memo, useState } from 'react'
 import { Check, Copy, Pencil, Paperclip } from 'lucide-react'
 import { formatBytes } from '../lib/format.js'
+import { isImageAttachment } from '../lib/files.js'
 import { iconButtonClass } from '../lib/styles.js'
 import { MarkdownContent } from './MarkdownContent.jsx'
 
@@ -9,6 +10,11 @@ function UserMessageBase({ message, busy, isLast, onEdit, onCopy }) {
   const [draft, setDraft] = useState(message.content)
   const [copied, setCopied] = useState(false)
   const attachments = message.attachments ?? []
+  const imageFiles = attachments.filter((file) => isImageAttachment(file) || file.previewUrl)
+  const imageEdit = message.mode === 'image' && imageFiles.length > 0
+  const otherFiles = imageEdit
+    ? attachments.filter((file) => !imageFiles.includes(file))
+    : attachments
 
   async function copy() {
     const ok = await onCopy(message.content)
@@ -19,9 +25,34 @@ function UserMessageBase({ message, busy, isLast, onEdit, onCopy }) {
 
   return (
     <article className="message-in group flex flex-col items-end">
-      {attachments.length > 0 ? (
+      {imageEdit ? (
+        <ul className="mb-2 flex max-w-full flex-wrap justify-end gap-2">
+          {imageFiles.map((file, index) => (
+            <li key={file.id || file.name}>
+              <figure className="overflow-hidden rounded-xl border border-line bg-surface">
+                {file.previewUrl ? (
+                  <img
+                    src={file.previewUrl}
+                    alt={index === 0 ? 'Image to edit' : `Reference image ${index + 1}`}
+                    className="h-24 w-24 object-cover"
+                  />
+                ) : (
+                  <span className="flex h-24 w-24 items-center justify-center">
+                    <Paperclip className="h-4 w-4 text-muted" aria-hidden="true" />
+                  </span>
+                )}
+                <figcaption className="px-1 py-0.5 text-center text-[10px] font-medium tracking-wide text-muted uppercase">
+                  {index === 0 ? 'Source' : 'Ref'}
+                </figcaption>
+              </figure>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+
+      {otherFiles.length > 0 ? (
         <ul className="mb-2 flex max-w-full flex-wrap justify-end gap-1.5">
-          {attachments.map((file) => (
+          {otherFiles.map((file) => (
             <li key={file.id || file.name} className="flex max-w-full items-center gap-2 rounded-xl border border-line bg-surface px-2 py-1.5 text-xs">
               {file.previewUrl ? (
                 <img src={file.previewUrl} alt="" className="h-8 w-8 rounded-md object-cover" />
@@ -37,7 +68,7 @@ function UserMessageBase({ message, busy, isLast, onEdit, onCopy }) {
 
       {message.mode === 'image' || message.mode === 'video' ? (
         <p className="mb-1 text-[11px] font-medium tracking-wide text-muted uppercase">
-          {message.mode === 'image' ? 'Image' : 'Video'}
+          {message.mode === 'video' ? 'Video' : imageEdit ? 'Edit' : 'Image'}
         </p>
       ) : null}
 

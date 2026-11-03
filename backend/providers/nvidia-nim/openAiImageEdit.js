@@ -60,6 +60,7 @@ function extractEditedImageBuffer(raw) {
  * @param {import("../../lib/imagePayload").DecodedImage[]} input.images
  * @param {Record<string, string | number>} [input.extraFields]
  * @param {string | null} [input.userId]
+ * @param {number} [input.timeoutMs]
  */
 async function openAiImageEdit(input) {
   const prompt = input.prompt.trim();
@@ -95,7 +96,7 @@ async function openAiImageEdit(input) {
     }
   }
 
-  const timeoutMs = nvidia.requestTimeoutMs;
+  const timeoutMs = input.timeoutMs ?? nvidia.requestTimeoutMs;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 

@@ -2,9 +2,12 @@ export const IMAGE_MODELS = [
   {
     id: 'flux-klein-4b',
     modelKey: 'black-forest-labs/flux.2-klein-4b',
+    editModelKey: 'tool/flux.2-klein-4b-edit',
     name: 'FLUX.2 Klein 4B',
     mark: 'F',
-    blurb: 'Fast 1024×1024 stills (direct NVIDIA key).',
+    blurb: 'Text-to-image, or attach up to 8 images to edit them (direct NVIDIA key).',
+    supportsEdit: true,
+    maxReferenceImages: 8,
   },
   {
     id: 'flux-3-image-klein',
@@ -51,6 +54,7 @@ export const IMAGE_MODELS = [
 ]
 
 export const DEFAULT_IMAGE_MODEL_ID = 'flux-3-image-klein'
+export const EDIT_IMAGE_MODEL_ID = 'flux-klein-4b'
 
 function defaultImageModel() {
   return IMAGE_MODELS.find((model) => model.id === DEFAULT_IMAGE_MODEL_ID) ?? IMAGE_MODELS[0]

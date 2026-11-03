@@ -49,7 +49,11 @@ const {
  * @param {GenerateImageRequest} input
  */
 async function generateImageFromText(input) {
-  const modelKey = input.modelKey?.trim() || FLUX_3_IMAGE_KLEIN.modelKey;
+  let modelKey = input.modelKey?.trim() || FLUX_3_IMAGE_KLEIN.modelKey;
+  const hasEditSource = typeof input.imageBase64 === "string" && input.imageBase64.trim().length > 0;
+  if (modelKey === FLUX_KLEIN_4B.modelKey && hasEditSource) {
+    modelKey = FLUX_KLEIN_EDIT.modelKey;
+  }
   const definitionEarly = getImageModelDefinition(modelKey);
   let prompt = typeof input.prompt === "string" ? input.prompt.trim() : "";
   if (!prompt && definitionEarly?.defaultPrompt) {
@@ -199,6 +203,7 @@ async function generateImageFromText(input) {
         images,
         extraFields: Object.keys(extraFields).length ? extraFields : undefined,
         userId: input.userId,
+        timeoutMs: definition.requestTimeoutMs,
       });
     } else {
       nimResult = await generateImageWithModel(modelKey, nimInput);

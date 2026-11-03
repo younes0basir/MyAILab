@@ -1,7 +1,8 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react'
 import { Paperclip, Square, X } from 'lucide-react'
 import { useSpeechInput } from '../hooks/useSpeechInput.js'
-import { readAttachment } from '../lib/files.js'
+import { EDIT_IMAGE_MODEL_ID, findImageModel } from '../data/imageModels.js'
+import { fileFromImageUrl, isAudioAttachment, isImageAttachment, readAttachment } from '../lib/files.js'
 import { AttachmentButton } from './AttachmentButton.jsx'
 import { CreationMode } from './CreationMode.jsx'
 import { ImageModelPicker } from './ImageModelPicker.jsx'
@@ -24,6 +25,15 @@ const HERO_PLACEHOLDER = {
   video: 'Décrire une vidéo',
 }
 
+const EDIT_PLACEHOLDER = 'Describe an image, or attach up to 8 to edit'
+const HERO_EDIT_PLACEHOLDER = 'Décrire une image, ou joindre jusqu’à 8 pour modifier'
+const CHANGE_PLACEHOLDER = 'Describe the change'
+const HERO_CHANGE_PLACEHOLDER = 'Décrire la modification'
+const PERCEPTION_PLACEHOLDER = 'Ask about this image or speech'
+const HERO_PERCEPTION_PLACEHOLDER = 'Demander ce qu’il y a dans l’image ou la parole'
+const IMAGE_ACCEPT = 'image/png,image/jpeg,image/webp,image/gif'
+const PERCEPTION_BYTES = 4 * 1024 * 1024
+
 export const ChatComposer = memo(function ChatComposer({
   hero = false,
   generating,
@@ -36,6 +46,8 @@ export const ChatComposer = memo(function ChatComposer({
   onNotify,
   prefill,
   focusToken,
+  editRequest,
+  onEditRequestHandled,
 }) {
   const [text, setText] = useState('')
   const [files, setFiles] = useState([])
@@ -76,6 +88,35 @@ export const ChatComposer = memo(function ChatComposer({
     if (finePointer) inputRef.current?.focus()
   }, [])
 
+  useEffect(() => {
+    if (!editRequest?.url) return undefined
+    let cancelled = false
+    ;(async () => {
+      try {
+        const file = await fileFromImageUrl(editRequest.url, editRequest.name)
+        if (cancelled) return
+        setFiles((current) => {
+          current.forEach((item) => {
+            if (item.previewUrl) URL.revokeObjectURL(item.previewUrl)
+          })
+          return [{
+            key: crypto.randomUUID(),
+            file,
+            previewUrl: URL.createObjectURL(file),
+          }]
+        })
+        requestAnimationFrame(() => inputRef.current?.focus())
+      } catch {
+        if (!cancelled) onNotify('Could not load that image for editing')
+      } finally {
+        if (!cancelled) onEditRequestHandled?.()
+      }
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [editRequest, onEditRequestHandled, onNotify])
+
   function addFiles(list) {
     const room = MAX_FILES - files.length
     if (room <= 0) {
@@ -92,10 +133,14 @@ export const ChatComposer = memo(function ChatComposer({
         onNotify(`${file.name} is larger than 10 MB`)
         continue
       }
+      if (mode === 'chat' && (isImageAttachment(file) || isAudioAttachment(file)) && file.size > PERCEPTION_BYTES) {
+        onNotify(`${file.name} must be 4 MB or smaller`)
+        continue
+      }
       accepted.push({
         key: crypto.randomUUID(),
         file,
-        previewUrl: file.type.startsWith('image/') ? URL.createObjectURL(file) : '',
+        previewUrl: isImageAttachment(file) ? URL.createObjectURL(file) : '',
       })
     }
     if (accepted.length > 0) setFiles((current) => [...current, ...accepted])
@@ -121,10 +166,30 @@ export const ChatComposer = memo(function ChatComposer({
     speech.stop()
   }
 
+  const imageModel = findImageModel(imageModelId)
+  const imageFiles = files.filter((item) => isImageAttachment(item.file))
+  const editInImageMode = mode === 'image' && imageModel.supportsEdit
+  const editReady = editInImageMode && imageFiles.length > 0
+  const perceptionReady = mode === 'chat' && files.some((item) => isImageAttachment(item.file) || isAudioAttachment(item.file))
+  const needsEditModel = mode === 'image' && !imageModel.supportsEdit && imageFiles.length > 0
   const placeholders = hero ? HERO_PLACEHOLDER : PLACEHOLDER
   const tall = !hero || files.length > 0 || inputHeight > 32
   const showSend = generating || Boolean(text.trim()) || files.length > 0
-  const placeholder = placeholders[mode] || placeholders.chat
+  const placeholder = editReady
+    ? (hero ? HERO_CHANGE_PLACEHOLDER : CHANGE_PLACEHOLDER)
+    : editInImageMode
+      ? (hero ? HERO_EDIT_PLACEHOLDER : EDIT_PLACEHOLDER)
+      : perceptionReady
+        ? (hero ? HERO_PERCEPTION_PLACEHOLDER : PERCEPTION_PLACEHOLDER)
+        : (placeholders[mode] || placeholders.chat)
+  const attachmentLabel = mode === 'image' ? 'Attach images to edit' : 'Add files'
+  const attachmentAccept = mode === 'image' ? IMAGE_ACCEPT : undefined
+  const editHint = hero
+    ? `Modification avec ${imageModel.name}. La première image est la source.`
+    : `Editing with ${imageModel.name}. The first image is the source.`
+  const perceptionHint = hero
+    ? 'Nemotron Omni décrit l’image et transcrit la parole (WAV, MP3 ou FLAC).'
+    : 'Nemotron Omni describes the image and transcribes speech (WAV, MP3, or FLAC).'
 
   return (
     <div className={hero ? '' : 'shrink-0 pb-3'}>
@@ -171,30 +236,68 @@ export const ChatComposer = memo(function ChatComposer({
         ) : null}
         <div className={`composer-field ${tall ? 'is-tall' : ''} ${dragging ? 'is-drag' : ''}`}>
           {files.length > 0 ? (
-            <ul className="flex flex-wrap gap-2 px-3 pt-3">
-              {files.map((item) => (
-                <li key={item.key} className="flex max-w-full items-center gap-2 rounded-xl border border-line bg-canvas px-2 py-1.5 text-xs">
-                  {item.previewUrl ? (
-                    <img src={item.previewUrl} alt="" className="h-8 w-8 rounded-md object-cover" />
-                  ) : (
-                    <Paperclip className="h-3.5 w-3.5 shrink-0 text-muted" aria-hidden="true" />
-                  )}
-                  <span className="max-w-36 truncate">{item.file.name}</span>
+            <div className="px-3 pt-3">
+              {editReady ? (
+                <p className="mb-2 text-xs leading-5 text-muted">{editHint}</p>
+              ) : null}
+              {perceptionReady ? (
+                <p className="mb-2 text-xs leading-5 text-muted">{perceptionHint}</p>
+              ) : null}
+              {needsEditModel ? (
+                <p className="mb-2 flex flex-wrap items-center gap-2 text-xs leading-5 text-muted">
+                  <span>{imageModel.name} creates a new image and will not change this photo.</span>
                   <button
                     type="button"
-                    aria-label={`Remove ${item.file.name}`}
-                    onClick={() => removeFile(item.key)}
-                    className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-muted hover:text-ink"
+                    onClick={() => onImageModelChange(EDIT_IMAGE_MODEL_ID)}
+                    className="inline-flex h-9 cursor-pointer items-center rounded-full border border-line bg-canvas px-3 text-xs font-medium text-ink transition-colors duration-150 hover:bg-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                   >
-                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                    Edit with FLUX.2 Klein
                   </button>
-                </li>
-              ))}
-            </ul>
+                </p>
+              ) : null}
+              <ul className="flex flex-wrap gap-2">
+                {files.map((item) => {
+                  const imageIndex = imageFiles.findIndex((image) => image.key === item.key)
+                  const source = editReady && imageIndex === 0
+                  const reference = editReady && imageIndex > 0
+                  return (
+                    <li key={item.key} className="relative">
+                      {item.previewUrl ? (
+                        <figure className="overflow-hidden rounded-xl border border-line bg-canvas">
+                          <img
+                            src={item.previewUrl}
+                            alt={source ? 'Image to edit' : reference ? `Reference image ${imageIndex + 1}` : ''}
+                            className="h-16 w-16 object-cover"
+                          />
+                          {editReady ? (
+                            <figcaption className="px-1 py-0.5 text-center text-[10px] font-medium tracking-wide text-muted uppercase">
+                              {source ? 'Source' : 'Ref'}
+                            </figcaption>
+                          ) : null}
+                        </figure>
+                      ) : (
+                        <span className="flex max-w-full items-center gap-2 rounded-xl border border-line bg-canvas px-2 py-1.5 text-xs">
+                          <Paperclip className="h-3.5 w-3.5 shrink-0 text-muted" aria-hidden="true" />
+                          <span className="max-w-36 truncate">{item.file.name}</span>
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        aria-label={`Remove ${item.file.name}`}
+                        onClick={() => removeFile(item.key)}
+                        className="absolute -top-1.5 -right-1.5 inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border border-line bg-surface text-muted hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                      >
+                        <X className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
           ) : null}
           {hero ? (
             <div className={`flex gap-0.5 px-1.5 ${tall ? 'items-end py-1.5' : 'h-14 items-center'}`}>
-              <AttachmentButton onFiles={addFiles} />
+              <AttachmentButton onFiles={addFiles} label={attachmentLabel} accept={attachmentAccept} />
               <div className="min-w-0 flex-1 px-1.5">
                 <MessageInput
                   value={text}
@@ -233,7 +336,7 @@ export const ChatComposer = memo(function ChatComposer({
               </div>
               <div className="flex flex-wrap items-end justify-between gap-2 px-1.5 pt-1 pb-1.5">
                 <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1">
-                  <AttachmentButton onFiles={addFiles} disabled={generating} />
+                  <AttachmentButton onFiles={addFiles} disabled={generating} label={attachmentLabel} accept={attachmentAccept} />
                   <CreationMode mode={mode} onChange={onModeChange} />
                   {mode === 'image' ? (
                     <ImageModelPicker

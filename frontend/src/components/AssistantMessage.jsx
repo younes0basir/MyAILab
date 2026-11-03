@@ -16,7 +16,7 @@ function ModelAvatar({ model }) {
   )
 }
 
-function AssistantMessageBase({ message, busy, isLast, onCopy, onRegenerate, onFeedback }) {
+function AssistantMessageBase({ message, busy, isLast, onCopy, onRegenerate, onFeedback, onEditImage }) {
   const model = findModel(message.modelId)
   const streaming = message.status === 'streaming'
   const [copied, setCopied] = useState(false)
@@ -52,7 +52,9 @@ function AssistantMessageBase({ message, busy, isLast, onCopy, onRegenerate, onF
             {streaming ? <span className="stream-cursor" aria-hidden="true" /> : null}
           </div>
         ) : null}
-        {!streaming && message.media ? <MediaCard media={message.media} /> : null}
+        {!streaming && message.media ? (
+          <MediaCard media={message.media} onEditImage={onEditImage} />
+        ) : null}
         {streaming ? null : (
           <div
             className="message-actions mt-1 flex items-center"

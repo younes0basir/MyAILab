@@ -4,9 +4,11 @@ const { lastUserPrompt } = require("./studioMessages");
 const { runChatAgent } = require("./chatAgent");
 const { runCodeAgent } = require("./codeAgent");
 const { runImageAgent } = require("./imageAgent");
+const { runOmniAgent } = require("./omniAgent");
+const { latestTurnHasOmniMedia } = require("./omniMedia");
 const { runVideoAgent } = require("./videoAgent");
 
-/** @typedef {"chat" | "image" | "video" | "code"} StudioAgentId */
+/** @typedef {"chat" | "image" | "video" | "code" | "omni"} StudioAgentId */
 
 /**
  * @param {unknown} body
@@ -61,8 +63,28 @@ async function resolveRouting(modeHint, messages, signal, userId) {
  */
 async function streamAgentRun(input) {
   const prompt = lastUserPrompt(input.messages);
-  if (!prompt) {
+  const perceive = input.modeHint !== "image"
+    && input.modeHint !== "video"
+    && latestTurnHasOmniMedia(input.messages);
+  if (!prompt && !perceive) {
     throw new HttpError(400, "Prompt is required.", "VALIDATION_ERROR");
+  }
+
+  if (perceive) {
+    input.onRoute?.({
+      route: "SIMPLE",
+      agent: "omni",
+      reason: "image-or-speech",
+    });
+    const agentResult = await runOmniAgent({
+      userId: input.userId,
+      messages: input.messages,
+      conversationId: input.conversationId,
+      projectId: input.projectId,
+      signal: input.signal,
+      onDelta: input.onDelta,
+    });
+    return agentResult.output;
   }
 
   const decision = await resolveRouting(input.modeHint, input.messages, input.signal, input.userId);

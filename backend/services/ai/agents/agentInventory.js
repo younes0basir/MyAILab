@@ -28,12 +28,13 @@ const { AGNES_VIDEO_25 } = require("../../../config/agnes");
 const { PUTER_IMAGE } = require("../../../config/puter");
 const { listActiveModelsByType, defaultImageModels, defaultVideoModels } = require("../models/modelRepository");
 const { getAgentModelBindings } = require("../models/modelSelector");
+const { NEMOTRON_OMNI } = require("./omniMedia");
 
 /** @typedef {'router' | 'chat' | 'image' | 'video' | 'planner' | 'code' | 'synthesis' | 'context'} AgentId */
 
 /**
  * Agents that are actually invoked by a runtime code path.
- * @type {Array<{ id: AgentId, name: string, type: string, description: string, capabilities: string[], children: AgentId[] }>}
+ * @type {Array<{ id: AgentId, name: string, type: string, description: string, capabilities: string[], children: string[] }>}
  */
 const RUNTIME_AGENTS = [
   {
@@ -50,9 +51,9 @@ const RUNTIME_AGENTS = [
     name: "Chat Agent",
     type: "chat",
     description:
-      "Handles explanations, writing, reasoning, and conversation. Streams chat completions from the NVIDIA integrate orchestrator.",
+      "Handles explanations, writing, reasoning, and conversation. Streams chat completions from the NVIDIA integrate orchestrator. Image and speech attachments are answered by the Nemotron Omni sub-agent.",
     capabilities: ["conversation", "explanation", "writing", "reasoning"],
-    children: [],
+    children: [NEMOTRON_OMNI.id],
   },
   {
     id: "image",
@@ -82,9 +83,21 @@ const RUNTIME_AGENTS = [
  * @type {Array<{ id: AgentId, name: string, type: string, description: string, capabilities: string[] }>}
  */
 /**
- * NIM model handlers invoked by the Image agent (one provider module per model).
+ * Perception sub-agent invoked by the Chat agent when a turn includes an image or speech file.
  * @type {Array<{ id: string, name: string, type: string, description: string, capabilities: string[], modelKey: string }>}
  */
+const CHAT_NIM_SUB_AGENTS = [
+  {
+    id: NEMOTRON_OMNI.id,
+    name: "Nemotron 3 Nano Omni",
+    type: "perception",
+    description:
+      "Understands images and speech. Streams nvidia/nemotron-3-nano-omni-30b-a3b-reasoning with max_tokens 65536, reasoning_budget 16384, temperature 0.6, and top_p 0.95.",
+    capabilities: ["image-understanding", "speech-understanding", "transcription"],
+    modelKey: NEMOTRON_OMNI.modelKey,
+  },
+];
+
 const IMAGE_NIM_SUB_AGENTS = [
   {
     id: "nim-qwen-image-edit-nvpcb",
@@ -139,7 +152,7 @@ const SERVICES = [
     name: "NVIDIA NIM",
     type: "provider",
     description:
-      "Hosts image models (FLUX.2 Klein 4B, FLUX.3 Image Klein, Qwen-Image, Qwen Image Edit NVPCB, Stable Diffusion 3.5 Large) on the direct visual API, and chat models on the integrate orchestrator.",
+      "Hosts image models (FLUX.2 Klein 4B, FLUX.3 Image Klein, Qwen-Image, Qwen Image Edit NVPCB, Stable Diffusion 3.5 Large) on the direct visual API, and chat models plus Nemotron 3 Nano Omni on the integrate orchestrator.",
     providerCode: "NVIDIA_NIM",
     models: [
       {
@@ -166,6 +179,11 @@ const SERVICES = [
         modelKey: STABLE_DIFFUSION_35_LARGE.modelKey,
         displayName: STABLE_DIFFUSION_35_LARGE.displayName,
         generationType: "IMAGE",
+      },
+      {
+        modelKey: NEMOTRON_OMNI.modelKey,
+        displayName: NEMOTRON_OMNI.displayName,
+        generationType: "CHAT",
       },
     ],
   },
@@ -260,6 +278,21 @@ async function buildAgentInventory() {
       currentTask: null,
       lastActivity: null,
       children: agent.children,
+      runtime: "active",
+    })),
+    ...CHAT_NIM_SUB_AGENTS.map((sub) => ({
+      id: sub.id,
+      name: sub.name,
+      type: sub.type,
+      description: sub.description,
+      parentId: "chat",
+      capabilities: sub.capabilities,
+      provider: "NVIDIA_NIM",
+      model: sub.modelKey,
+      status: "unknown",
+      currentTask: null,
+      lastActivity: null,
+      children: [],
       runtime: "active",
     })),
     ...IMAGE_NIM_SUB_AGENTS.map((sub) => ({

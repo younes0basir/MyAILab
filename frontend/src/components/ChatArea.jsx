@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowDown } from 'lucide-react'
 import { MessageList } from './MessageList.jsx'
 
-export function ChatArea({ conversation, launch, busy, onEdit, onCopy, onRegenerate, onFeedback }) {
+export function ChatArea({ conversation, launch, busy, onEdit, onCopy, onRegenerate, onFeedback, onEditImage }) {
   const messages = conversation?.messages ?? []
   const conversationId = conversation?.id ?? 'none'
   const scrollerRef = useRef(null)
@@ -47,6 +47,7 @@ export function ChatArea({ conversation, launch, busy, onEdit, onCopy, onRegener
           onCopy={onCopy}
           onRegenerate={onRegenerate}
           onFeedback={onFeedback}
+          onEditImage={onEditImage}
         />
       </div>
       {jump ? (
