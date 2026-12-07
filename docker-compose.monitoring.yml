@@ -1,0 +1,23 @@
+# Monitoring stack for MyAILab (Step E — Radouane)
+# Exposes Uptime Kuma on localhost only: http://127.0.0.1:3001
+#
+# Run standalone:
+#   docker compose -f docker-compose.monitoring.yml up -d
+#
+# Or alongside the main compose stack (same Docker network):
+#   docker compose -f docker-compose.yml -f docker-compose.monitoring.yml up -d
+
+services:
+  uptime-kuma:
+    image: louislam/uptime-kuma:1
+    container_name: myailab-uptime-kuma
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3001:3001"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - uptime-kuma-data:/app/data
+
+volumes:
+  uptime-kuma-data:
