@@ -80,3 +80,34 @@ jobs:
           fi
 
           node tests/verify-agent-studio.js
+
+  sonarqube:
+    name: SonarQube
+    needs: [frontend, backend]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: [self-hosted, Windows, myailab-sonar]
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: powershell
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Analyze MyAILab
+        env:
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          if (-not $env:SONAR_HOST_URL -or -not $env:SONAR_TOKEN) {
+            throw 'Configure the SONAR_HOST_URL and SONAR_TOKEN repository secrets.'
+          }
+          npm.cmd run sonar:scan
+          exit $LASTEXITCODE
