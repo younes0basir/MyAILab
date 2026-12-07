@@ -5,7 +5,8 @@
   "scripts": {
     "dev:backend": "npm run dev --prefix backend",
     "dev:frontend": "npm run dev --prefix frontend",
-    "start:backend": "npm run start --prefix backend"
+    "start:backend": "npm run start --prefix backend",
+    "sonar:scan": "npx --yes @sonar/scan@4.3.5"
   },
   "dependencies": {
     "@neon/config": "^1.8.3",

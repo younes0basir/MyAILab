@@ -46,6 +46,7 @@ coverage/
 # --- Node tooling ---
 .npm
 .eslintcache
+.scannerwork/
 .stylelintcache
 *.tgz
 .pnp.*
