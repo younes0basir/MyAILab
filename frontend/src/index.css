@@ -57,9 +57,8 @@
 }
 
 @theme inline {
-  --font-sans: "Satoshi", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Instrument Serif", Palatino, "Palatino Linotype", serif;
-  --font-mono: "Cascadia Code", "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --color-canvas: var(--canvas);
   --color-sidebar: var(--sidebar);
   --color-surface: var(--surface);
@@ -116,7 +115,6 @@ select {
 h1,
 h2,
 h3 {
-  font-family: "Clash Display", "Satoshi", sans-serif;
   letter-spacing: -0.05em;
 }
 

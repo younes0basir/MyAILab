@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react'
 import { useLabKit, useLabelPortal } from './labKit.js'
 import { robotStateOf } from './robotStatus.js'
 
-const LABEL_FONT = 'Inter, system-ui, sans-serif'
 const FLAT = [-Math.PI / 2, 0, 0]
 const ROBOT_SCALE = 1.55
 // Bottom-center of the label sits just above the head. Applied to drei's
@@ -310,7 +309,6 @@ function RobotLabel({ agent, state, accent, selected, emphasized, labelTier, var
           display: 'inline-flex',
           alignItems: 'center',
           gap: '5px',
-          fontFamily: LABEL_FONT,
           fontSize: '12px',
           fontWeight: 600,
           color: dormant && !emphasized ? '#b0b8c8' : '#eef3ff',
@@ -328,7 +326,6 @@ function RobotLabel({ agent, state, accent, selected, emphasized, labelTier, var
       {emphasized ? (
         <div
           style={{
-            fontFamily: LABEL_FONT,
             fontSize: '10px',
             color: '#b4bdd0',
             marginBottom: '3px',

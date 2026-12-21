@@ -13,7 +13,6 @@ const METAL_DARK = '#1a2235'
 const METAL = '#2a3550'
 const DESK_TOP = '#33405e'
 
-const LABEL_FONT = 'Inter, system-ui, sans-serif'
 const NO_POINTER = { pointerEvents: 'none' }
 
 /** Unit-box mesh scaled to `size`; every box in the lab shares one geometry. */
@@ -168,7 +167,6 @@ export function RoomTitle({ title, accent, position, compact }) {
           display: 'flex',
           alignItems: 'center',
           gap: compact ? '4px' : '6px',
-          fontFamily: LABEL_FONT,
           fontSize: compact ? '9.5px' : '12px',
           fontWeight: 600,
           letterSpacing: '0.03em',
@@ -413,7 +411,6 @@ export function ServerRack({ position, label, accent, showLabel }) {
         <div
           style={{
             visibility: showLabel || hovered ? 'visible' : 'hidden',
-            fontFamily: LABEL_FONT,
             fontSize: '10px',
             fontWeight: 600,
             color: '#d6def0',

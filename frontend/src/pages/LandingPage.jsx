@@ -156,7 +156,7 @@ export function LandingPage() {
             <h2 className="swiss-display swiss-quote text-[#111111]">
               Un atelier. Trois gestes.
               <br />
-              La <em className="swiss-serif">forme</em> vous appartient.
+              La <em>forme</em> vous appartient.
             </h2>
           </div>
           <div className="mx-auto mt-20 grid max-w-[1200px] grid-cols-1 gap-8 md:mt-28 md:grid-cols-3">

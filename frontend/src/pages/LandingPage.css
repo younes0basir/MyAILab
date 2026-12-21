@@ -8,7 +8,6 @@
   scroll-padding-top: 80px;
   background: #f2f2f2;
   color: #111111;
-  font-family: "Satoshi", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
   font-weight: 500;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -30,17 +29,9 @@
 }
 
 .swiss-display {
-  font-family: "Clash Display", "Satoshi", "Segoe UI", sans-serif;
   font-weight: 700;
   letter-spacing: -0.05em;
   line-height: 0.9;
-}
-
-.swiss-serif {
-  font-family: "Instrument Serif", "Iowan Old Style", Palatino, "Palatino Linotype", serif;
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: 0;
 }
 
 .swiss-header {
