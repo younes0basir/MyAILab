@@ -12,7 +12,7 @@ const AGENT_ROLES = ["planner", "code", "chat", "synthesis", "router", "context"
 /** @typedef {{ id: string, owned_by?: string, created?: number }} NvidiaCatalogModel */
 
 const NON_CHAT_BLOCKLIST =
-  /embed|guard|reward|vlm|vision|deplot|diffusion|fuyu|starcoder|codegemma|recurrent|nv-embed|nemoretriever|content-safety|topic-control|translate|nemotron-parse|glimmer|deplot|fuyu-8b|riva-translate|yi-large|\/yi-/i;
+  /embed|guard|reward|vlm|vision|deplot|diffusion|fuyu|starcoder|codegemma|recurrent|nv-embed|nemoretriever|content-safety|topic-control|translate|nemotron-parse|deplot|fuyu-8b|riva-translate|yi-large|\/yi-/i;
 
 const ENV_OVERRIDE = {
   router: "NVIDIA_AGENT_ROUTER_MODEL",
@@ -40,6 +40,8 @@ let agentModelCache = null;
  * @param {string} modelId
  */
 function isBlocked(modelId) {
+  if (/meta\/muse-glimmer/i.test(modelId)) return false;
+  if (/glimmer/i.test(modelId) && !/muse-glimmer/i.test(modelId)) return true;
   return NON_CHAT_BLOCKLIST.test(modelId);
 }
 
@@ -49,7 +51,7 @@ function isBlocked(modelId) {
  */
 function isChatCapable(modelId) {
   if (isBlocked(modelId)) return false;
-  return /instruct|chatqa|reasoning|dbrx|mistral-large|mixtral|nemotron|deepseek-v|gemma-.*-it|jamba|phi-3|granite-3|sea-lion|llama3|llama-3|zamba/i.test(
+  return /instruct|chatqa|reasoning|dbrx|mistral-large|mixtral|nemotron|deepseek-v|gemma-.*-it|jamba|phi-3|granite-3|sea-lion|llama3|llama-3|zamba|muse-glimmer|muse_glimmer/i.test(
     modelId,
   );
 }
@@ -111,6 +113,7 @@ function scorePlanner(modelId) {
  */
 function scoreChat(modelId) {
   if (!isChatCapable(modelId)) return -1e9;
+  if (/meta\/muse-glimmer/i.test(modelId)) return 9600;
   if (isCodeCapable(modelId)) return 500;
   const size = sizeHint(modelId);
   let score = 3000;

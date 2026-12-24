@@ -79,7 +79,7 @@ async function agnesFetch(pathOrUrl, options = {}) {
       if (response.status === 401) {
         throw new HttpError(
           502,
-          "Agnes rejected the API key. Check Agnes_API_KEY in backend/.env.local and restart the API.",
+          "Agnes rejected the API key. Check the Agnes server environment secret and restart the API.",
           "AGNES_UNAUTHORIZED",
         );
       }

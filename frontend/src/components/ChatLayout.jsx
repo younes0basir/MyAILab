@@ -32,7 +32,7 @@ export function ChatLayout() {
   const notify = useCallback((message) => {
     setToast(message)
     window.clearTimeout(toastTimer.current)
-    toastTimer.current = window.setTimeout(() => setToast(''), 1800)
+    toastTimer.current = window.setTimeout(() => setToast(''), 4000)
   }, [])
 
   useEffect(() => () => {

@@ -63,8 +63,10 @@ export const ChatComposer = memo(function ChatComposer({
   const speech = useSpeechInput({
     onText: setText,
     onUnsupported: () => onNotify('Voice input is not supported in this browser'),
-    onError: () => onNotify('Microphone access was blocked'),
+    onError: (message) => onNotify(message || 'Voice input failed'),
   })
+  const voiceActive = speech.listening || speech.recording
+  const voiceLabel = speech.transcribing ? 'Transcribing…' : speech.recording ? 'Recording…' : 'Listening…'
 
   useEffect(() => {
     if (!prefill) return
@@ -309,8 +311,8 @@ export const ChatComposer = memo(function ChatComposer({
                   placeholder={placeholder}
                 />
               </div>
-              {speech.listening ? <span className="px-1 text-xs text-muted">Listening…</span> : null}
-              <VoiceButton listening={speech.listening} onClick={() => speech.toggle(text)} />
+              {voiceActive || speech.transcribing ? <span className="px-1 text-xs text-muted">{voiceLabel}</span> : null}
+              <VoiceButton listening={voiceActive} disabled={speech.transcribing} onClick={() => speech.toggle(text)} />
               {showSend ? (
                 <span className="composer-send">
                   <SendButton
@@ -347,8 +349,8 @@ export const ChatComposer = memo(function ChatComposer({
                   ) : null}
                 </div>
                 <div className="flex shrink-0 items-center gap-0.5">
-                  {speech.listening ? <span className="pr-1 text-xs text-muted">Listening…</span> : null}
-                  <VoiceButton listening={speech.listening} onClick={() => speech.toggle(text)} />
+                  {voiceActive || speech.transcribing ? <span className="pr-1 text-xs text-muted">{voiceLabel}</span> : null}
+                  <VoiceButton listening={voiceActive} disabled={speech.transcribing} onClick={() => speech.toggle(text)} />
                   {showSend ? (
                     <span className="composer-send">
                       <SendButton

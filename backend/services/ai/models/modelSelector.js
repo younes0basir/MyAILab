@@ -11,6 +11,7 @@ const {
   listNvidiaCatalogChatModels,
   listInvokableChatIds,
 } = require("./nimChatCatalog");
+const { modelCatalogBlurb, isNativeToolCallingModel, isMuseGlimmer } = require("./nimModelPresets");
 
 /**
  * Stable UUID derived from NVIDIA model id (no Postgres row required).
@@ -51,12 +52,16 @@ async function buildChatModelsFromNvidiaApi() {
     id: stableCatalogModelId(entry.id),
     model_key: entry.id,
     display_name: displayNameFromModelKey(entry.id),
+    description: modelCatalogBlurb(entry.id),
     generation_type: "CHAT",
     credit_cost: 1,
     configuration: {
       credential: "orchestrator",
       source: "nvidia_get_v1_models",
       owned_by: entry.owned_by ?? null,
+      nativeTools: isNativeToolCallingModel(entry.id),
+      multimodalInput: isMuseGlimmer(entry.id),
+      catalogBlurb: modelCatalogBlurb(entry.id),
     },
     is_default: entry.id === defaultChatKey,
     provider_code: "NVIDIA_NIM",

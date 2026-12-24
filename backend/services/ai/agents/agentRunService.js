@@ -5,7 +5,12 @@ const { runChatAgent } = require("./chatAgent");
 const { runCodeAgent } = require("./codeAgent");
 const { runImageAgent } = require("./imageAgent");
 const { runOmniAgent } = require("./omniAgent");
-const { latestTurnHasOmniMedia } = require("./omniMedia");
+const {
+  latestTurnHasOmniMedia,
+  latestTurnHasAudioMedia,
+  latestTurnHasImageMedia,
+} = require("./omniMedia");
+const { isNativeToolCallingModel, isMuseGlimmer } = require("../models/nimModelPresets");
 const { runVideoAgent } = require("./videoAgent");
 
 /** @typedef {"chat" | "image" | "video" | "code" | "omni"} StudioAgentId */
@@ -63,10 +68,15 @@ async function resolveRouting(modeHint, messages, signal, userId) {
  */
 async function streamAgentRun(input) {
   const prompt = lastUserPrompt(input.messages);
+  const modelKey = typeof input.modelKey === "string" ? input.modelKey.trim() : "";
+  const glimmerVision = isMuseGlimmer(modelKey)
+    && latestTurnHasImageMedia(input.messages)
+    && !latestTurnHasAudioMedia(input.messages);
   const perceive = input.modeHint !== "image"
     && input.modeHint !== "video"
-    && latestTurnHasOmniMedia(input.messages);
-  if (!prompt && !perceive) {
+    && latestTurnHasOmniMedia(input.messages)
+    && !glimmerVision;
+  if (!prompt && !perceive && !glimmerVision) {
     throw new HttpError(400, "Prompt is required.", "VALIDATION_ERROR");
   }
 
@@ -87,7 +97,23 @@ async function streamAgentRun(input) {
     return agentResult.output;
   }
 
-  const decision = await resolveRouting(input.modeHint, input.messages, input.signal, input.userId);
+  let decision = await resolveRouting(input.modeHint, input.messages, input.signal, input.userId);
+  if (isNativeToolCallingModel(modelKey) && (decision.agent === "image" || decision.agent === "video")) {
+    decision = {
+      route: "SIMPLE",
+      agent: "chat",
+      prompt: "",
+      reason: "native-tool-model",
+    };
+  }
+  if (glimmerVision && decision.agent !== "code") {
+    decision = {
+      route: "SIMPLE",
+      agent: "chat",
+      prompt: "",
+      reason: "muse-glimmer-vision",
+    };
+  }
   input.onRoute?.({
     route: decision.route,
     agent: decision.agent,

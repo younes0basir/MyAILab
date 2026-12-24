@@ -1,9 +1,11 @@
 const { Router } = require("express");
 
 const { asyncRoute } = require("../../middleware/asyncRoute");
+const { CLOUDINARY_FLUX_FLASH } = require("../../providers/cloudinary-image/flux-2-flash");
 const {
   listActiveModelsByType,
   defaultImageModels,
+  defaultCloudinaryFluxFlashModel,
   defaultVideoModels,
 } = require("../../services/ai/models/modelRepository");
 const {
@@ -52,6 +54,13 @@ modelsRouter.get(
     }
     if (rows.length === 0 && type === "VIDEO") {
       rows = defaultVideoModels();
+    }
+
+    if (type === "IMAGE") {
+      if (!rows.some((row) => row.model_key === CLOUDINARY_FLUX_FLASH.modelKey)) {
+        rows.unshift(defaultCloudinaryFluxFlashModel());
+      }
+      rows.sort((a, b) => (b.model_key === CLOUDINARY_FLUX_FLASH.modelKey) - (a.model_key === CLOUDINARY_FLUX_FLASH.modelKey));
     }
 
     res.json({ models: rows.map(serializeModel) });

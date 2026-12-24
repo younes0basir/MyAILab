@@ -14,7 +14,17 @@ function extractBase64Image(payload) {
   const artifacts = body.artifacts;
   if (Array.isArray(artifacts) && artifacts.length > 0) {
     const first = artifacts[0];
-    if (first && typeof first === "object" && first !== null && "base64" in first) {
+    if (first && typeof first === "object" && first !== null) {
+      if (first.finishReason === "CONTENT_FILTERED") {
+        throw new HttpError(
+          502,
+          "NVIDIA returned a filtered placeholder instead of an image. Try Puter in Image mode or use another NVIDIA API key.",
+          "NVIDIA_CONTENT_FILTERED",
+        );
+      }
+      if (first.finishReason === "ERROR") {
+        throw new HttpError(502, "NVIDIA could not generate this image.", "NVIDIA_GENERATION_FAILED");
+      }
       const value = first.base64;
       if (typeof value === "string" && value.length > 0) return value;
     }

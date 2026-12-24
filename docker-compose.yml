@@ -1,4 +1,6 @@
-# Local VPS, backend only. API is on http://127.0.0.1:1528
+# Local VPS: backend API plus Uptime Kuma monitoring.
+# API is on http://127.0.0.1:1528
+# Uptime Kuma dashboard is on http://127.0.0.1:3001 (localhost only)
 # Database is Neon. DATABASE_URL comes from backend/.env.local.
 
 name: myailab
@@ -10,6 +12,8 @@ services:
     env_file:
       - path: ./backend/.env.local
         required: true
+    environment:
+      AGNES_API_KEY: ${AGNES_API_KEY:-}
     ports:
       - "127.0.0.1:1528:3000"
     healthcheck:
@@ -25,3 +29,30 @@ services:
       retries: 12
       start_period: 20s
     restart: unless-stopped
+
+  # Monitoring dashboard. Keep it on localhost: the dashboard must not be
+  # published through Tailscale Funnel or the router. On first launch, complete
+  # the Setup Database wizard (choose SQLite) and create the admin account;
+  # Uptime Kuma then requires a login.
+  uptime-kuma:
+    image: louislam/uptime-kuma:2.5.13
+    ports:
+      - "127.0.0.1:3001:3001"
+    volumes:
+      - uptime_kuma_data:/app/data
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "require('net').connect(3001,'127.0.0.1').on('connect',()=>process.exit(0)).on('error',()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+volumes:
+  uptime_kuma_data:

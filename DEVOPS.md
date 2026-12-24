@@ -1,6 +1,6 @@
 # Plan DevOps — MyAILab
 
-Méthode pour le cours, adaptée au dépôt tel qu’il est aujourd’hui : frontend React + Vite, API Express 5 (Node 20), Postgres, médias Cloudinary. Aucun Dockerfile et aucun workflow CI n’existent encore. L’endpoint `GET /api/health` et le lint frontend (`oxlint`) sont les deux points d’appui déjà en place. Le frontend appelle déjà `/api` en chemin relatif quand `VITE_API_URL` est vide (`frontend/src/config/env.js`), donc un reverse proxy sur le laptop suffit pour la démo.
+Méthode pour le cours, adaptée au dépôt tel qu’il est aujourd’hui : frontend React + Vite, API Express 5 (Node 20), Postgres Neon, médias Cloudinary. Le backend possède un `Dockerfile`, `docker-compose.yml` sert l’API sur `127.0.0.1:1528`, et `.github/workflows/ci.yml` vérifie chaque pull request. Dependabot et Uptime Kuma complètent le dispositif. L’endpoint `GET /api/health` et le lint frontend (`oxlint`) restent les deux points d’appui. Le frontend appelle `/api` en chemin relatif quand `VITE_API_URL` est vide (`frontend/src/config/env.js`), donc un reverse proxy sur le laptop suffit pour la démo.
 
 Équipe : **Wajih**, **Younes**, **Adnane**, **Radouane**.
 
@@ -53,11 +53,12 @@ Le laptop remplace le serveur. Docker Desktop (moteur WSL2) fait tourner les con
 | `proxy` | Caddy | **hôte 127.0.0.1:1528 → conteneur 80** |
 | `web` | build Vite servi par nginx | non, réseau Docker seulement |
 | `api` | Node 20 | **aujourd’hui : hôte 127.0.0.1:1528 → conteneur 3000** ; ensuite, réseau Docker seulement, derrière Caddy |
+| `uptime-kuma` | Uptime Kuma | **hôte 127.0.0.1:3001 → conteneur 3001**, dashboard local seulement |
 | `tunnel` | cloudflared | rien : connexion sortante vers Cloudflare |
 
 Caddy envoie `/` vers `web` et `/api` vers `api`. Le navigateur parle à une seule origine, donc `VITE_API_URL` reste vide au build. Aucune IP n’est écrite dans le frontend.
 
-Le port **1528** est lié à `127.0.0.1` seulement (`127.0.0.1:1528:80`). Il sert à la personne devant le laptop (`http://localhost:1528`). Il n’est pas ouvert sur le Wi-Fi. Le port 80 de Windows reste libre, ainsi que 5173 et 3000 pour `npm run dev`.
+Le port **1528** est lié à `127.0.0.1` seulement (`127.0.0.1:1528:3000`). Il sert à la personne devant le laptop (`http://localhost:1528`). Il n’est pas ouvert sur le Wi-Fi. Le port **3001** est lui aussi lié à `127.0.0.1` seulement (`127.0.0.1:3001:3001`) : c’est le dashboard Uptime Kuma. Le port 80 de Windows reste libre, ainsi que 5173 et 3000 pour `npm run dev`.
 
 L’adresse publique ne contient pas d’IP. Le conteneur `tunnel` appelle Cloudflare en sortie et pointe vers `http://proxy:80` sur le réseau Docker. Cloudflare donne un nom HTTPS. Le laptop peut changer de Wi-Fi, de box ou d’adresse DHCP : le nom continue de marcher tant que le conteneur tourne et que le laptop a Internet. Aucun port n’est ouvert sur la box.
 
@@ -71,9 +72,10 @@ Démarrage manuel de ce temps :
 ```powershell
 docker compose up -d --build
 curl http://localhost:1528/api/health
+start http://localhost:3001
 ```
 
-Arrêt : `docker compose down`. Les données restent sur Neon. Rien à effacer sur le laptop.
+Arrêt : `docker compose down`. Les données applicatives restent sur Neon. Le dashboard Uptime Kuma garde son historique dans le volume Docker `myailab_uptime_kuma_data`, qui survit à `docker compose down` (mais pas à `docker compose down -v`).
 
 Règles physiques du « VPS » :
 
@@ -112,8 +114,8 @@ Le jour où le groupe a un vrai VPS, on déplace le runner (ou on le remplace pa
 | Lint | oxlint, déjà dans le frontend | Open source | Younes |
 | Secrets dans Git | Gitleaks | Open source | Radouane |
 | Failles des images | Trivy | Open source | Radouane |
-| Dépendances | Dependabot | Gratuit | Radouane |
-| Sonde | Uptime Kuma, conteneur sur le laptop, port 3001 | Open source | Radouane |
+| Dépendances | Dependabot, `.github/dependabot.yml` | Gratuit | Radouane |
+| Sonde | Uptime Kuma, conteneur `uptime-kuma`, dashboard `127.0.0.1:3001` | Open source | Radouane |
 | Sauvegarde | Historique de la branche Neon | Inclus dans Neon | Radouane vérifie que `/api/health` voit la base |
 
 Écartés : VM Oracle, SSH depuis GitHub vers le laptop, Jenkins, Kubernetes, Terraform, Grafana. Le laptop n’a pas d’adresse publique stable ; un tunnel SSH serait le premier point de panne le jour de la soutenance.
@@ -149,7 +151,10 @@ laptop
 │ Caddy  (127.0.0.1:1528 pour l’hôte)      │
 │   /      → web (fichiers Vite)           │
 │   /api   → api (Express) → Neon          │
-│ Uptime Kuma :3001 → sonde /api/health    │
+│ Uptime Kuma 127.0.0.1:3001 (login requis) │
+│   → http://api:3000/api/health (60 s)    │
+│   → https://desktop-d4s3nko.tail7f42f1.ts.net/api/health │
+│   → https://myailab.vercel.app (60 s)    │
 └──────────────────────────────────────────┘
         │
         └─ partout : https://<nom>.trycloudflare.com
@@ -199,6 +204,8 @@ feature/*  →  PR  →  lint · check · build · gitleaks
                     compose pull · up -d · /api/health
 ```
 
+Les pull requests ouvertes par Dependabot (section 13) déclenchent le même job CI `frontend` + `backend` sur `ubuntu-latest` : lint, build, `node --check`, schéma Postgres et test d’intégration Agent Studio. Elles ne sont jamais fusionnées automatiquement : une revue et un merge humain restent nécessaires.
+
 ---
 
 ## 7. Règles Git (Wajih)
@@ -207,6 +214,8 @@ feature/*  →  PR  →  lint · check · build · gitleaks
 - Branches : `feat/<sujet>`, `fix/<sujet>`, `devops/<sujet>`.
 - `.env`, `.env.local`, `.env.production` restent ignorés. Seuls les `.env.example` sont versionnés, valeurs vides.
 - Le `.env` du VPS et le jeton d’enregistrement du runner ne sont pas commités.
+- Les PR Dependabot suivent le même cycle : CI verte, revue, merge manuel. La fusion automatique GitHub reste désactivée.
+- Ne pas activer l’auto-merge sur le dépôt ni dans la protection de `main`.
 
 ---
 
@@ -217,6 +226,7 @@ feature/*  →  PR  →  lint · check · build · gitleaks
 | `DATABASE_URL` Neon, clés Cloudinary, clés NVIDIA | `backend/.env.local` sur le laptop, passé au conteneur par `env_file` | Git, image Docker, logs de CI, captures |
 | Jeton d’enregistrement du runner | Saisi une fois à l’installation, puis révoqué dans GitHub | Dépôt |
 | `GITHUB_TOKEN` | Injecté par Actions dans les jobs package et deploy | Fichier du dépôt |
+| Identifiants admin Uptime Kuma | Compte créé au premier lancement, stocké dans le volume Docker `myailab_uptime_kuma_data` | Git, `DEVOPS.md`, captures, journaux |
 
 Il n’y a pas de clé SSH de déploiement : le runner sort vers GitHub, GitHub n’entre pas dans le laptop.
 
@@ -262,9 +272,10 @@ Dépôt partagé aux quatre comptes. Modèle de pull request. Ce fichier est la 
 
 - Gitleaks dans `ci.yml`.
 - Trivy dans le job package, rapport en artifact.
-- Dependabot hebdomadaire sur `frontend/` et `backend/`.
-- Uptime Kuma en conteneur, sonde `http://proxy/api/health` toutes les 60 s, interface sur le port 3001 du laptop (non exposée au Wi-Fi, ou exposée seulement le jour de la démo).
-**Preuve :** artifact Trivy, Uptime Kuma passe au rouge si on stoppe le conteneur `api` deux minutes, et `/api/health` affiche la base Neon.
+- Dependabot hebdomadaire configuré dans `.github/dependabot.yml` : npm `frontend/` et `backend/`, GitHub Actions, image Docker du backend et images de `docker-compose.yml` / `docker-compose.sonar.yml`. Les PR passent par la CI existante, sans fusion automatique.
+- Uptime Kuma en conteneur (`uptime-kuma` dans `docker-compose.yml`), dashboard sur `127.0.0.1:3001` uniquement, volume persistant `uptime_kuma_data`, redémarrage `unless-stopped`. Trois moniteurs à 60 s : API interne, API publique Tailscale Funnel, frontend Vercel.
+
+**Preuve :** artifact Trivy, une PR Dependabot avec CI verte, Uptime Kuma passe au rouge si on stoppe le conteneur `api` deux minutes, et `/api/health` affiche la base Neon.
 
 ### Étape F — Soutenance
 
@@ -294,7 +305,7 @@ Dépôt partagé aux quatre comptes. Modèle de pull request. Ce fichier est la 
 3. `main` refuse le push direct et exige la CI verte.
 4. Une pull request exécute lint, check et build sur un runner GitHub, pas sur le laptop.
 5. Un merge sur `main` met à jour l’URL du tunnel via le runner self-hosted, images tirées de GHCR, tag = SHA.
-6. Gitleaks est vert, un rapport Trivy existe, Uptime Kuma surveille la santé, et `/api/health` répond avec la base Neon.
+6. Gitleaks est vert, un rapport Trivy existe, Dependabot ouvre ses PR hebdomadaires sans auto-merge, Uptime Kuma surveille les trois cibles toutes les 60 s, et `/api/health` répond avec la base Neon.
 
 Le critère 2 est le seuil du temps 1. Les critères 3 à 6 sont le seuil du temps 2. La soutenance vise les six.
 
@@ -306,6 +317,189 @@ Le critère 2 est le seuil du temps 1. Les critères 3 à 6 sont le seuil du tem
 - Pas de refonte produit dans les tâches DevOps.
 - La CI ne génère pas d’image et n’appelle pas NVIDIA ni Cloudinary.
 - Le laptop n’est pas un serveur permanent : après le cours, `docker compose down` et désinstallation du runner rendent la machine à un usage normal. Les backups `.sql` restent dans `C:\myailab-vps\backups\`.
+- Uptime Kuma tourne sur le même laptop que l’API : ce n’est pas une supervision externe indépendante (voir section 15).
+- Les notifications Uptime Kuma (e-mail, webhook) ne sont pas configurées par le dépôt ; elles s’ajoutent dans le dashboard.
+
+---
+
+## 13. Dependabot — mise à jour des dépendances (Radouane)
+
+Fichier : `.github/dependabot.yml` (version 2). Dependabot ouvre des pull requests sur `main` ; il ne fusionne jamais à la place de l’équipe.
+
+| Écosystème | Répertoire | Ce qui est surveillé | Planification |
+| --- | --- | --- | --- |
+| `npm` | `/frontend` | `frontend/package.json` et `frontend/package-lock.json` | lundi 06:00, Europe/Paris |
+| `npm` | `/backend` | `backend/package.json` et `backend/package-lock.json` | lundi 06:15, Europe/Paris |
+| `github-actions` | `/` | actions de `.github/workflows/*.yml` | lundi 06:30, Europe/Paris |
+| `docker` | `/backend` | image de base de `backend/Dockerfile` (`node:20-bookworm-slim`) | lundi 06:45, Europe/Paris |
+| `docker-compose` | `/` | images de `docker-compose.yml` et `docker-compose.sonar.yml` (Uptime Kuma, SonarQube) | lundi 07:00, Europe/Paris |
+
+- Intervalle : `weekly`, fuseau `Europe/Paris`. Limite : 5 PR ouvertes par écosystème.
+- npm : `versioning-strategy: increase`. Les mises à jour mineures et correctives sont regroupées en une PR par écosystème ; les majeures restent séparées.
+- GitHub Actions : mineures/correctives groupées ; majeures séparées.
+- Labels : `dependencies` et `frontend`, `backend`, `ci` ou `docker`.
+- Préfixes de commit : `chore(frontend)`, `chore(backend)`, `chore(ci)`, `chore(docker)`, `chore(compose)`.
+- **CI** : `ci.yml` s’exécute sur `pull_request` vers `main`. Chaque PR Dependabot passe donc lint/build frontend, `node --check`, chargement du schéma Postgres et test d’intégration backend sur `ubuntu-latest`. Une CI rouge bloque le merge si la protection de branche l’exige.
+- **Pas de fusion automatique** : aucun auto-merge n’est activé dans le dépôt ni dans ce fichier. Le merge est manuel après revue et CI verte.
+
+### Activer les alertes GitHub Security (étapes manuelles)
+
+Les alertes de sécurité et les mises à jour de sécurité sont des réglages GitHub, pas des clés de `dependabot.yml`.
+
+1. Ouvrir `https://github.com/younes0basir/MyAILab/settings/security_analysis`.
+2. Dans **Code security and analysis**, activer :
+   - **Dependency graph** (nécessaire aux alertes) ;
+   - **Dependabot alerts** : GitHub compare les dépendances aux avis de sécurité ;
+   - **Dependabot security updates** : GitHub ouvre automatiquement une PR de correction quand une alerte est publiée ;
+   - si disponible, **Dependabot malware alerts** et **Grouped security updates**.
+3. Vérifier dans l’onglet **Security → Dependabot alerts** que les alertes remontent.
+4. Pour une organisation, activer les mêmes options au niveau de l’organisation, puis vérifier que le dépôt les hérite.
+5. Ne pas activer l’auto-merge : les PR de sécurité sont relues et fusionnées manuellement, après CI verte.
+
+Les mises à jour de sécurité ne demandent pas d’entrée supplémentaire dans `dependabot.yml`. Elles respectent `target-branch` et les réglages du dépôt, et restent soumises à la CI et à la revue.
+
+### Vérifier localement
+
+```powershell
+python -c "import yaml; yaml.safe_load(open('.github/dependabot.yml', encoding='utf-8')); print('dependabot.yml OK')"
+docker compose config --quiet
+```
+
+Les PR et leur CI sont visibles dans les onglets **Pull requests** et **Actions** du dépôt. Dependabot peut aussi être relancé manuellement : **Insights → Dependency graph → Dependabot → Check for updates**.
+
+---
+
+## 14. Uptime Kuma — supervision (Radouane)
+
+Service ajouté à `docker-compose.yml`, sans modifier le service `api` :
+
+| Réglage | Valeur |
+| --- | --- |
+| Image | `louislam/uptime-kuma:2.5.13` (mise à jour par Dependabot `docker-compose`) |
+| Port | `127.0.0.1:3001:3001` — localhost seulement |
+| Volume | `uptime_kuma_data` monté sur `/app/data` (SQLite : comptes, moniteurs, heartbeats, incidents) |
+| Redémarrage | `restart: unless-stopped` |
+| Healthcheck | TCP sur `127.0.0.1:3001` toutes les 30 s |
+| Réseau | réseau Compose `myailab_default` : `http://api:3000` est joignable en interne |
+
+Le volume est nommé `myailab_uptime_kuma_data` (préfixe du projet Compose). Il survit à `docker compose down` et à la recréation du conteneur ; `docker compose down -v` le supprime.
+
+### Démarrer et ouvrir le dashboard
+
+```powershell
+docker compose up -d --build
+docker compose ps
+docker compose logs -f uptime-kuma
+```
+
+| Service | URL | Accès |
+| --- | --- | --- |
+| Dashboard Uptime Kuma | http://localhost:3001 | Laptop uniquement, login admin |
+| API interne | http://localhost:1528/api/health | Laptop uniquement |
+| API publique (Tailscale Funnel) | https://desktop-d4s3nko.tail7f42f1.ts.net/api/health | Public HTTPS |
+| Frontend (Vercel) | https://myailab.vercel.app | Public HTTPS |
+
+### Première configuration (étapes manuelles)
+
+1. Ouvrir `http://localhost:3001` sur le laptop.
+2. Uptime Kuma 2.x affiche d’abord l’assistant **Setup Database** (les journaux montrent `Starting Setup Database … Waiting for user action`). Choisir **SQLite** : le fichier reste dans `/app/data`, donc dans le volume persistant `uptime_kuma_data`. Ne pas pointer vers une base externe.
+3. Créer le compte administrateur Uptime Kuma avec un mot de passe fort et unique. Ce compte protège le dashboard ; il n’est pas dans Git. Ne pas réutiliser un mot de passe du `.env` ou de Neon.
+4. Se déconnecter, recharger `http://localhost:3001`, et vérifier que la page de connexion apparaît.
+5. Créer les trois moniteurs ci-dessous.
+6. Ne pas publier le port 3001 via Tailscale Funnel, cloudflared ou la box. Pour un accès à distance, utiliser un tunnel SSH (`ssh -L 3001:127.0.0.1:3001 <laptop>`) ou Tailscale Serve (pas Funnel), jamais une exposition publique.
+
+### Les trois moniteurs (à créer dans le dashboard)
+
+| Moniteur | Type | URL | Intervalle | Timeout | Statut attendu | Mot-clé |
+| --- | --- | --- | --- | --- | --- | --- |
+| API interne | HTTP(s) - Keyword | `http://api:3000/api/health` | 60 s | 10 s | 200 | `"status":"ok"` |
+| API publique | HTTP(s) - Keyword | `https://desktop-d4s3nko.tail7f42f1.ts.net/api/health` | 60 s | 10 s | 200 | `"status":"ok"` |
+| Frontend | HTTP(s) | `https://myailab.vercel.app` | 60 s | 10 s | 200 | aucun |
+
+- **API interne** utilise le DNS Docker `api` : le trafic ne quitte pas le réseau Compose et ne dépend ni de Tailscale ni de la box. Le mot-clé vérifie aussi la base Neon (`"status":"ok"` n’apparaît que si la base répond ok).
+- **API publique** vérifie le chemin réel de la classe : DNS Tailscale, Funnel, port 1528, conteneur `api`, Neon. Tailscale doit être connecté sur le laptop et Funnel actif.
+- **Frontend** vérifie le déploiement Vercel. Un 200 suffit ; le contenu change à chaque déploiement.
+- Intervalle : **60 secondes** pour les trois. Retries conseillé : 1 (ou 2) pour éviter les faux positifs sans masquer une panne de plusieurs minutes.
+- Les temps de réponse sont visibles dans la colonne « Response » et dans les graphiques de chaque moniteur (moyenne, p50, p95, p99). L’historique des incidents est dans **Events** et dans la barre de heartbeats ; il est conservé dans le volume SQLite. Exporter un backup avant toute mise à jour majeure de l’image.
+- Notifications : facultatives. Si besoin, ajouter une notification (e-mail, webhook Discord/Slack) dans Settings → Notifications, puis l’associer à chaque moniteur. Sans notification, une panne n’est visible que dans le dashboard.
+
+### Tester le passage au rouge
+
+```powershell
+docker compose stop api
+# attendre au moins 60 s : les moniteurs API interne et API publique passent en incident
+docker compose start api
+# après le prochain heartbeat et rétablissement, ils repassent verts
+```
+
+Le frontend reste vert pendant cet essai : c’est le comportement attendu, il dépend de Vercel, pas de l’API.
+
+### Sauvegarde du volume
+
+```powershell
+docker run --rm -v myailab_uptime_kuma_data:/data -v "${PWD}:/backup" alpine tar czf /backup/uptime-kuma-backup.tar.gz -C /data .
+```
+
+Conserver l’archive hors du dépôt Git. Restauration : arrêter `uptime-kuma`, remonter l’archive dans un volume neuf, redémarrer.
+
+---
+
+## 15. Limites de la supervision sur le PC hôte
+
+Uptime Kuma est un conteneur sur le même laptop que l’API et le runner. C’est pratique pour le cours, mais ce n’est pas une supervision externe :
+
+- **Même point de panne** : si le laptop s’éteint, dort, redémarre, perd le Wi-Fi, ou si Docker Desktop s’arrête, Uptime Kuma s’arrête aussi. Aucune alerte n’est envoyée et aucun historique n’est produit pendant ce temps.
+- **Pas de vue externe** : un moniteur lancé depuis le laptop ne distingue pas « le service est down » de « le laptop n’a plus Internet ». Les moniteurs API publique et Vercel dépendent de la connectivité du laptop.
+- **Tailscale Funnel** : le moniteur public dépend du client Tailscale, du DNS et du Funnel sur le laptop. Si Tailscale tombe, le moniteur passe rouge même si l’API interne est saine.
+- **Dashboard localhost** : `127.0.0.1:3001` n’est volontairement pas accessible aux autres machines. Pour le montrer en soutenance, projeter le laptop ou ouvrir un tunnel SSH ; ne pas exposer 3001 publiquement.
+- **Intervalle de 60 s** : une panne plus courte qu’un intervalle peut passer inaperçue. Les retries réduisent les faux positifs mais ajoutent du délai avant l’incident.
+- **Volume unique** : la base SQLite est un seul volume Docker. Un disque perdu ou un `docker compose down -v` efface l’historique. Sauvegarder régulièrement.
+- **Healthcheck Docker** : il vérifie seulement que le port 3001 écoute, pas que l’application Uptime Kuma ou les moniteurs fonctionnent. La supervision réelle est celle des trois moniteurs.
+- **Notifications non configurées** : par défaut, personne n’est prévenu hors dashboard. Ajouter un canal de notification pour un usage réel.
+- **Dependabot n’est pas une supervision** : il surveille les dépendances et les vulnérabilités connues, pas la disponibilité. Les alertes de sécurité dépendent de la GitHub Advisory Database et du Dependency graph.
+- **Limite de la démo** : pour une disponibilité prouvée de l’extérieur, utiliser un service de supervision externe (UptimeRobot, Better Stack, etc.) ou un moniteur hors laptop. Ce n’est pas dans le périmètre actuel.
+
+---
+
+## 16. Commandes, URLs et étapes manuelles restantes
+
+### Commandes utiles
+
+```powershell
+# Tout démarrer (API + Uptime Kuma)
+docker compose up -d --build
+
+# Démarrer uniquement la supervision
+docker compose up -d uptime-kuma
+
+# État et santé
+docker compose ps
+docker compose logs -f uptime-kuma
+curl http://localhost:1528/api/health
+
+# Test API publique et frontend
+curl https://desktop-d4s3nko.tail7f42f1.ts.net/api/health
+curl -I https://myailab.vercel.app
+
+# Arrêt (le volume Uptime Kuma est conservé)
+docker compose down
+
+# Validation des configurations
+docker compose config --quiet
+python -c "import yaml; yaml.safe_load(open('.github/dependabot.yml', encoding='utf-8')); print('dependabot.yml OK')"
+```
+
+### Étapes manuelles restantes
+
+1. **GitHub Security** : activer Dependency graph, Dependabot alerts et Dependabot security updates dans Settings → Code security and analysis (voir section 13).
+2. **Auto-merge** : vérifier qu’il reste désactivé dans Settings → General → Pull Requests et dans la protection de `main`. Exiger la CI verte et une revue.
+3. **Protection de `main`** : vérifier que les checks `frontend` et `backend` sont requis.
+4. **Dashboard Uptime Kuma** : ouvrir http://localhost:3001, terminer l’assistant Setup Database en choisissant SQLite, créer le compte admin, se déconnecter/reconnecter pour vérifier le login.
+5. **Moniteurs** : créer les trois moniteurs du tableau de la section 14 avec intervalle 60 s et les réglages indiqués.
+6. **Test d’incident** : `docker compose stop api`, attendre 60 s, vérifier le rouge, puis `docker compose start api` et vérifier le retour au vert.
+7. **Notifications** (optionnel) : ajouter un canal dans Uptime Kuma et l’associer aux trois moniteurs.
+8. **Sauvegarde** : exécuter la commande de backup du volume et conserver l’archive hors du dépôt.
+9. **Ne pas exposer 3001** : vérifier que Tailscale Funnel pointe seulement vers 1528 et que la box ne publie pas 3001.
 
 ---
 
@@ -317,5 +511,5 @@ Le critère 2 est le seuil du temps 1. Les critères 3 à 6 sont le seuil du tem
 |  | B |  | Adnane |
 |  | C |  | Younes |
 |  | D |  | Adnane |
-|  | E |  | Radouane |
+| 2026-12-22 | E | `.github/dependabot.yml` et service `uptime-kuma` ajoutés ; compose healthy, cibles 200 ; moniteurs à créer dans le dashboard | Radouane |
 |  | F |  | tous |

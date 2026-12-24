@@ -35,7 +35,7 @@ function cleanMedia(media) {
   if (!media || (media.kind !== 'image' && media.kind !== 'video')) return null
   const aspect = media.kind === 'video'
     ? (VIDEO_ASPECTS.has(media.aspect) ? media.aspect : '16:9')
-    : (media.aspect === '16:9' || media.aspect === '9:16' ? media.aspect : '1:1')
+    : (media.aspect === '16:9' || media.aspect === '9:16' || media.aspect === '4:3' ? media.aspect : '1:1')
   const next = {
     kind: media.kind,
     prompt: typeof media.prompt === 'string' ? media.prompt : '',
@@ -182,8 +182,8 @@ function messageMetadata(message) {
   return metadata
 }
 
-const IMAGE_MODEL_DEFAULT_VERSION = 2
-const PREVIOUS_DEFAULT_IMAGE_MODEL_ID = 'flux-klein-4b'
+const IMAGE_MODEL_DEFAULT_VERSION = 3
+const PREVIOUS_DEFAULT_IMAGE_MODEL_IDS = new Set(['flux-klein-4b', 'flux-3-image-klein'])
 
 function initialImageModelId(ui) {
   const stored = ui?.imageModelId
@@ -191,7 +191,7 @@ function initialImageModelId(ui) {
   if ((ui?.imageDefaultVersion ?? 0) >= IMAGE_MODEL_DEFAULT_VERSION) {
     return valid ? stored : DEFAULT_IMAGE_MODEL_ID
   }
-  if (valid && stored !== PREVIOUS_DEFAULT_IMAGE_MODEL_ID) return stored
+  if (valid && !PREVIOUS_DEFAULT_IMAGE_MODEL_IDS.has(stored)) return stored
   return DEFAULT_IMAGE_MODEL_ID
 }
 
@@ -460,7 +460,7 @@ export function useChat() {
             media = {
               kind: 'image',
               prompt: result.image.prompt || prompt,
-              aspect: '1:1',
+              aspect: result.image.width / result.image.height > 1.2 ? '4:3' : '1:1',
               seed: result.image.seed,
               url: result.image.url,
               duration: 0,
@@ -1022,7 +1022,9 @@ export function useChat() {
         if (!prefs) return
         setState((prev) => {
           const mode = prefs.defaultCreationMode
-          const imageModelId = prefs.defaultImageModelId
+          const imageModelId = PREVIOUS_DEFAULT_IMAGE_MODEL_IDS.has(prefs.defaultImageModelId)
+            ? DEFAULT_IMAGE_MODEL_ID
+            : prefs.defaultImageModelId
           return {
             ...prev,
             mode: mode === 'image' || mode === 'video' || mode === 'chat' ? mode : prev.mode,

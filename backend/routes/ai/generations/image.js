@@ -1,6 +1,7 @@
 const { Router } = require("express");
 
-const { FLUX_3_IMAGE_KLEIN, getImageModelDefinition } = require("../../../config/nvidia");
+const { getImageModelDefinition } = require("../../../config/nvidia");
+const { CLOUDINARY_FLUX_FLASH } = require("../../../providers/cloudinary-image/flux-2-flash");
 const { HttpError } = require("../../../lib/errors");
 const { asyncRoute } = require("../../../middleware/asyncRoute");
 const { requireAuth } = require("../../../middleware/requireAuth");
@@ -46,7 +47,7 @@ imageGenerationsRouter.post(
     const modelKey =
       typeof body.modelKey === "string" && body.modelKey.trim()
         ? body.modelKey.trim()
-        : FLUX_3_IMAGE_KLEIN.modelKey;
+        : CLOUDINARY_FLUX_FLASH.modelKey;
     const modelDefinition = getImageModelDefinition(modelKey);
     const prompt = typeof body.prompt === "string" ? body.prompt : "";
     if (!prompt.trim() && !modelDefinition?.defaultPrompt) {

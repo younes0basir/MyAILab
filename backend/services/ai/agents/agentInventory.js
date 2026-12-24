@@ -26,6 +26,7 @@ const {
 } = require("../../../config/nvidia");
 const { AGNES_VIDEO_25 } = require("../../../config/agnes");
 const { PUTER_IMAGE } = require("../../../config/puter");
+const { CLOUDINARY_FLUX_FLASH } = require("../../../providers/cloudinary-image/flux-2-flash");
 const { listActiveModelsByType, defaultImageModels, defaultVideoModels } = require("../models/modelRepository");
 const { getAgentModelBindings } = require("../models/modelSelector");
 const { NEMOTRON_OMNI } = require("./omniMedia");
@@ -60,7 +61,7 @@ const RUNTIME_AGENTS = [
     name: "Image Agent",
     type: "image",
     description:
-      "Generates still images. Delegates to the image generation service, which calls NVIDIA NIM (FLUX, Qwen, Qwen Image Edit NVPCB, SD 3.5) or stores a Puter browser image.",
+      "Generates still images with Cloudinary FLUX.2 Flash by default. Selected NVIDIA NIM models or a Puter browser image are also supported.",
     capabilities: ["text-to-image", "image-to-image", "image-storage"],
     children: ["nim-qwen-image-edit-nvpcb"],
   },
@@ -148,6 +149,18 @@ const CONFIGURED_ROLES = [
 /** @type {Array<{ id: string, name: string, type: string, description: string, providerCode: string, models: Array<{ modelKey: string, displayName: string, generationType: string }> }>} */
 const SERVICES = [
   {
+    id: "service-cloudinary",
+    name: CLOUDINARY_FLUX_FLASH.providerName,
+    type: "provider",
+    description: "Generates images with FLUX.2 Flash using the shared monthly image allowance.",
+    providerCode: CLOUDINARY_FLUX_FLASH.providerCode,
+    models: [{
+      modelKey: CLOUDINARY_FLUX_FLASH.modelKey,
+      displayName: CLOUDINARY_FLUX_FLASH.displayName,
+      generationType: "IMAGE",
+    }],
+  },
+  {
     id: "service-nvidia-nim",
     name: "NVIDIA NIM",
     type: "provider",
@@ -225,7 +238,7 @@ const SERVICES = [
  */
 function providerForRuntimeAgent(id) {
   if (id === "chat") return "NVIDIA_NIM";
-  if (id === "image") return "NVIDIA_NIM"; // default image lane; Puter is browser-side
+  if (id === "image") return CLOUDINARY_FLUX_FLASH.providerCode;
   if (id === "video") return "AGNES";
   if (id === "router") return "NVIDIA_NIM";
   return null;
@@ -337,7 +350,15 @@ async function buildAgentInventory() {
       providerCode: row.provider_code,
       creditCost: row.credit_cost,
     }));
-    imageAgent.defaultModelKey = FLUX_3_IMAGE_KLEIN.modelKey;
+    if (!imageAgent.availableModels.some((model) => model.modelKey === CLOUDINARY_FLUX_FLASH.modelKey)) {
+      imageAgent.availableModels.unshift({
+        modelKey: CLOUDINARY_FLUX_FLASH.modelKey,
+        displayName: CLOUDINARY_FLUX_FLASH.displayName,
+        providerCode: CLOUDINARY_FLUX_FLASH.providerCode,
+        creditCost: CLOUDINARY_FLUX_FLASH.creditCost,
+      });
+    }
+    imageAgent.defaultModelKey = CLOUDINARY_FLUX_FLASH.modelKey;
   }
   const videoAgent = agents.find((a) => a.id === "video");
   if (videoAgent) {

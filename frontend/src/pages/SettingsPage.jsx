@@ -128,7 +128,11 @@ export function SettingsPage() {
         const settings = data.settings
         setUsername(settings.username ?? '')
         setDefaultMode(settings.preferences?.defaultCreationMode ?? 'chat')
-        setDefaultImageModelId(settings.preferences?.defaultImageModelId ?? DEFAULT_IMAGE_MODEL_ID)
+        setDefaultImageModelId(
+          ['flux-klein-4b', 'flux-3-image-klein'].includes(settings.preferences?.defaultImageModelId)
+            ? DEFAULT_IMAGE_MODEL_ID
+            : settings.preferences?.defaultImageModelId ?? DEFAULT_IMAGE_MODEL_ID,
+        )
         setPreferOwnKeys(
           settings.preferences?.preferOwnKeys && typeof settings.preferences.preferOwnKeys === 'object'
             ? settings.preferences.preferOwnKeys

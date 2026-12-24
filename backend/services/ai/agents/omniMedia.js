@@ -262,10 +262,45 @@ function buildOmniMessages(messages) {
   return out;
 }
 
+/**
+ * @param {Array<{ role?: string, attachments?: Array<{ type?: string, name?: string }> }>} messages
+ */
+function latestTurnHasAudioMedia(messages) {
+  if (!Array.isArray(messages)) return false;
+  for (let index = messages.length - 1; index >= 0; index -= 1) {
+    const message = messages[index];
+    if (message?.role !== "user") continue;
+    const attachments = Array.isArray(message.attachments) ? message.attachments : [];
+    return attachments.some((file) => {
+      const kind = mediaKind(file);
+      return kind === "audio" || kind === "audio-unsupported";
+    });
+  }
+  return false;
+}
+
+/**
+ * Latest user turn has viewable images (PNG/JPEG/GIF), without requiring audio.
+ * @param {Array<{ role?: string, attachments?: Array<{ type?: string, name?: string }> }>} messages
+ */
+function latestTurnHasImageMedia(messages) {
+  if (!Array.isArray(messages)) return false;
+  for (let index = messages.length - 1; index >= 0; index -= 1) {
+    const message = messages[index];
+    if (message?.role !== "user") continue;
+    const attachments = Array.isArray(message.attachments) ? message.attachments : [];
+    return attachments.some((file) => mediaKind(file) === "image");
+  }
+  return false;
+}
+
 module.exports = {
   NEMOTRON_OMNI,
   OMNI_SYSTEM_PROMPT,
   buildOmniMessages,
   latestTurnHasOmniMedia,
+  latestTurnHasAudioMedia,
+  latestTurnHasImageMedia,
+  mediaPartsFromAttachments,
   mediaKind,
 };

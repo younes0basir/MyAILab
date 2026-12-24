@@ -1,4 +1,5 @@
 const { AGNES_VIDEO_25 } = require("../../../config/agnes");
+const { CLOUDINARY_FLUX_FLASH } = require("../../../providers/cloudinary-image/flux-2-flash");
 const { pool } = require("../../../lib/db");
 const {
   FLUX_KLEIN_4B,
@@ -175,12 +176,26 @@ function defaultStableDiffusion35LargeModel() {
 
 function defaultImageModels() {
   return [
+    defaultCloudinaryFluxFlashModel(),
     defaultFluxKleinModel(),
     defaultFlux3ImageKleinModel(),
     defaultQwenImageModel(),
     defaultQwenImageEditNvpcbModel(),
     defaultStableDiffusion35LargeModel(),
   ];
+}
+
+function defaultCloudinaryFluxFlashModel() {
+  return {
+    id: CLOUDINARY_FLUX_FLASH.fallbackModelId,
+    model_key: CLOUDINARY_FLUX_FLASH.modelKey,
+    display_name: CLOUDINARY_FLUX_FLASH.displayName,
+    generation_type: "IMAGE",
+    credit_cost: CLOUDINARY_FLUX_FLASH.creditCost,
+    configuration: { credential: "server" },
+    provider_code: CLOUDINARY_FLUX_FLASH.providerCode,
+    provider_name: CLOUDINARY_FLUX_FLASH.providerName,
+  };
 }
 
 function defaultAgnesVideoModel() {
@@ -249,6 +264,7 @@ module.exports = {
   defaultQwenImageEditNvpcbModel,
   defaultStableDiffusion35LargeModel,
   defaultImageModels,
+  defaultCloudinaryFluxFlashModel,
   defaultAgnesVideoModel,
   defaultVideoModels,
   defaultChatModelsFromCatalog,

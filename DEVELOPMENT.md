@@ -13,7 +13,7 @@ The shared API runs on one Windows laptop. Teammates run the frontend on their o
 | Database | Neon Postgres. The connection string lives in `backend/.env.local`. |
 | Media and models | Cloudinary for files. NVIDIA NIM for chat and images. Agnes for video. |
 
-The database is not a container. Docker runs only the API.
+The database is not a container. Docker runs the API and Uptime Kuma.
 
 ## How we develop
 
@@ -55,7 +55,7 @@ The public name stays the same when the laptop changes Wi-Fi. The laptop must be
 
 **Git and GitHub.** Source control and the shared `main` branch. A push stores the new files on GitHub. It does not, by itself, restart the API.
 
-**Docker Desktop and Compose.** Docker Desktop runs the engine. `docker-compose.yml` describes the `api` service: build `backend`, inject `backend/.env.local`, publish `127.0.0.1:1528`, and restart unless stopped. `docker compose up -d --build api` is the deploy command.
+**Docker Desktop and Compose.** Docker Desktop runs the engine. `docker-compose.yml` describes the `api` service (build `backend`, inject `backend/.env.local`, publish `127.0.0.1:1528`, restart unless stopped) and the `uptime-kuma` service (dashboard on `127.0.0.1:3001`, persistent volume `uptime_kuma_data`). `docker compose up -d --build api` deploys the API; `docker compose up -d --build` starts the API and monitoring.
 
 **Backend image.** `backend/Dockerfile` starts from `node:20-bookworm-slim`, installs production npm dependencies, and runs `node index.js`. The image contains a copy of the backend at build time. Editing files on Windows does not change the running container until the next build.
 
@@ -68,3 +68,7 @@ The public name stays the same when the laptop changes Wi-Fi. The laptop must be
 **Git `post-merge` hook.** Local automation on the host laptop. After a pull that brings new commits, it rebuilds and restarts the API container.
 
 **Health check.** Compose asks the container for `GET /api/health`. A healthy response has `"status":"ok"` and a database status of `"ok"`.
+
+**Uptime Kuma.** Monitoring dashboard at `http://localhost:3001`, bound to localhost. On first launch, complete the Setup Database wizard (choose SQLite) and create an admin account; the dashboard then requires a login. It checks the internal API (`http://api:3000/api/health`), the public API through Tailscale Funnel, and the Vercel frontend every 60 seconds. Its SQLite history lives in the `myailab_uptime_kuma_data` volume.
+
+**Dependabot.** `.github/dependabot.yml` opens weekly pull requests for npm dependencies in `frontend/` and `backend/`, GitHub Actions, the backend Docker image, and Compose images. Pull requests run through the existing CI and are merged manually; auto-merge is disabled.

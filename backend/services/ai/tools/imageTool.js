@@ -1,4 +1,4 @@
-const { FLUX_3_IMAGE_KLEIN } = require("../../../config/nvidia");
+const { CLOUDINARY_FLUX_FLASH } = require("../../../providers/cloudinary-image/flux-2-flash");
 const { generateImageFromText } = require("../generations/imageGenerationService");
 const { imageCaption } = require("../agents/studioMessages");
 
@@ -16,16 +16,16 @@ async function runImageTool(input) {
   const result = await generateImageFromText({
     userId: input.userId,
     prompt,
-    modelKey: input.modelKey || FLUX_3_IMAGE_KLEIN.modelKey,
+    modelKey: input.modelKey || CLOUDINARY_FLUX_FLASH.modelKey,
     conversationId: input.conversationId ?? null,
     projectId: input.projectId ?? null,
   });
 
-  const width = result.image.width || FLUX_3_IMAGE_KLEIN.width;
-  const height = result.image.height || FLUX_3_IMAGE_KLEIN.height;
+  const width = result.image.width || 1024;
+  const height = result.image.height || 768;
   const caption = imageCaption(
     result.image.prompt || prompt,
-    result.generation.modelName || FLUX_3_IMAGE_KLEIN.displayName,
+    result.generation.modelName || CLOUDINARY_FLUX_FLASH.displayName,
     width,
     height,
   );
@@ -37,7 +37,7 @@ async function runImageTool(input) {
     media: {
       kind: "image",
       prompt: result.image.prompt || prompt,
-      aspect: "1:1",
+      aspect: width / height > 1.2 ? "4:3" : "1:1",
       seed: result.image.seed ?? 0,
       url: result.image.url,
       duration: 0,

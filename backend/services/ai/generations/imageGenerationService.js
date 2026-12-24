@@ -1,6 +1,10 @@
 const { HttpError } = require("../../../lib/errors");
 const { decodeProvidedImage } = require("../../../lib/imagePayload");
 const { PUTER_IMAGE } = require("../../../config/puter");
+const {
+  CLOUDINARY_FLUX_FLASH,
+  generateCloudinaryFluxFlash,
+} = require("../../../providers/cloudinary-image/flux-2-flash");
 const { getImageModelDefinition } = require("../../../config/nvidia");
 const { openAiImageEdit } = require("../../../providers/nvidia-nim/openAiImageEdit");
 const {
@@ -49,7 +53,7 @@ const {
  * @param {GenerateImageRequest} input
  */
 async function generateImageFromText(input) {
-  let modelKey = input.modelKey?.trim() || FLUX_3_IMAGE_KLEIN.modelKey;
+  let modelKey = input.modelKey?.trim() || CLOUDINARY_FLUX_FLASH.modelKey;
   const hasEditSource = typeof input.imageBase64 === "string" && input.imageBase64.trim().length > 0;
   if (modelKey === FLUX_KLEIN_4B.modelKey && hasEditSource) {
     modelKey = FLUX_KLEIN_EDIT.modelKey;
@@ -109,11 +113,23 @@ async function generateImageFromText(input) {
       provider_name: "NVIDIA NIM",
     };
   }
+  if (!model && modelKey === CLOUDINARY_FLUX_FLASH.modelKey) {
+    model = {
+      id: CLOUDINARY_FLUX_FLASH.fallbackModelId,
+      model_key: CLOUDINARY_FLUX_FLASH.modelKey,
+      display_name: CLOUDINARY_FLUX_FLASH.displayName,
+      generation_type: "IMAGE",
+      credit_cost: CLOUDINARY_FLUX_FLASH.creditCost,
+      configuration: { credential: "server" },
+      provider_code: CLOUDINARY_FLUX_FLASH.providerCode,
+      provider_name: CLOUDINARY_FLUX_FLASH.providerName,
+    };
+  }
   if (!model) {
     throw new HttpError(404, "Image model not found.", "MODEL_NOT_FOUND");
   }
-  if (model.provider_code !== "NVIDIA_NIM") {
-    throw new HttpError(400, "Only NVIDIA NIM image models are supported.", "UNSUPPORTED_PROVIDER");
+  if (model.provider_code !== "NVIDIA_NIM" && model.provider_code !== CLOUDINARY_FLUX_FLASH.providerCode) {
+    throw new HttpError(400, "Image model provider is not supported.", "UNSUPPORTED_PROVIDER");
   }
 
   const modelId = model.id.startsWith("00000000") ? null : model.id;
@@ -137,9 +153,11 @@ async function generateImageFromText(input) {
     requestParameters: {
       modelKey: model.model_key,
       seed: input.seed ?? 0,
-      steps: input.steps ?? definition?.defaultSteps ?? FLUX_3_IMAGE_KLEIN.defaultSteps,
+      steps: modelKey === CLOUDINARY_FLUX_FLASH.modelKey
+        ? null
+        : input.steps ?? definition?.defaultSteps ?? FLUX_3_IMAGE_KLEIN.defaultSteps,
       cfgScale: input.cfgScale ?? definition?.defaultCfgScale,
-      credential: definition?.credential ?? "direct",
+      credential: modelKey === CLOUDINARY_FLUX_FLASH.modelKey ? "server" : definition?.credential ?? "direct",
       requiresSourceImage: Boolean(definition?.requiresSourceImage),
       ...(input.toolId ? { toolId: input.toolId } : {}),
     },
@@ -161,7 +179,9 @@ async function generateImageFromText(input) {
     }
 
     let nimResult;
-    if (definition?.apiKind === "openai_edit") {
+    if (modelKey === CLOUDINARY_FLUX_FLASH.modelKey) {
+      nimResult = await generateCloudinaryFluxFlash(nimInput);
+    } else if (definition?.apiKind === "openai_edit") {
       if (!definition.openAiEditModel) {
         throw new HttpError(500, "Edit model is not configured.", "UNSUPPORTED_MODEL");
       }
