@@ -1,0 +1,8 @@
+modules:
+  myailab_health:
+    prober: http
+    timeout: 8s
+    http:
+      valid_status_codes: [200]
+      fail_if_body_not_matches_regexp:
+        - '^\s*\{\s*"status"\s*:\s*"ok"\s*[,}]'
