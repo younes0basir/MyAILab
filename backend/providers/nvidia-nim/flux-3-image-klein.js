@@ -57,12 +57,10 @@ async function generateFlux3ImageKlein(input) {
 
   const payload = {
     prompt,
-    mode: FLUX_3_IMAGE_KLEIN.mode,
     height: FLUX_3_IMAGE_KLEIN.height,
     width: FLUX_3_IMAGE_KLEIN.width,
     cfg_scale: cfgScale,
     samples: 1,
-    seed,
     steps,
   };
 

@@ -28,9 +28,10 @@ export async function apiFetch(path, init = {}) {
     headers,
     credentials: init.credentials ?? 'include',
   }
+  const retryable = !init.method || ['GET', 'HEAD', 'OPTIONS'].includes(init.method.toUpperCase())
 
   let response
-  for (let attempt = 0; attempt < 2; attempt += 1) {
+  for (let attempt = 0; attempt < (retryable ? 2 : 1); attempt += 1) {
     try {
       response = await fetch(apiUrl(path), requestInit)
     } catch (err) {
@@ -40,7 +41,7 @@ export async function apiFetch(path, init = {}) {
       }
       throw err
     }
-    if (attempt === 0 && GATEWAY_RETRY_STATUSES.has(response.status)) {
+    if (retryable && attempt === 0 && GATEWAY_RETRY_STATUSES.has(response.status)) {
       await new Promise((resolve) => setTimeout(resolve, 300))
       continue
     }

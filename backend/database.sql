@@ -63,6 +63,7 @@ CREATE TYPE generation_status AS ENUM (
 
 CREATE TYPE ai_provider_type AS ENUM (
     'NVIDIA_NIM',
+    'CLOUDINARY',
     'AGNES',
     'PUTER',
     'MOCK'
@@ -860,6 +861,11 @@ VALUES
     'NVIDIA_NIM'
 ),
 (
+    'CLOUDINARY',
+    'Cloudinary',
+    'CLOUDINARY'
+),
+(
     'AGNES',
     'Agnes AI',
     'AGNES'
@@ -920,9 +926,21 @@ SELECT
     'Undistilled FLUX.3 Klein text-to-image via NVIDIA NIM (1024×1024, up to 50 steps).',
     8,
     '{"width":1024,"height":1024,"defaultSteps":50,"maxSteps":50,"defaultCfgScale":3.5,"maxCfgScale":20,"credential":"direct","mode":"t2i"}'::jsonb,
-    TRUE
+    FALSE
 FROM ai_providers p
 WHERE p.code = 'NVIDIA_NIM'
+ON CONFLICT (provider_id, model_key) DO NOTHING;
+
+INSERT INTO ai_models (
+    provider_id, model_key, display_name, generation_type,
+    description, credit_cost, configuration, is_default
+)
+SELECT
+    p.id, 'cloudinary/flux-2-flash', 'FLUX.2 Flash', 'IMAGE',
+    'Text-to-image via Cloudinary FLUX.2 Flash.',
+    1, '{"credential":"server"}'::jsonb, TRUE
+FROM ai_providers p
+WHERE p.code = 'CLOUDINARY'
 ON CONFLICT (provider_id, model_key) DO NOTHING;
 
 INSERT INTO ai_models (

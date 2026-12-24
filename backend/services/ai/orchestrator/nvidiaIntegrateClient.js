@@ -88,7 +88,15 @@ function completionBody(input, stream, includeThinkingFlag) {
   };
   if (typeof input.topP === "number") body.top_p = input.topP;
   if (typeof input.reasoningBudget === "number") body.reasoning_budget = input.reasoningBudget;
-  if (includeThinkingFlag && input.thinking !== true) {
+  if (typeof input.reasoningEffort === "string" && input.reasoningEffort.trim()) {
+    body.reasoning_effort = input.reasoningEffort.trim();
+  }
+  if (Array.isArray(input.tools) && input.tools.length > 0) {
+    body.tools = input.tools;
+    body.tool_choice = input.toolChoice ?? "auto";
+  }
+  const mayDisableThinking = includeThinkingFlag && input.includeThinkingKwargs !== false;
+  if (mayDisableThinking && input.thinking !== true) {
     body.chat_template_kwargs = { enable_thinking: false };
   }
   return body;
@@ -115,10 +123,14 @@ async function postChatCompletion(input, stream, accept) {
       signal: input.signal,
     });
 
-  let response = await send(true);
+  const wantsThinkingKwargs = input.includeThinkingKwargs !== false;
+  let response = await send(wantsThinkingKwargs);
   if (response.status === 400) {
     const message = await readErrorBody(response);
-    if (/chat_template_kwargs|enable_thinking|unsupported parameter/i.test(message)) {
+    if (
+      wantsThinkingKwargs
+      && /chat_template_kwargs|enable_thinking|unsupported parameter/i.test(message)
+    ) {
       response = await send(false);
     } else {
       throw new HttpError(response.status, message);

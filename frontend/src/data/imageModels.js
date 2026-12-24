@@ -1,5 +1,12 @@
 export const IMAGE_MODELS = [
   {
+    id: 'cloudinary-flux-2-flash',
+    modelKey: 'cloudinary/flux-2-flash',
+    name: 'FLUX.2 Flash',
+    mark: 'F',
+    blurb: 'Fast image generation through Cloudinary. Uses the shared monthly image allowance.',
+  },
+  {
     id: 'flux-klein-4b',
     modelKey: 'black-forest-labs/flux.2-klein-4b',
     editModelKey: 'tool/flux.2-klein-4b-edit',
@@ -53,7 +60,7 @@ export const IMAGE_MODELS = [
   },
 ]
 
-export const DEFAULT_IMAGE_MODEL_ID = 'flux-3-image-klein'
+export const DEFAULT_IMAGE_MODEL_ID = 'cloudinary-flux-2-flash'
 export const EDIT_IMAGE_MODEL_ID = 'flux-klein-4b'
 
 function defaultImageModel() {

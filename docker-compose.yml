@@ -12,6 +12,8 @@ services:
     env_file:
       - path: ./backend/.env.local
         required: true
+    environment:
+      AGNES_API_KEY: ${AGNES_API_KEY:-}
     ports:
       - "127.0.0.1:1528:3000"
     healthcheck:

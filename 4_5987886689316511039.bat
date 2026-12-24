@@ -160,8 +160,11 @@ try {
 
   $problems = New-Object System.Collections.Generic.List[string]
   if (-not (HasKey $frontOut 'VITE_DEV_API_ORIGIN')) { $problems.Add('frontend is missing VITE_DEV_API_ORIGIN') }
-  foreach ($key in @('DATABASE_URL', 'CLOUDINARY_CLOUD_NAME', 'CLOUDINARY_API_KEY', 'CLOUDINARY_API_SECRET', 'Agnes_API_KEY')) {
+  foreach ($key in @('DATABASE_URL', 'CLOUDINARY_CLOUD_NAME', 'CLOUDINARY_API_KEY', 'CLOUDINARY_API_SECRET')) {
     if (-not (HasKey $backOut $key)) { $problems.Add("backend is missing $key") }
+  }
+  if (-not $env:agnes -and -not $env:AGNES_API_KEY -and -not $env:Agnes_API_KEY) {
+    $problems.Add('backend is missing an Agnes environment secret')
   }
   $hasNvidia = (HasKey $backOut 'Nvidia_API_KEY') -or (HasKey $backOut 'Nvidia_API_base')
   if (-not $hasNvidia) { $problems.Add('backend is missing Nvidia_API_KEY') }
@@ -230,5 +233,4 @@ Nvidia_API_base=nvapi-3gx5mnfXxgm9qOZRM12JeprMiopZ90gUr4hZzrcNjJ4Ut93F_3AkmyosHt
 # BYOK encryption for user API keys in Postgres
 # CREDENTIALS_ENCRYPTION_KEY=
 
-Agnes_API_KEY=sk-xlIBlGa2Bo6BWISO5OIfbuw6t9u65RliIysLd8qza4KCjF2f
 ___BACK___

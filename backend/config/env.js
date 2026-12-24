@@ -63,7 +63,7 @@ module.exports = {
     },
   },
   agnes: {
-    apiKey: readEnvKey("Agnes_API_KEY", "AGNES_API_KEY"),
+    apiKey: readEnvKey("agnes", "AGNES_API_KEY", "Agnes_API_KEY"),
     baseUrl: (process.env.AGNES_BASE_URL || "https://apihub.agnes-ai.com/v1").replace(/\/$/, ""),
     pollIntervalMs: Number(process.env.AGNES_POLL_INTERVAL_MS) || 1_500,
     pollTimeoutMs: Number(process.env.AGNES_POLL_TIMEOUT_MS) || 300_000,
