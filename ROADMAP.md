@@ -11,7 +11,7 @@
 
 Mark items `[x]` when done. Steps are grouped by milestone **M0–M8**.
 
----
+-----
 
 ## M0 — Documentation and env (no product code)
 
