@@ -30,13 +30,13 @@ function costLabel(tier) {
 function statusBadge(status) {
   if (status === 'active') {
     return (
-      <span className="shrink-0 rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-medium text-accent">
+      <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-medium text-accent">
         Ready
       </span>
     )
   }
   return (
-    <span className="shrink-0 rounded-full bg-muted/15 px-2 py-0.5 text-[11px] font-medium text-muted">
+    <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-muted/15 px-2 py-0.5 text-[11px] font-medium text-muted">
       Coming soon
     </span>
   )
@@ -179,7 +179,7 @@ export function ToolsPage() {
                         role="tab"
                         aria-selected={active}
                         onClick={() => setCategory(name)}
-                        className={`shrink-0 cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                        className={`shrink-0 cursor-pointer whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                           active ? 'bg-accent text-accent-ink' : 'border border-line bg-surface text-muted hover:text-ink'
                         }`}
                       >
@@ -199,7 +199,7 @@ export function ToolsPage() {
                       type="button"
                       aria-pressed={status === id}
                       onClick={() => setStatus(/** @type {'all' | 'active' | 'planned'} */ (id))}
-                      className={`h-8 cursor-pointer rounded-full px-3 text-xs font-medium transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                      className={`h-8 shrink-0 cursor-pointer whitespace-nowrap rounded-full px-3 text-xs font-medium transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                         status === id ? 'bg-accent-soft text-accent' : 'text-muted hover:bg-hover hover:text-ink'
                       }`}
                     >

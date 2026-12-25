@@ -2,16 +2,21 @@ import { memo } from 'react'
 import { Search } from 'lucide-react'
 import { useAgentStudio } from '../../studio/AgentStudioContext.jsx'
 
+const runtimeBadgeClass =
+  'inline-flex shrink-0 items-center whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px] font-medium'
+
 function runtimeBadge(runtime) {
   if (runtime === 'configured') {
     return (
-      <span className="rounded-full border border-line bg-canvas px-2 py-0.5 text-[10px] font-medium text-muted">
+      <span className={`${runtimeBadgeClass} border-line bg-canvas text-muted`}>
         Configured
       </span>
     )
   }
   return (
-    <span className="rounded-full border border-[color-mix(in_srgb,var(--ink)_18%,var(--line))] bg-[color-mix(in_srgb,var(--ink)_6%,var(--surface))] px-2 py-0.5 text-[10px] font-medium text-ink">
+    <span
+      className={`${runtimeBadgeClass} border-[color-mix(in_srgb,var(--ink)_18%,var(--line))] bg-[color-mix(in_srgb,var(--ink)_6%,var(--surface))] text-ink`}
+    >
       In runtime
     </span>
   )
@@ -53,17 +58,17 @@ export const AgentList = memo(function AgentList() {
                     type="button"
                     onClick={() => selectAgent(agent.id)}
                     aria-pressed={selected}
-                    className={`flex w-full flex-col items-start gap-1 rounded-xl border px-2.5 py-2 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
+                    className={`flex w-full min-w-0 flex-col items-start gap-1 rounded-xl border px-2.5 py-2 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
                       selected
                         ? 'border-[color-mix(in_srgb,var(--ink)_30%,var(--line))] bg-[color-mix(in_srgb,var(--ink)_6%,var(--surface))]'
                         : 'border-transparent hover:bg-hover'
                     }`}
                   >
-                    <div className="flex w-full items-center justify-between gap-2">
-                      <span className="truncate text-sm font-medium text-ink">{agent.name}</span>
+                    <div className="flex w-full min-w-0 items-center justify-between gap-2">
+                      <span className="min-w-0 flex-1 truncate text-sm font-medium text-ink">{agent.name}</span>
                       {runtimeBadge(agent.runtime)}
                     </div>
-                    <span className="text-xs text-muted">
+                    <span className="w-full min-w-0 truncate text-xs text-muted">
                       {agent.provider ?? 'No provider'} · {agent.model ?? 'No model bound'}
                     </span>
                   </button>

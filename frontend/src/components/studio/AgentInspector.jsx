@@ -34,10 +34,10 @@ export const AgentInspector = memo(function AgentInspector() {
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">
       <div className="border-b border-line p-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <h2 className="text-base font-semibold tracking-tight text-ink">{selectedAgent.name}</h2>
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <h2 className="min-w-0 text-base font-semibold tracking-tight break-words text-ink">{selectedAgent.name}</h2>
           <span
-            className={`rounded-full border px-2 py-0.5 text-[10px] font-medium ${
+            className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px] font-medium ${
               selectedAgent.runtime === 'configured'
                 ? 'border-line bg-canvas text-muted'
                 : 'border-[color-mix(in_srgb,var(--ink)_18%,var(--line))] bg-[color-mix(in_srgb,var(--ink)_6%,var(--surface))] text-ink'
@@ -101,7 +101,7 @@ export const AgentInspector = memo(function AgentInspector() {
               {selectedAgent.capabilities.map((capability) => (
                 <li
                   key={capability}
-                  className="rounded-full border border-line bg-canvas px-2 py-0.5 text-xs text-ink"
+                  className="inline-flex max-w-full items-center whitespace-nowrap rounded-full border border-line bg-canvas px-2 py-0.5 text-xs text-ink"
                 >
                   {capability}
                 </li>
@@ -117,7 +117,7 @@ export const AgentInspector = memo(function AgentInspector() {
               {children.map((child) => (
                 <li
                   key={child.id}
-                  className="rounded-full border border-line bg-surface px-2 py-0.5 text-xs text-ink"
+                  className="inline-flex max-w-full items-center whitespace-nowrap rounded-full border border-line bg-surface px-2 py-0.5 text-xs text-ink"
                 >
                   {child.name}
                 </li>
