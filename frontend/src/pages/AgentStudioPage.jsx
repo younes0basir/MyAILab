@@ -54,7 +54,7 @@ function LiveStatusBadge() {
   const live = Boolean(liveStatus && execution?.liveStatus)
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs ${
+      className={`inline-flex max-w-full shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs ${
         live
           ? 'border-success/30 bg-success/10 text-success'
           : 'border-line bg-canvas text-muted'

@@ -492,7 +492,7 @@ export function SettingsPage() {
                         <p className="flex min-w-0 flex-wrap items-center gap-2 text-sm font-medium">
                           <span className="min-w-0 truncate">{sessionLabel(session)}</span>
                           {session.current ? (
-                            <span className="shrink-0 rounded-full border border-line bg-surface px-2 py-0.5 text-[10px] font-medium text-muted">
+                            <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-line bg-surface px-2 py-0.5 text-[10px] font-medium text-muted">
                               This device
                             </span>
                           ) : null}

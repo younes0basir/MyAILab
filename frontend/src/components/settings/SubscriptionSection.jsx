@@ -57,7 +57,7 @@ export function SubscriptionSection({ billing, loading, error }) {
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <p className="text-xl font-semibold tracking-tight">{plan.name}</p>
-            <span className="rounded-full border border-line bg-canvas px-2.5 py-0.5 text-[11px] font-medium capitalize text-muted">
+            <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-line bg-canvas px-2.5 py-0.5 text-[11px] font-medium capitalize text-muted">
               {subscription.status?.toLowerCase() ?? 'active'}
             </span>
           </div>

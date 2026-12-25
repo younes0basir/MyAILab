@@ -259,7 +259,7 @@ export function ApiKeysSection({ preferOwnKeys, onPreferOwnKeysChange, onNotice 
               role="tab"
               aria-selected={active}
               onClick={() => setActiveFilter(option.id)}
-              className={`shrink-0 cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-medium transition-[background-color,color,transform,box-shadow] duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink active:scale-[0.97] ${
+              className={`shrink-0 cursor-pointer whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-medium transition-[background-color,color,transform,box-shadow] duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink active:scale-[0.97] ${
                 active
                   ? 'scale-[1.03] bg-accent text-accent-ink shadow-sm'
                   : 'border border-line bg-surface text-muted hover:text-ink'
